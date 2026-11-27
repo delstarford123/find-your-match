@@ -1,0 +1,10 @@
+User-agent: Mediapartners-Google
+Disallow:
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: *
+Allow: /
+Disallow: /super-admin
+Disallow: /api/

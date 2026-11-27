@@ -190,6 +190,8 @@ def get_wingman_response(system_prompt, user_text):
 # 4. INITIALIZE FLASK APP & WEBSOCKETS
 # ==========================================
 app = Flask(__name__)
+# FREE ACCESS MODE: Grants 100% free VIP student access during Google AdSense review
+FREE_ACCESS_MODE = os.getenv("FREE_ACCESS_MODE", "true").strip().lower() in ("true", "1", "yes")
 app.secret_key = os.getenv("SECRET_KEY", "delstarford_works_secret_2026")
 app.config['FIREBASE_DB_URL'] = os.getenv("FIREBASE_DB_URL", "https://mmust-dating-site-default-rtdb.firebaseio.com/")
 # Keep sessions alive for 24 hours so checkout_id survives until Safaricom callback arrives
@@ -391,20 +393,22 @@ def inject_system_settings():
     try:
         # We fetch from Firebase once per page load to keep things real-time
         system_settings = db.reference('system_settings').get() or {}
+        is_free_mode = system_settings.get('free_access_mode', FREE_ACCESS_MODE)
         return {
             'force_party': system_settings.get('force_party', False),
-            'promo_active': system_settings.get('new_user_promo', False)
+            'promo_active': system_settings.get('new_user_promo', False),
+            'free_access_mode': is_free_mode
         }
     except Exception as e:
         print(f"⚠️ Context Processor Error: {e}")
-        return {'force_party': False, 'promo_active': False}
+        return {'force_party': False, 'promo_active': False, 'free_access_mode': FREE_ACCESS_MODE}
 
 @app.before_request
 def security_and_tracking_hook():
     """Enforces bans, maintenance mode, and tracks last seen."""
     # 1. MAINTENANCE MODE CHECK
-    # We skip this for static files and admin routes so we don't lock ourselves out
-    if request.endpoint and 'static' not in request.endpoint and 'super_admin' not in request.endpoint and 'admin_action' not in request.endpoint:
+    # We skip this for static files, crawler endpoints, and admin routes so we don't lock ourselves or crawlers out
+    if request.endpoint and 'static' not in request.endpoint and 'super_admin' not in request.endpoint and 'admin_action' not in request.endpoint and request.endpoint not in ('ads_txt', 'robots_txt', 'manifest', 'service_worker'):
         try:
             system_settings = db.reference('system_settings').get() or {}
             if system_settings.get('maintenance_mode') and not session.get('is_super_admin'):
@@ -437,6 +441,10 @@ def security_and_tracking_hook():
                     'is_online': True
                 })
                 session['last_seen_update'] = now
+
+            # Free Access Mode during review period: ensure session is marked as paid
+            if FREE_ACCESS_MODE and not session.get('is_paid'):
+                session['is_paid'] = True
         except Exception as e:
             logger.error(f"Security hook error: {e}")
 
@@ -661,6 +669,11 @@ def requires_subscription(f):
             flash("Please log in to access this page.", "warning")
             return redirect(url_for('auth.login', next=request.path))
             
+        # --- FREE ACCESS MODE (AdSense Review Period) ---
+        if FREE_ACCESS_MODE:
+            session['is_paid'] = True
+            return f(*args, **kwargs)
+
         user_id = session.get('user_id')
 
         # --- SPONSOR VIP PASS: Active sponsors have full paid access to all pages ---
@@ -694,8 +707,15 @@ def requires_subscription(f):
             if is_paid and has_expired:
                 db.reference(f'profiles/{user_id}').update({'is_paid': False})
             
+            # 🚨 AUTO STK PUSH & EMAIL IF USER IS ONLINE!
+            try:
+                from app.subscription_service import check_and_trigger_online_expiry_stk
+                check_and_trigger_online_expiry_stk(user_id, user_data)
+            except Exception as _stk_err:
+                logger.warning(f"Error checking online expiry STK: {_stk_err}")
+
             flash("Your subscription has expired. Please renew to continue.", "warning")
-            return render_template('paywall.html') 
+            return redirect(url_for('paywall_view')) 
             
         return f(*args, **kwargs)
     return decorated_function
@@ -708,6 +728,11 @@ def requires_diamond_subscription(f):
             flash("Please log in to access this page.", "warning")
             return redirect(url_for('auth.login'))
             
+        # --- FREE ACCESS MODE (AdSense Review Period) ---
+        if FREE_ACCESS_MODE:
+            session['is_paid'] = True
+            return f(*args, **kwargs)
+
         user_id = session.get('user_id')
 
         # --- SPONSOR VIP PASS ---
@@ -854,6 +879,30 @@ def home():
 @app.route('/manifest.json')
 def manifest():
     return send_from_directory('static', 'manifest.json')
+
+@app.route('/ads.txt')
+def ads_txt():
+    """Serves Google AdSense authorized digital sellers file at root /ads.txt."""
+    static_ads = os.path.join(app.root_path, 'static', 'ads.txt')
+    if os.path.exists(static_ads):
+        response = make_response(send_from_directory('static', 'ads.txt', mimetype='text/plain'))
+    else:
+        response = make_response("google.com, pub-3808378756276147, DIRECT, f08c47fec0942fa0\n")
+    response.headers['Content-Type'] = 'text/plain; charset=utf-8'
+    response.headers['Cache-Control'] = 'public, max-age=3600'
+    return response
+
+@app.route('/robots.txt')
+def robots_txt():
+    """Explicitly allows Googlebot & Mediapartners-Google AdSense crawler."""
+    static_robots = os.path.join(app.root_path, 'static', 'robots.txt')
+    if os.path.exists(static_robots):
+        response = make_response(send_from_directory('static', 'robots.txt', mimetype='text/plain'))
+    else:
+        response = make_response("User-agent: Mediapartners-Google\nDisallow:\n\nUser-agent: *\nAllow: /\n")
+    response.headers['Content-Type'] = 'text/plain; charset=utf-8'
+    response.headers['Cache-Control'] = 'public, max-age=3600'
+    return response
 
 @app.route('/sw.js')
 @app.route('/firebase-messaging-sw.js')
@@ -1470,10 +1519,10 @@ def dashboard():
                 has_expired = True
         except: pass
 
-    subscription_active = is_paid and not has_expired
+    subscription_active = (is_paid and not has_expired) or FREE_ACCESS_MODE
     
-    # If expired but still marked as paid, update DB silently
-    if is_paid and has_expired:
+    # If expired but still marked as paid, update DB silently (skip when free access mode is enabled)
+    if is_paid and has_expired and not FREE_ACCESS_MODE:
         db.reference(f'profiles/{user_id}').update({'is_paid': False})
         subscription_active = False
     
@@ -2018,7 +2067,7 @@ def matches(partner_id=None):
                 is_mutual = p_id in matched_data
                 
                 # If they are unpaid, ONLY include them if they are the requested partner or we have history
-                if not p.get('is_paid') and p_id != partner_id and not is_mutual:
+                if not FREE_ACCESS_MODE and not p.get('is_paid') and p_id != partner_id and not is_mutual:
                     continue
                 
                 # Gender Filter (Only show opposite gender in matches)
@@ -3191,26 +3240,36 @@ def super_admin():
                         except: pass
 
         # B. From Profiles (Fallback for active 'is_paid' users without logs)
+        FREE_PASS_PACKAGES = {
+            'welcome_free_pass_1day', 'profile_completion_pass', 'sponsored_partner_pass',
+            'referral_vip_reward', 'gold', 'promo', 'free_trial', 'free_pass', 'welcome'
+        }
         if isinstance(all_profiles, dict):
             for u_id, p in all_profiles.items():
-                # We only consider 'is_paid' users as revenue if they didn't get free promos.
-                # "SYSTEM_PROMO" is set for referrals. "gold" was set by the 2-day free script.
-                receipt = p.get('last_payment_receipt', '')
-                package = p.get('subscription_package', '')
-                is_free_promo = ('PROMO' in receipt or 'INVITE' in receipt or package == 'gold')
+                if not isinstance(p, dict) or not p.get('is_paid') or u_id in accounted_uids:
+                    continue
+                receipt = str(p.get('last_payment_receipt') or '').strip().upper()
+                package = str(p.get('subscription_package') or '').strip().lower()
 
-                if isinstance(p, dict) and p.get('is_paid') and not is_free_promo and u_id not in accounted_uids:
-                    ts = p.get('created_at')
-                    m_idx = 3 # April Default
+                # Strictly exclude free passes and accounts with no real payment receipt
+                is_free_promo = (
+                    not receipt or
+                    package in FREE_PASS_PACKAGES or
+                    any(k in package for k in ['free', 'promo', 'welcome']) or
+                    any(k in receipt for k in ['PROMO', 'INVITE', 'FREE', 'GIFT', 'TRIAL'])
+                )
+
+                if not is_free_promo:
+                    ts = p.get('last_payment_at') or p.get('created_at')
                     if ts:
                         try:
                             dt = datetime.fromisoformat(ts)
-                            if dt.year == current_year: m_idx = dt.month - 1
+                            if dt.year == current_year:
+                                m_idx = dt.month - 1
+                                monthly_student_rev[m_idx] += 50
                         except: pass
-                    # If they are paid but no log, assume 50 KSH
-                    monthly_student_rev[m_idx] += 50
 
-        # C. From Ledger (B2B primary ledger)
+        # C. From Ledger & Sponsor Room Payments (B2B primary ledger)
         temp_ledger_b2b = [0] * 12
         if isinstance(ledger_data, dict):
             for tx in ledger_data.values():
@@ -3224,9 +3283,10 @@ def super_admin():
                                 temp_ledger_b2b[dt.month - 1] += amount
                     except: pass
         
-        # Use higher B2B source
+        # B2B is configured as free for sponsors/businesses per platform model
+        # (Sponsor room access is promotional/free, so B2B revenue = 0)
         for i in range(12):
-            monthly_b2b[i] = max(monthly_b2b[i], temp_ledger_b2b[i])
+            monthly_b2b[i] = temp_ledger_b2b[i]  # only ledger entries if any, otherwise 0
 
         # -------------------------------------------------------
         # HEADLINE CARD: current month totals only
@@ -5165,11 +5225,17 @@ logger = logging.getLogger(__name__)
 EAT = timezone(timedelta(hours=3))  # same as Africa/Nairobi offset
 
 @app.route('/paywall', methods=['GET'])
+@app.route('/paywall', methods=['GET'])
 @app.route('/renew', methods=['GET'])
 @app.route('/upgrade', methods=['GET'])
+@app.route('/subscribe', methods=['GET'])
 def paywall_view():
-    """Renders the subscription renewal & package selection paywall."""
+    """Renders the multi-plan subscription & renewal paywall."""
     user_id = session.get('user_id')
+    if FREE_ACCESS_MODE and user_id:
+        flash("🎉 Special Access: Find Your Match is currently 100% FREE for all students! Enjoy full VIP features with zero payment required.", "success")
+        return redirect(url_for('dashboard'))
+
     user_phone = ''
     user_data = {}
     if user_id:
@@ -5179,82 +5245,95 @@ def paywall_view():
 
     checkout_id = session.get('checkout_id') or (user_data.get('active_checkout_id') if isinstance(user_data, dict) else None)
     
+    selected_plan = request.args.get('plan', 'daily')
+    from app.subscription_service import SUBSCRIPTION_PLANS
+    
+    # Calculate initial default amount (default to 5 bob Daily or plan chosen)
+    plan_info = SUBSCRIPTION_PLANS.get(selected_plan, SUBSCRIPTION_PLANS['daily'])
+    initial_amount = plan_info.get('amount', 5)
+
     return render_template(
         'paywall.html',
-        amount=50,
+        amount=initial_amount,
         phone=user_phone,
         checkout_id=checkout_id,
-        intent='student_renew'
+        intent='student_renew',
+        plans=SUBSCRIPTION_PLANS,
+        selected_plan=selected_plan,
+        user_profile=user_data
     )
 
 
 @app.route('/api/pay_student_fee', methods=['POST'])
-@limiter.limit("3 per minute") # 🚨 STOPS STK PUSH SPAM
+@limiter.limit("5 per minute")
 def pay_student_fee():
     if 'user_id' not in session:
         return jsonify({'success': False, 'message': 'Unauthorized. Please log in.'}), 401
 
     data = request.get_json(silent=True) or {}
     phone_number = data.get('phone_number')
-    selected_package = data.get('package', 'gold').strip().lower()
+    selected_package = data.get('package') or data.get('plan') or 'daily'
+    selected_package = str(selected_package).strip().lower()
     user_id = session.get('user_id')
+    
+    # Target user (supports gifting or paying for a friend)
+    target_user_id = data.get('target_user_id') or user_id
+    partner_id = data.get('partner_id')
 
     if not phone_number:
         return jsonify({'success': False, 'message': 'Please provide a phone number.'}), 400
 
-    # Auto-convert 07/01 format to 254 format before validating
     phone_number = format_phone_number(phone_number)
     if not phone_number.startswith("254") or len(phone_number) != 12:
         return jsonify({'success': False, 'message': 'Invalid number. Use 07XXXXXXXX or 01XXXXXXXX format.'}), 400
 
-    # Determine amount and description (Consolidated Premium Package)
-    amount = 50
-    package_name = 'premium'
-    desc = "Premium Match"
+    from app.subscription_service import SUBSCRIPTION_PLANS
+    plan_info = SUBSCRIPTION_PLANS.get(selected_package, SUBSCRIPTION_PLANS.get('daily', {'amount': 5, 'name': 'Daily Pass'}))
+    amount = plan_info.get('amount', 5)
+    package_name = selected_package
+    desc = f"{plan_info.get('name', 'Subscription')[:12]}"
 
-    # Read callback URL from .env so it's easy to change without touching code
     callback_url = os.getenv(
         "MPESA_CALLBACK_URL",
         "https://www.findyourmatch.co.ke/api/mpesa/student_callback"
     )
     
     try:
-        response = initiate_stk_push(phone_number, amount, user_id, callback_url, transaction_desc=desc)
+        response = initiate_stk_push(phone_number, amount, target_user_id, callback_url, transaction_desc=desc)
 
         if not response or 'error' in response:
-            return jsonify({'success': False, 'message': 'Payment gateway busy. Please try again.'})
+            err_msg = response.get('error', 'Payment gateway busy. Please try again.') if isinstance(response, dict) else 'Payment gateway busy.'
+            return jsonify({'success': False, 'message': err_msg})
 
         if 'CheckoutRequestID' in response:
             checkout_id = response['CheckoutRequestID']
 
-            # Clear any stale old checkout from the session first
-            # so the old 'failed' status doesn't show up when polling starts
             old_checkout_id = session.get('checkout_id')
             if old_checkout_id and old_checkout_id != checkout_id:
-                # Don't delete it — just leave it, but don't let it block this new attempt
                 session.pop('checkout_id', None)
 
             db.reference(f'pending_payments/{checkout_id}').set({
-                'user_id': user_id,
+                'user_id': target_user_id,
+                'payer_id': user_id,
+                'partner_id': partner_id,
                 'status': 'pending',
                 'package': package_name,
                 'amount': amount,
                 'created_at': datetime.now(EAT).isoformat()
             })
-            # Store checkout_id in session AND in Firebase profile so it
-            # survives across requests (session can be lost between STK push & callback)
             session['checkout_id'] = checkout_id
-            session.permanent = True  # keep session alive longer
+            session.permanent = True
             session.modified = True
             db.reference(f'profiles/{user_id}').update({
                 'active_checkout_id': checkout_id
             })
 
-            
             return jsonify({
                 'success': True, 
                 'checkout_id': checkout_id,
-                'message': f'Check your phone for the M-Pesa KSH {amount} PIN prompt!'
+                'amount': amount,
+                'plan': package_name,
+                'message': f'Check your phone for the M-Pesa KSH {amount} PIN prompt ({plan_info.get("name")})!'
             })
         
         return jsonify({'success': False, 'message': 'Invalid response from payment gateway.'})
@@ -5295,21 +5374,26 @@ def mpesa_student_callback():
             metadata = stk_callback.get('CallbackMetadata', {}).get('Item', [])
             mpesa_receipt = next((item['Value'] for item in metadata if item['Name'] == 'MpesaReceiptNumber'), None)
             
-            package_name = 'gold'
+            package_name = 'daily'
             if pending_data and isinstance(pending_data, dict):
-                package_name = pending_data.get('package', 'gold')
+                package_name = pending_data.get('package', 'daily')
 
             if user_id:
-                expiry_date = (datetime.now(EAT) + timedelta(days=30)).isoformat()
-                db.reference(f'profiles/{user_id}').update({
-                    'is_paid': True,
-                    'subscription_package': package_name,
-                    'subscription_expiry': expiry_date,
-                    'last_payment_receipt': mpesa_receipt,
-                    'active_checkout_id': None  # clear so future payments work cleanly
-                })
+                try:
+                    from app.subscription_service import activate_user_subscription
+                    activate_user_subscription(user_id, package_name, mpesa_receipt, pending_data)
+                except Exception as _act_err:
+                    logger.error(f"Error using activate_user_subscription: {_act_err}")
+                    expiry_date = (datetime.now(EAT) + timedelta(days=30)).isoformat()
+                    db.reference(f'profiles/{user_id}').update({
+                        'is_paid': True,
+                        'subscription_package': package_name,
+                        'subscription_expiry': expiry_date,
+                        'last_payment_receipt': mpesa_receipt,
+                        'active_checkout_id': None
+                    })
                 pending_ref.update({'status': 'success', 'receipt': mpesa_receipt})
-                logger.info(f"✅ STUDENT ACTIVATED via callback: {user_id} receipt={mpesa_receipt}")
+                logger.info(f"✅ STUDENT ACTIVATED via callback: {user_id} plan={package_name} receipt={mpesa_receipt}")
             else:
                 logger.warning(f"⚠️ Payment received for {checkout_id} but no user_id found!")
         else:
@@ -5330,6 +5414,180 @@ def mpesa_student_callback():
         logger.error(f"⚠️ Student Callback Parsing Error: {e}")
 
     return jsonify({"ResultCode": 0, "ResultDesc": "Accepted"})
+
+
+# ==========================================
+# 🎁 SUBSCRIPTION REWARD & COMMUNITY ROUTES
+# ==========================================
+
+@app.route('/api/subscription/plans', methods=['GET'])
+def api_get_subscription_plans():
+    """Returns all available subscription plans."""
+    from app.subscription_service import SUBSCRIPTION_PLANS
+    return jsonify({'success': True, 'plans': SUBSCRIPTION_PLANS})
+
+
+@app.route('/api/subscription/spin_wheel', methods=['POST'])
+def api_spin_wheel():
+    """Daily lucky spin for free subscription or perks."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'message': 'Please log in to spin.'}), 401
+    from app.subscription_service import spin_lucky_wheel
+    res = spin_lucky_wheel(user_id)
+    return jsonify(res)
+
+
+@app.route('/api/subscription/claim_profile_pass', methods=['POST'])
+def api_claim_profile_pass():
+    """Claims 48h free access for completing 100% of user profile."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'message': 'Please log in.'}), 401
+    from app.subscription_service import claim_profile_completion_pass
+    res = claim_profile_completion_pass(user_id)
+    return jsonify(res)
+
+
+@app.route('/api/ads/get_video', methods=['GET'])
+def api_get_ad_video():
+    """
+    Returns available video ads from app/static/ads/.
+    If no custom video is uploaded yet to app/static/ads/, falls back to app/static/video/.
+    """
+    ads_dir = os.path.join(app.static_folder, 'ads')
+    os.makedirs(ads_dir, exist_ok=True)
+    
+    video_exts = ('.mp4', '.webm', '.ogg', '.mov', '.m4v')
+    videos = []
+    
+    # 1. Scan app/static/ads (HostPinnacle upload folder)
+    if os.path.isdir(ads_dir):
+        for f in sorted(os.listdir(ads_dir)):
+            if f.lower().endswith(video_exts):
+                title = os.path.splitext(f)[0].replace('_', ' ').replace('-', ' ').title()
+                videos.append({
+                    'title': title,
+                    'url': url_for('static', filename=f'ads/{f}'),
+                    'filename': f,
+                    'folder': 'ads'
+                })
+                
+    # 2. Fallback to app/static/video if empty
+    if not videos:
+        fallback_dir = os.path.join(app.static_folder, 'video')
+        if os.path.isdir(fallback_dir):
+            for f in sorted(os.listdir(fallback_dir)):
+                if f.lower().endswith(video_exts):
+                    title = os.path.splitext(f)[0].replace('_', ' ').replace('-', ' ').title()
+                    videos.append({
+                        'title': title or 'Campus Partner Spotlight',
+                        'url': url_for('static', filename=f'video/{f}'),
+                        'filename': f,
+                        'folder': 'video'
+                    })
+
+    if not videos:
+        return jsonify({
+            'success': True,
+            'has_videos': False,
+            'video_url': None,
+            'title': 'Campus Partner Feature',
+            'reward_hours': 24,
+            'message': 'No video uploaded yet. Place MP4 videos in app/static/ads/ on HostPinnacle.'
+        })
+
+    # Pick requested index or next video
+    v_idx = request.args.get('idx', type=int)
+    if v_idx is not None and 0 <= v_idx < len(videos):
+        chosen = videos[v_idx]
+        next_idx = (v_idx + 1) % len(videos)
+    else:
+        chosen = random.choice(videos)
+        next_idx = 0
+
+    return jsonify({
+        'success': True,
+        'has_videos': True,
+        'video_url': chosen['url'],
+        'title': chosen['title'],
+        'filename': chosen['filename'],
+        'reward_hours': 24,
+        'total_ads': len(videos),
+        'next_idx': next_idx,
+        'all_videos': [{'title': v['title'], 'url': v['url']} for v in videos]
+    })
+
+
+@app.route('/api/venues/list', methods=['GET'])
+def api_venues_list():
+    """Returns verified partner venues for proposing campus dates."""
+    try:
+        from app.database import get_all_restaurants
+        venues = get_all_restaurants(active_only=True) or []
+        res = []
+        for v in venues:
+            res.append({
+                'id': v.get('id', ''),
+                'business_name': v.get('business_name', 'Campus Romantic Spot'),
+                'location': v.get('location', 'Kakamega'),
+                'cuisine': v.get('cuisine', 'Bistro & Cafe'),
+                'phone': v.get('phone', ''),
+                'image_url': v.get('image_url') or v.get('banner_url') or ''
+            })
+        return jsonify({'success': True, 'venues': res})
+    except Exception as e:
+        logger.error(f"Error fetching venues list: {e}")
+        return jsonify({'success': False, 'venues': [], 'error': str(e)})
+
+
+@app.route('/api/subscription/claim_ad_pass', methods=['POST'])
+def api_claim_ad_pass():
+    """Claims free VIP pass for watching a campus partner video to the end."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'message': 'Please log in to claim your VIP pass.'}), 401
+    from app.subscription_service import claim_sponsored_ad_pass
+    data = request.get_json(silent=True) or {}
+    duration_hours = int(data.get('duration_hours', 24))
+    res = claim_sponsored_ad_pass(user_id, duration_hours=duration_hours)
+    if res.get('success'):
+        session['is_paid'] = True
+        session.modified = True
+    return jsonify(res)
+
+
+@app.route('/api/subscription/pause', methods=['POST'])
+def api_pause_subscription():
+    """Exam Mode: Pauses remaining paid subscription days."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'message': 'Please log in.'}), 401
+    from app.subscription_service import pause_subscription
+    res = pause_subscription(user_id)
+    return jsonify(res)
+
+
+@app.route('/api/subscription/resume', methods=['POST'])
+def api_resume_subscription():
+    """Resumes paused subscription."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'message': 'Please log in.'}), 401
+    from app.subscription_service import resume_subscription
+    res = resume_subscription(user_id)
+    return jsonify(res)
+
+
+@app.route('/api/subscription/claim_referral', methods=['POST'])
+def api_claim_referral():
+    """Claims referral rewards (3 friends = 7 days free)."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'message': 'Please log in.'}), 401
+    from app.subscription_service import claim_referral_rewards
+    res = claim_referral_rewards(user_id)
+    return jsonify(res)
 
 # ==========================================
 # M-PESA B2B: MERCHANT SUBSCRIPTIONS

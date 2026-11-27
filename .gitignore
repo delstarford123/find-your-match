@@ -59,7 +59,11 @@ logs/
 # Ignore Heavy AI Models
 loveai/models/
 merge_and_push.py
-app/static/video/*.mp4" 
+app/static/video/*.mp4
+app/static/ads/*.mp4
+*.zip
 .vercel
 scratch/
 tmp/
+Letter_*.png
+Official_Campus_Awards_Letters_MMUST.pdf

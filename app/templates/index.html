@@ -797,6 +797,27 @@
                 <a href="{{ url_for('auth.signup') }}" class="btn-hero-primary">Find My Match 🚀</a>
                 <a href="{{ url_for('auth.login') }}" class="btn-hero-secondary">Log In to Account</a>
             </div>
+
+            <!-- PROPOSE A DATE BUTTON -->
+            <div style="margin-top:20px;">
+                <a href="#" id="btn-propose-date-home" onclick="handleProposeDate(event)"
+                   style="
+                       display:inline-flex; align-items:center; gap:10px;
+                       background:linear-gradient(135deg,#fff0f3,#ffd6dd);
+                       color:#720000; border:2px solid #fecdd3;
+                       padding:14px 28px; border-radius:30px;
+                       font-size:15px; font-weight:900;
+                       text-decoration:none;
+                       box-shadow:0 6px 20px rgba(230,0,38,0.12);
+                       transition:all 0.25s cubic-bezier(0.175,0.885,0.32,1.275);
+                   "
+                   onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 30px rgba(230,0,38,0.2)';"
+                   onmouseout="this.style.transform=''; this.style.boxShadow='0 6px 20px rgba(230,0,38,0.12)';"
+                   onmousedown="this.style.transform='scale(0.97)';"
+                >
+                    💌 Propose a Date
+                </a>
+            </div>
         </div>
         
         <div class="hero-visual animate-up delay-1">
@@ -1019,4 +1040,74 @@
 
     </div>
 </section>
+
+<!-- ============================================================ -->
+<!-- PROPOSE A DATE MODAL (for homepage) -->
+<!-- ============================================================ -->
+<div id="propose-date-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:99999; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(6px);">
+    <div style="background:white; border-radius:28px; padding:28px 24px; width:100%; max-width:400px; box-shadow:0 30px 60px rgba(0,0,0,0.3); position:relative; animation:popInPropose 0.3s ease-out;">
+        <style>
+            @keyframes popInPropose {
+                from { opacity:0; transform:scale(0.9) translateY(20px); }
+                to   { opacity:1; transform:scale(1) translateY(0); }
+            }
+        </style>
+        <button onclick="closeProposeDateModal()" style="position:absolute; top:16px; right:16px; background:#f1f5f9; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+
+        <div style="text-align:center; margin-bottom:20px;">
+            <div style="font-size:40px; margin-bottom:8px;">💌</div>
+            <h2 style="color:#720000; font-size:22px; font-weight:900; margin:0 0 6px;">Propose a Campus Date</h2>
+            <p style="color:#64748b; font-size:13px; font-weight:600; margin:0;">You need an account to propose dates on FindYourMatch.</p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <a href="/signup" style="
+                display:block; text-align:center;
+                background:linear-gradient(135deg,#720000,#e60026);
+                color:white; padding:15px; border-radius:16px;
+                font-size:15px; font-weight:900; text-decoration:none;
+                box-shadow:0 8px 20px rgba(230,0,38,0.25);
+            ">🚀 Create a Free Account</a>
+            <a href="/login" style="
+                display:block; text-align:center;
+                background:#f8fafc; color:#720000;
+                border:2px solid #fecdd3; padding:14px; border-radius:16px;
+                font-size:15px; font-weight:900; text-decoration:none;
+            ">🔑 Log In to My Account</a>
+        </div>
+
+        <div style="margin-top:16px; background:#fef2f4; border-radius:14px; padding:12px 14px; text-align:left; border:1px solid #ffd6dd;">
+            <div style="font-size:12px; font-weight:800; color:#720000; margin-bottom:4px;">💡 Already a member?</div>
+            <div style="font-size:12px; color:#555; font-weight:600; line-height:1.5;">Log in and visit your <strong>Matches</strong> page to propose dates to your matches at verified campus partner venues.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function handleProposeDate(e) {
+        e.preventDefault();
+        // Check if user is logged in by looking for a session indicator
+        const isLoggedIn = document.cookie.includes('session') || document.querySelector('[data-user-id]') !== null;
+        if (isLoggedIn) {
+            // Try redirect to matches page where the propose date button lives
+            window.location.href = '/matches';
+        } else {
+            openProposeDateModal();
+        }
+    }
+    function openProposeDateModal() {
+        const m = document.getElementById('propose-date-modal');
+        m.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    function closeProposeDateModal() {
+        const m = document.getElementById('propose-date-modal');
+        m.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+    document.getElementById('propose-date-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeProposeDateModal();
+    });
+</script>
+
 {% endblock %}

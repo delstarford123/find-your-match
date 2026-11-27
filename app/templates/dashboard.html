@@ -518,7 +518,7 @@
     .btn-toolkit-upgrade:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(168, 85, 247, 0.6); }
 </style>
 
-{% if not subscription_active %}
+{% if not subscription_active and not free_access_mode %}
 <!-- 🚨 PROFESSIONAL STUDENT LOCKOUT 🚨 -->
 <div class="lockout-overlay">
     <div class="lockout-card">

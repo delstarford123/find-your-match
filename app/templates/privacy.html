@@ -23,14 +23,14 @@
     }
 
     /* === TYPOGRAPHY === */
-    .legal-header { 
-        text-align: center; 
-        margin-bottom: clamp(30px, 6vw, 50px); 
-        border-bottom: 2px solid #FEF2F4; 
-        padding-bottom: clamp(20px, 5vw, 30px); 
+    .legal-header {
+        text-align: center;
+        margin-bottom: clamp(30px, 6vw, 50px);
+        border-bottom: 2px solid #FEF2F4;
+        padding-bottom: clamp(20px, 5vw, 30px);
         position: relative;
     }
-    
+
     .btn-back-legal {
         position: absolute;
         top: 0;
@@ -47,68 +47,82 @@
         border-radius: 20px;
         transition: background 0.2s;
     }
-    
+
     @media (hover: hover) {
-        .btn-back-legal:hover { background: #FFD6DD; }
+        .btn-back-legal:hover {
+            background: #FFD6DD;
+        }
     }
 
-    .legal-header h1 { 
-        color: #720000; 
-        font-size: clamp(28px, 6vw, 42px); 
-        font-weight: 900; 
-        margin: 40px 0 10px 0; /* Margin top to clear the back button on mobile */
+    .legal-header h1 {
+        color: #720000;
+        font-size: clamp(28px, 6vw, 42px);
+        font-weight: 900;
+        margin: 40px 0 10px 0;
+        /* Margin top to clear the back button on mobile */
         letter-spacing: -0.5px;
     }
-    .legal-header p { 
-        color: #888; 
-        font-size: clamp(13px, 3vw, 15px); 
+
+    .legal-header p {
+        color: #888;
+        font-size: clamp(13px, 3vw, 15px);
         font-weight: 500;
         margin: 0;
     }
-    
-    .legal-content h2 { 
-        color: #720000; 
-        font-size: clamp(20px, 4vw, 24px); 
-        margin: 40px 0 15px; 
+
+    .legal-content h2 {
+        color: #720000;
+        font-size: clamp(20px, 4vw, 24px);
+        margin: 40px 0 15px;
         font-weight: 800;
     }
-    
+
     /* Ensure the first H2 doesn't have massive top margin */
-    .legal-content h2:first-of-type { margin-top: 0; }
-    
-    .legal-content p { 
-        color: #4A0008; 
-        line-height: 1.8; /* Increased for better mobile readability */
-        font-size: clamp(15px, 3vw, 16px); 
-        margin-bottom: 20px; 
+    .legal-content h2:first-of-type {
+        margin-top: 0;
     }
-    
-    .legal-content ul { 
-        margin-bottom: 30px; 
-        padding-left: 20px; 
-        color: #4A0008; 
-        line-height: 1.8; 
-        font-size: clamp(15px, 3vw, 16px); 
+
+    .legal-content p {
+        color: #4A0008;
+        line-height: 1.8;
+        /* Increased for better mobile readability */
+        font-size: clamp(15px, 3vw, 16px);
+        margin-bottom: 20px;
     }
-    .legal-content li { 
-        margin-bottom: 12px; 
+
+    .legal-content ul {
+        margin-bottom: 30px;
+        padding-left: 20px;
+        color: #4A0008;
+        line-height: 1.8;
+        font-size: clamp(15px, 3vw, 16px);
     }
+
+    .legal-content li {
+        margin-bottom: 12px;
+    }
+
     .legal-content li strong {
         color: #720000;
     }
-    
+
     .legal-content a {
         color: #E60026;
         text-decoration: none;
         font-weight: 600;
     }
+
     .legal-content a:hover {
         text-decoration: underline;
     }
 
     /* === RESPONSIVE TWEAKS === */
     @media (max-width: 600px) {
-        .legal-header h1 { margin-top: 50px; } /* More space for the back button on tiny screens */
+        .legal-header h1 {
+            margin-top: 50px;
+        }
+
+        /* More space for the back button on tiny screens */
     }
 </style>
 
@@ -116,32 +130,57 @@
     <div class="legal-container">
         <div class="legal-header">
             <a href="javascript:history.back()" class="btn-back-legal">← Back</a>
-            
+
             <h1>Privacy Policy</h1>
             <p>Effective Date: March 2026 | Delstarford Works</p>
         </div>
-        
+
         <div class="legal-content">
-            <p>At FIND YOUR MATCH, your privacy is our top priority. This policy outlines how we collect, use, and protect your data while you use our platform.</p>
-            
+            <p>At FIND YOUR MATCH, your privacy is our top priority. This policy outlines how we collect, use, and
+                protect your data while you use our platform.</p>
+
             <h2>1. Data Collection & Public Display</h2>
-            <p>We collect personal information including your name, email address, phone number, gender, age, course of study, profile picture, and location data.</p>
-            <p><strong>By using this service, you acknowledge and agree that this data is used specifically to curate matches, and your profile details (including your name, profile picture, course, age, and phone number upon mutual matching) will be displayed publicly on your profile to other active users on the platform.</strong></p>
+            <p>We collect personal information including your name, email address, phone number, gender, age, course of
+                study, profile picture, and location data.</p>
+            <p><strong>By using this service, you acknowledge and agree that this data is used specifically to curate
+                    matches, and your profile details (including your name, profile picture, course, age, and phone
+                    number upon mutual matching) will be displayed publicly on your profile to other active users on the
+                    platform.</strong></p>
 
             <h2>2. Location Data & Radar Features</h2>
-            <p>If enabled, we use your precise or approximate location (via browser/GPS) to power proximity-based matching features like the "Location Radar" (e.g., determining if you are within a 10KM radius of a match). This data is strictly used for matchmaking and is not shared with third-party advertisers.</p>
+            <p>If enabled, we use your precise or approximate location (via browser/GPS) to power proximity-based
+                matching features like the "Location Radar" (e.g., determining if you are within a 10KM radius of a
+                match). This data is strictly used for matchmaking and is not shared with third-party advertisers.</p>
 
             <h2>3. Use of Information</h2>
-            <p>We use your data to provide, improve, and personalize our matchmaking services. This includes analyzing preferences to suggest better matches, processing payments securely, sending important account notifications, and organizing potential dates with verified merchants.</p>
+            <p>We use your data to provide, improve, and personalize our matchmaking services. This includes analyzing
+                preferences to suggest better matches, processing payments securely, sending important account
+                notifications, and organizing potential dates with verified merchants.</p>
 
             <h2>4. Data Sharing & Third Parties</h2>
-            <p>We do not sell your personal data to data brokers or third parties. We may share necessary details (such as your name and contact info) with our verified Merchant Partners strictly for the purpose of fulfilling "Date Bookings" that you actively initiate.</p>
+            <p>We do not sell your personal data to data brokers or third parties. We may share necessary details (such
+                as your name and contact info) with our verified Merchant Partners strictly for the purpose of
+                fulfilling "Date Bookings" that you actively initiate.</p>
 
             <h2>5. Data Security & Your Rights</h2>
-            <p>We implement industry-standard security measures to protect your personal information and chat logs from unauthorized access. You have the right to access, modify, or permanently delete your account, chats, and matches at any time via the Settings page. This action is irreversible.</p>
+            <p>We implement industry-standard security measures to protect your personal information and chat logs from
+                unauthorized access. You have the right to access, modify, or permanently delete your account, chats,
+                and matches at any time via the Settings page. This action is irreversible.</p>
 
-            <h2>6. Contact Us</h2>
-            <p>If you have any questions about this Privacy Policy, please contact us at: <a href="mailto:info@findyourmatch.co.ke">info@findyourmatch.co.ke</a>.</p>
+            <h2>6. Google AdSense & Advertising Cookies</h2>
+            <p>We display third-party advertisements via Google AdSense to support the free platform services offered to
+                students across Kenyan campuses. Google, as a third-party vendor, uses cookies (including advertising
+                and session cookies) to serve ads on our site based on users' prior visits to FIND YOUR MATCH or other
+                websites across the Internet.</p>
+            <p>Google's use of advertising cookies enables it and its partners to serve ads based on your visit to our
+                sites and/or other sites on the Internet. Users may opt out of personalized advertising at any time by
+                visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Ads
+                    Settings</a> or through <a href="https://www.aboutads.info" target="_blank"
+                    rel="noopener">aboutads.info</a>.</p>
+
+            <h2>7. Contact Us</h2>
+            <p>If you have any questions about this Privacy Policy, please contact us at: <a
+                    href="mailto:info@findyourmatch.co.ke">info@findyourmatch.co.ke</a>.</p>
         </div>
     </div>
 </div>

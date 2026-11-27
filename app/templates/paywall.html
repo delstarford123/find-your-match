@@ -8,152 +8,414 @@
         justify-content: center;
         align-items: center;
         min-height: calc(100dvh - var(--nav-height, 70px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 80px);
-        padding: clamp(20px, 5vw, 40px) 15px;
+        padding: clamp(15px, 4vw, 35px) 12px;
     }
 
     .pay-card {
-        background: white;
+        background: #ffffff;
         border-radius: 28px;
-        padding: clamp(30px, 8vw, 45px) clamp(20px, 6vw, 35px);
-        box-shadow: 0 25px 50px rgba(114, 0, 0, 0.1);
-        border: 1px solid #FFD6DD;
+        padding: clamp(24px, 6vw, 36px) clamp(16px, 5vw, 28px);
+        box-shadow: 0 25px 60px rgba(114, 0, 0, 0.12);
+        border: 1px solid #ffd6dd;
         position: relative;
         overflow: hidden;
         width: 100%;
-        max-width: 420px;
+        max-width: 480px;
         text-align: center;
-        animation: slideUpFade 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        animation: slideUpFade 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         box-sizing: border-box;
     }
 
     @keyframes slideUpFade {
-        from { opacity: 0; transform: translateY(20px); }
+        from { opacity: 0; transform: translateY(18px); }
         to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Premium Glow Effect */
     .pay-card::before {
         content: ''; position: absolute; top: -50%; left: -50%;
         width: 200%; height: 200%;
-        background: radial-gradient(circle, rgba(230,0,38,0.06) 0%, transparent 60%);
+        background: radial-gradient(circle, rgba(230,0,38,0.05) 0%, transparent 65%);
         pointer-events: none; z-index: 0;
     }
 
-    /* === TYPOGRAPHY === */
+    /* === TYPOGRAPHY & HEADERS === */
     .price-badge {
-        background: #FEF2F4; color: #E60026;
-        display: inline-block; padding: 8px 20px;
-        border-radius: 50px; font-weight: 900; font-size: 13px;
-        margin-bottom: 20px; text-transform: uppercase;
-        letter-spacing: 1px; border: 1px solid #FFD6DD;
+        background: #fef2f4; color: #e60026;
+        display: inline-block; padding: 6px 16px;
+        border-radius: 50px; font-weight: 900; font-size: 12px;
+        margin-bottom: 12px; text-transform: uppercase;
+        letter-spacing: 0.8px; border: 1px solid #ffd6dd;
         position: relative; z-index: 2;
     }
 
     .pay-title {
-        color: #720000; font-size: clamp(26px, 6vw, 32px);
-        font-weight: 900; margin: 0 0 10px 0; line-height: 1.2;
+        color: #720000; font-size: clamp(22px, 5.5vw, 28px);
+        font-weight: 900; margin: 0 0 6px 0; line-height: 1.2;
         letter-spacing: -0.5px; position: relative; z-index: 2;
     }
 
     .pay-subtitle {
-        color: #666; font-size: 15px; font-weight: 500;
-        margin-bottom: 30px; line-height: 1.5;
+        color: #64748b; font-size: 14px; font-weight: 500;
+        margin-bottom: 20px; line-height: 1.45;
         position: relative; z-index: 2;
     }
 
-    /* === BENEFITS LIST === */
-    .benefits-list {
-        text-align: left; margin-bottom: 35px; padding: 0;
-        list-style: none; position: relative; z-index: 2;
+    /* Active Pass Alert Banner */
+    .active-pass-banner {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border: 1.5px solid #22c55e;
+        border-radius: 16px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: #166534;
+        position: relative;
+        z-index: 2;
+    }
+    .active-pass-banner .badge-icon {
+        font-size: 24px;
+        flex-shrink: 0;
     }
 
-    .benefits-list li {
-        margin-bottom: 16px; color: #111; font-size: 15px;
-        font-weight: 600; display: flex; align-items: center; gap: 14px;
+    /* === TAB NAVIGATION === */
+    .paywall-tabs {
+        display: flex;
+        background: #f1f5f9;
+        border-radius: 16px;
+        padding: 4px;
+        gap: 4px;
+        margin-bottom: 22px;
+        position: relative;
+        z-index: 2;
     }
 
-    .check-icon {
-        color: #28a745; font-weight: 900; background: #d4edda;
-        width: 26px; height: 26px; display: flex; align-items: center;
-        justify-content: center; border-radius: 50%; font-size: 12px;
-        flex-shrink: 0; box-shadow: 0 2px 8px rgba(40,167,69,0.2);
+    .paywall-tab-btn {
+        flex: 1;
+        background: transparent;
+        border: none;
+        padding: 10px 6px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        outline: none;
     }
+
+    .paywall-tab-btn.active {
+        background: #ffffff;
+        color: #e60026;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    /* === PACKAGE CARDS === */
+    .package-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .package-card {
+        background: #ffffff;
+        border: 2px solid #f1f5f9;
+        border-radius: 18px;
+        padding: 16px 18px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        box-sizing: border-box;
+    }
+
+    .package-card:hover {
+        transform: translateY(-2px);
+        border-color: #fecdd3;
+        box-shadow: 0 8px 20px rgba(230, 0, 38, 0.06);
+    }
+
+    .package-card.active {
+        background: #fff8f8;
+        border-color: #e60026;
+        box-shadow: 0 8px 24px rgba(230, 0, 38, 0.12);
+    }
+
+    .package-card.active::after {
+        content: '✓';
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: #e60026;
+        color: white;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 900;
+    }
+
+    .package-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 6px;
+        padding-right: 28px;
+    }
+
+    .package-name {
+        font-size: 15.5px;
+        font-weight: 900;
+        color: #720000;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .package-price {
+        font-size: 21px;
+        font-weight: 900;
+        color: #0f172a;
+    }
+
+    .package-price small {
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+    }
+
+    .package-tagline {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .tag-badge {
+        display: inline-block;
+        background: #ffe4e6;
+        color: #e11d48;
+        font-size: 9.5px;
+        font-weight: 900;
+        padding: 2px 8px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+
+    /* === GAMIFIED REWARDS / FREE TIERS === */
+    .reward-box {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 14px;
+        text-align: left;
+        position: relative;
+        z-index: 2;
+        transition: 0.2s ease;
+    }
+    .reward-box:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+    .reward-title {
+        font-size: 14.5px;
+        font-weight: 900;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+    .reward-desc {
+        font-size: 12.5px;
+        color: #64748b;
+        margin-bottom: 12px;
+        line-height: 1.45;
+    }
+
+    .btn-claim {
+        background: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        padding: 9px 16px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-claim:hover {
+        background: #e2e8f0;
+        transform: translateY(-1px);
+    }
+    .btn-claim.primary {
+        background: linear-gradient(135deg, #e60026, #b91c1c);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 12px rgba(230,0,38,0.25);
+    }
+
+    /* Lucky Wheel Container */
+    .wheel-card {
+        background: linear-gradient(135deg, #1e1b4b, #312e81);
+        border-radius: 20px;
+        padding: 22px 16px;
+        color: white;
+        margin-bottom: 16px;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+    }
+    .wheel-stage {
+        position: relative;
+        width: 190px;
+        height: 190px;
+        margin: 12px auto;
+    }
+    .wheel-pointer {
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 14px solid transparent;
+        border-right: 14px solid transparent;
+        border-top: 22px solid #fbbf24;
+        z-index: 10;
+        filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
+    }
+    #wheel-canvas {
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        box-shadow: 0 0 25px rgba(251,191,36,0.3);
+        transition: transform 4s cubic-bezier(0.15, 0.9, 0.25, 1);
+    }
+    .btn-spin {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(245,158,11,0.4);
+        transition: 0.2s;
+        margin-top: 8px;
+    }
+    .btn-spin:active { transform: scale(0.96); }
+    .btn-spin:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* === M-PESA FORM === */
     .mpesa-input-group {
-        background: #fafafa; padding: 20px; border-radius: 18px;
-        border: 2px solid #f0f0f0; margin-bottom: 20px;
-        transition: 0.3s ease; text-align: left;
-        position: relative; z-index: 2; box-sizing: border-box;
+        background: #f8fafc;
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 2px solid #e2e8f0;
+        margin-bottom: 16px;
+        transition: 0.3s ease;
+        text-align: left;
+        position: relative;
+        z-index: 2;
+        box-sizing: border-box;
     }
-    
+
     .mpesa-input-group:focus-within {
-        border-color: #28a745; background: white;
-        box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.1);
+        border-color: #22c55e;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
     }
 
     .mpesa-input-group label {
-        display: block; font-size: 11px; font-weight: 900; color: #888;
-        margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;
+        display: block;
+        font-size: 11px;
+        font-weight: 900;
+        color: #64748b;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
     }
 
     .mpesa-input-group input {
-        width: 100%; border: none; background: transparent;
-        font-size: clamp(16px, 5vw, 22px); font-weight: 900; color: #111; outline: none;
-        letter-spacing: clamp(0.5px, 0.5vw, 2px); -webkit-appearance: none; font-family: inherit;
+        width: 100%;
+        border: none;
+        background: transparent;
+        font-size: clamp(16px, 4.5vw, 20px);
+        font-weight: 900;
+        color: #0f172a;
+        outline: none;
+        letter-spacing: 1px;
+        -webkit-appearance: none;
+        font-family: inherit;
     }
-    .mpesa-input-group input::placeholder { color: #ccc; font-weight: 600; letter-spacing: 1px;}
+    .mpesa-input-group input::placeholder { color: #94a3b8; font-weight: 600; letter-spacing: 0.5px;}
 
     .btn-unlock {
-        width: 100%; background: linear-gradient(135deg, #E60026 0%, #720000 100%);
-        color: white; border: none; padding: 18px; border-radius: 16px;
-        font-size: 16px; font-weight: 900; cursor: pointer;
-        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s, background 0.3s;
-        box-shadow: 0 10px 20px rgba(230, 0, 38, 0.25);
-        display: flex; justify-content: center; align-items: center; gap: 12px;
-        position: relative; z-index: 2; min-height: 58px;
+        width: 100%;
+        background: linear-gradient(135deg, #e60026 0%, #720000 100%);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
+        box-shadow: 0 10px 24px rgba(230, 0, 38, 0.25);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        z-index: 2;
+        min-height: 56px;
     }
-    .btn-unlock:active { transform: scale(0.97); }
-    .btn-unlock:disabled { cursor: not-allowed; opacity: 0.9; }
+    .btn-unlock:active { transform: scale(0.98); }
+    .btn-unlock:disabled { cursor: not-allowed; opacity: 0.85; }
 
     .security-note {
-        margin-top: 25px; font-size: 13px; color: #888;
-        display: flex; align-items: center; justify-content: center; gap: 8px;
+        margin-top: 18px; font-size: 12px; color: #94a3b8;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
         font-weight: 700; position: relative; z-index: 2;
     }
 
-    /* === ANIMATIONS & STATES === */
+    /* === ANIMATIONS & SPINNER === */
     .spinner {
-        display: none; width: 22px; height: 22px;
+        display: none; width: 20px; height: 20px;
         border: 3px solid rgba(255,255,255,0.3); border-radius: 50%;
         border-top-color: white; animation: spin 1s linear infinite;
         flex-shrink: 0;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    
-    .waiting-text {
-        font-size: 14px; color: #E60026; font-weight: 800;
-        margin-top: 15px; display: none; animation: pulse 1.5s infinite;
-        line-height: 1.5; position: relative; z-index: 2;
-    }
-    @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
 
-    /* Success/Error States */
-    .status-alert {
-        display: none;
-        padding: 12px;
-        border-radius: 12px;
-        margin-bottom: 20px;
-        font-weight: 700;
-        font-size: 14px;
-    }
-    .status-error { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
-    .status-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-
-    /* === TOAST NOTIFICATIONS === */
+    /* Toast */
     .toast-container {
         position: fixed;
-        bottom: 30px;
+        bottom: 25px;
         left: 50%;
         transform: translateX(-50%);
         z-index: 9999;
@@ -164,24 +426,23 @@
         max-width: 380px;
         pointer-events: none;
     }
-    
     .toast-msg {
-        background: #333;
+        background: #1e293b;
         color: white;
-        padding: 14px 20px;
+        padding: 13px 18px;
         border-radius: 12px;
-        font-weight: 600;
-        font-size: 14px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        font-weight: 700;
+        font-size: 13.5px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.25);
         display: flex;
         justify-content: space-between;
         align-items: center;
-        animation: toastSlideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: toastSlideUp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         pointer-events: auto;
     }
-    .toast-msg.error { border-left: 4px solid #dc2626; }
-    .toast-msg.success { border-left: 4px solid #28a745; }
-    
+    .toast-msg.error { border-left: 5px solid #ef4444; }
+    .toast-msg.success { border-left: 5px solid #22c55e; }
+
     @keyframes toastSlideUp {
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
@@ -189,333 +450,356 @@
     @keyframes toastSlideOut {
         to { opacity: 0; transform: translateY(20px); }
     }
-
-    /* === MANUAL CHECK BUTTON === */
-    .btn-secondary {
-        width: 100%;
-        background: transparent;
-        color: #E60026;
-        border: 2px solid #FFD6DD;
-        padding: 14px;
-        border-radius: 16px;
-        font-size: 14px;
-        font-weight: 800;
-        cursor: pointer;
-        margin-top: 15px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 10px;
-        transition: all 0.2s ease;
-        position: relative;
-        z-index: 2;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    .btn-secondary:hover {
-        background: #FEF2F4;
-        border-color: #E60026;
-        transform: translateY(-1px);
-    }
-    .btn-secondary:active {
-        transform: translateY(0);
-    }
-    .btn-secondary:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        background: #f8f8f8;
-    }
-    .polling-view {
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        width: 100%;
-    }
-
-    /* === PACKAGE SELECTOR === */
-    .package-options {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        margin-bottom: 25px;
-        position: relative;
-        z-index: 2;
-    }
-
-    .package-card {
-        background: #fcfcfc;
-        border: 2px solid #f0f0f0;
-        border-radius: 20px;
-        padding: 20px;
-        text-align: left;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        position: relative;
-        box-sizing: border-box;
-    }
-
-    .package-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(114, 0, 0, 0.04);
-        border-color: #ffd6dd;
-    }
-
-    .package-card.active {
-        background: white;
-        border-color: #E60026;
-        box-shadow: 0 10px 25px rgba(230, 0, 38, 0.08);
-    }
-
-    .package-card.active::after {
-        content: '✓';
-        position: absolute;
-        top: 20px;
-        right: 20px;
-        background: #E60026;
-        color: white;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 11px;
-        font-weight: bold;
-    }
-
-    .package-card[data-package="diamond"].active {
-        border-color: #8a2be2;
-        box-shadow: 0 10px 25px rgba(138, 43, 226, 0.12);
-    }
-
-    .package-card[data-package="diamond"].active::after {
-        background: #8a2be2;
-    }
-
-    .package-card[data-package="diamond"] {
-        border-color: #eae5f8;
-    }
-    
-    .package-card[data-package="diamond"]:hover {
-        border-color: #d8cbf2;
-    }
-
-    .popular-tag {
-        position: absolute;
-        top: -10px;
-        left: 20px;
-        background: linear-gradient(135deg, #8a2be2 0%, #4b0082 100%);
-        color: white;
-        font-size: 10px;
-        font-weight: 900;
-        padding: 4px 10px;
-        border-radius: 50px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        box-shadow: 0 4px 10px rgba(138, 43, 226, 0.3);
-    }
-
-    .package-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin-bottom: 8px;
-    }
-
-    .package-name {
-        font-size: 17px;
-        font-weight: 900;
-        color: #720000;
-    }
-
-    .package-card[data-package="diamond"] .package-name {
-        color: #4b0082;
-    }
-
-    .package-price {
-        font-size: 22px;
-        font-weight: 900;
-        color: #111;
-    }
-
-    .package-price small {
-        font-size: 12px;
-        font-weight: 700;
-        color: #888;
-    }
-
-    .package-desc {
-        margin: 0;
-        font-size: 13px;
-        line-height: 1.4;
-        color: #666;
-        font-weight: 500;
-    }
-
-    .view-comparison-btn {
-        background: none;
-        border: none;
-        color: #E60026;
-        font-weight: 800;
-        font-size: 13px;
-        cursor: pointer;
-        text-decoration: underline;
-        margin-bottom: 25px;
-        position: relative;
-        z-index: 2;
-        outline: none;
-    }
-    .view-comparison-btn:hover {
-        color: #720000;
-    }
-
-    .comp-row {
-        display: grid;
-        grid-template-columns: 1.2fr 1fr 1fr;
-        gap: 10px;
-        font-size: 12px;
-        padding: 6px 0;
-        border-bottom: 1px solid #f9f9f9;
-        font-weight: 600;
-        color: #444;
-    }
-    .comp-row span.y { color: #28a745; text-align: center; font-weight: 900; }
-    .comp-row span.n { color: #ccc; text-align: center; font-weight: bold; }
 </style>
 
 <div class="paywall-wrapper">
     <div class="pay-card">
-        <div id="status-box" class="status-alert"></div>
-        <input type="hidden" id="selected-package" value="gold">
+        <input type="hidden" id="selected-package" value="{{ selected_plan or 'daily' }}">
+        <input type="hidden" id="current-amount" value="{{ amount or 5 }}">
 
-        <!-- === PACKAGE DETAILS === -->
         {% if intent == 'sponsor_register' %}
-        <div class="price-badge" style="background: #eff6ff; color: #1d4ed8;">Sponsor Registration</div>
-        <h1 class="pay-title" style="color: #1e40af;">Activate Account</h1>
-        <p class="pay-subtitle">Complete your payment of KSH {{ amount }} to access the exclusive Sponsors Room.</p>
-
-        <div class="package-options">
-            <div class="package-card active" data-package="sponsor" data-amount="{{ amount }}" style="border: 2px solid #1d4ed8; background: #eff6ff;">
-                <div class="popular-tag" style="background: #1e40af;">LIFETIME VIP 🌟</div>
-                <div class="package-header">
-                    <span class="package-name">🌟 Sponsor Access</span>
-                    <span class="package-price" style="color: #1e40af;">{{ amount }} <small>KSH</small></span>
+            <!-- SPONSOR MODE -->
+            <div class="price-badge" style="background: #eff6ff; color: #1d4ed8;">Sponsor Registration</div>
+            <h1 class="pay-title" style="color: #1e40af;">Activate Account</h1>
+            <p class="pay-subtitle">Complete your payment of KSH {{ amount }} to access the exclusive Sponsors Room.</p>
+            <div class="package-grid">
+                <div class="package-card active" data-package="sponsor" data-amount="{{ amount }}" style="border-color: #1d4ed8; background: #eff6ff;">
+                    <div class="package-header">
+                        <span class="package-name">🌟 Sponsor Access</span>
+                        <span class="package-price" style="color: #1e40af;">{{ amount }} <small>KSH</small></span>
+                    </div>
+                    <p class="package-tagline">Exclusive unrestricted access to the FindYourMatch network.</p>
                 </div>
-                <p class="package-desc">Exclusive unrestricted access to the FindYourMatch network.</p>
             </div>
-        </div>
         {% else %}
-        <div class="price-badge">Monthly Access</div>
-        <h1 class="pay-title">Choose Your Package</h1>
-        <p class="pay-subtitle">Find verification, connections, and live calling on campus.</p>
+            <!-- STUDENT SUBSCRIPTION -->
+            <div class="price-badge">Affordable Campus Access</div>
+            <h1 class="pay-title">Find Your Match</h1>
+            <p class="pay-subtitle">Swipe, match, video call, and date safely on campus starting from <strong>only 5 Bob</strong>!</p>
 
-        <div class="package-options">
-            <div class="package-card active" data-package="gold" data-amount="50" style="border: 2px solid #E60026; background: #fff0f2;">
-                <div class="popular-tag">ALL FEATURES UNLOCKED 💎</div>
-                <div class="package-header">
-                    <span class="package-name">👑 Premium Access</span>
-                    <span class="package-price">50 <small>KSH</small></span>
+            {% if user_profile and user_profile.is_paid %}
+            <div class="active-pass-banner">
+                <div class="badge-icon">✨</div>
+                <div>
+                    <strong style="color: #15803d; font-size: 13.5px;">Active Subscription Live!</strong><br>
+                    <span>Valid until: <strong>{{ user_profile.subscription_expiry[:10] if user_profile.subscription_expiry else 'Active' }}</strong></span>
                 </div>
-                <p class="package-desc">Complete unrestricted access to all campus social and safety features.</p>
             </div>
-        </div>
+            {% endif %}
+
+            <!-- TABS -->
+            <div class="paywall-tabs">
+                <button class="paywall-tab-btn active" id="tab-btn-plans" onclick="switchTab('plans')">
+                    <span>👑</span> Student Plans
+                </button>
+                <button class="paywall-tab-btn" id="tab-btn-micro" onclick="switchTab('micro')">
+                    <span>⚡</span> Micro Passes
+                </button>
+                <button class="paywall-tab-btn" id="tab-btn-free" onclick="switchTab('free')">
+                    <span>🎰</span> Free Rewards
+                </button>
+            </div>
+
+            <!-- TAB 1: STANDARD STUDENT PLANS -->
+            <div id="tab-content-plans" class="tab-pane">
+                <div class="package-grid">
+                    <!-- Daily: 5 KSH -->
+                    <div class="package-card {% if selected_plan == 'daily' or not selected_plan %}active{% endif %}" 
+                         data-package="daily" data-amount="5" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                ☀️ Daily Pass
+                                <span class="tag-badge">5 BOB</span>
+                            </span>
+                            <span class="package-price">5 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">Full 24-hour access to swipe, chat, and call on campus.</p>
+                    </div>
+
+                    <!-- Weekly: 20 KSH -->
+                    <div class="package-card {% if selected_plan == 'weekly' %}active{% endif %}" 
+                         data-package="weekly" data-amount="20" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                ⚡ Weekly Pass
+                                <span class="tag-badge" style="background:#fee2e2;color:#dc2626;">POPULAR 🔥</span>
+                            </span>
+                            <span class="package-price">20 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">7 days uninterrupted matchmaking &amp; weekend date booking.</p>
+                    </div>
+
+                    <!-- Monthly: 50 KSH -->
+                    <div class="package-card {% if selected_plan == 'monthly' %}active{% endif %}" 
+                         data-package="monthly" data-amount="50" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                👑 Monthly VIP
+                                <span class="tag-badge" style="background:#fef3c7;color:#b45309;">BEST VALUE</span>
+                            </span>
+                            <span class="package-price">50 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">30 days VIP status, 5x profile boost &amp; all safety features.</p>
+                    </div>
+
+                    <!-- Semester: 120 KSH -->
+                    <div class="package-card {% if selected_plan == 'semester' %}active{% endif %}" 
+                         data-package="semester" data-amount="120" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                🎓 Semester Pass
+                                <span class="tag-badge" style="background:#e0e7ff;color:#4338ca;">SAVE 30 KSH</span>
+                            </span>
+                            <span class="package-price">120 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">Full 3-month semester access. Never worry about expiry!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MICRO & EXPRESS PASSES -->
+            <div id="tab-content-micro" class="tab-pane" style="display:none;">
+                <div class="package-grid">
+                    <!-- 1 Bob Trial -->
+                    <div class="package-card" data-package="micro_1bob" data-amount="1" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                🪙 1 Bob First-Timer Trial
+                                <span class="tag-badge">1 KSH</span>
+                            </span>
+                            <span class="package-price">1 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">Try full premium access for 24h for just one shilling!</p>
+                    </div>
+
+                    <!-- Weekend Party Pass -->
+                    <div class="package-card" data-package="weekend" data-amount="10" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                🎉 Weekend Party Pass
+                                <span class="tag-badge">FRI-SUN</span>
+                            </span>
+                            <span class="package-price">10 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">Party &amp; date all weekend from Friday 4 PM to Sunday night.</p>
+                    </div>
+
+                    <!-- Night Owl Pass -->
+                    <div class="package-card" data-package="night_owl" data-amount="3" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                🌙 Night Owl Pass
+                                <span class="tag-badge">10 PM - 6 AM</span>
+                            </span>
+                            <span class="package-price">3 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">Late night chatting &amp; voice calls for 8 continuous hours.</p>
+                    </div>
+
+                    <!-- 3-Hour Rush Pass -->
+                    <div class="package-card" data-package="rush_3hr" data-amount="2" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                ⚡ 3-Hour Rush Pass
+                                <span class="tag-badge">QUICK CHAT</span>
+                            </span>
+                            <span class="package-price">2 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">Quick 3-hour evening window to connect, chat &amp; set a date.</p>
+                    </div>
+
+                    <!-- Pay-Per-Match -->
+                    <div class="package-card" data-package="pay_per_match" data-amount="2" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                💬 Pay-Per-Match Unlock
+                                <span class="tag-badge">1 MATCH</span>
+                            </span>
+                            <span class="package-price">2 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">Instantly unlock direct messaging with your top mutual crush.</p>
+                    </div>
+
+                    <!-- Duo / Roommate Bundle -->
+                    <div class="package-card" data-package="duo" data-amount="70" onclick="selectPackage(this)">
+                        <div class="package-header">
+                            <span class="package-name">
+                                👥 Duo / Roommate Bundle
+                                <span class="tag-badge">2 ACCOUNTS</span>
+                            </span>
+                            <span class="package-price">70 <small>KSH</small></span>
+                        </div>
+                        <p class="package-tagline">30 Days for both you and your roommate (Save 30 KSH!).</p>
+                    </div>
+                </div>
+
+                <!-- Duo / Gift Partner Input Field -->
+                <div id="partner-phone-box" style="display:none; text-align:left; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:14px;">
+                    <label style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase;">Roommate / Friend Phone (for Duo Pass)</label>
+                    <input type="tel" id="partner-phone" placeholder="07XXXXXXXX or 01XXXXXXXX" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; margin-top:4px; font-weight:700; outline:none; box-sizing:border-box;">
+                </div>
+            </div>
+
+            <!-- TAB 3: GAMIFIED REWARDS & FREE ACCESS -->
+            <div id="tab-content-free" class="tab-pane" style="display:none;">
+                <!-- 1. Lucky Wheel -->
+                <div class="wheel-card">
+                    <div style="font-size:16px; font-weight:900; margin-bottom:4px;">🎰 Daily Lucky Wheel</div>
+                    <div style="font-size:12px; opacity:0.85;">Spin once daily to win free passes &amp; swipe boosters!</div>
+                    <div class="wheel-stage">
+                        <div class="wheel-pointer"></div>
+                        <canvas id="wheel-canvas" width="190" height="190"></canvas>
+                    </div>
+                    <button id="btn-spin-wheel" class="btn-spin" onclick="spinLuckyWheel()">Spin for Free 🎯</button>
+                    <div id="wheel-result-msg" style="margin-top:8px; font-size:13px; font-weight:800;"></div>
+                </div>
+
+                <!-- 2. Profile Completion Pass -->
+                <div class="reward-box">
+                    <div class="reward-title">📝 100% Profile Completion Pass</div>
+                    <div class="reward-desc">Complete your photo, bio, faculty, and phone to unlock a 48-Hour Free VIP Pass.</div>
+                    <button class="btn-claim primary" onclick="claimProfilePass()">Claim 48h Free Pass 🎁</button>
+                </div>
+
+                <!-- 3. Sponsored Partner Pass – Real Video Player -->
+                <div class="reward-box" id="ad-reward-box">
+                    <div class="reward-title">🎬 Watch Campus Partner Video → Get 24h FREE VIP</div>
+                    <div class="reward-desc">Watch a sponsored short video to completion and unlock <strong>24 hours of full VIP access</strong> — no payment needed! You can keep watching more videos to extend your access.</div>
+                    <button class="btn-claim primary" id="btn-load-video" onclick="openAdVideoPlayer()">▶ Watch Video &amp; Unlock 24h FREE 🍿</button>
+                </div>
+
+                <!-- === AD VIDEO PLAYER MODAL === -->
+                <div id="ad-video-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:99999; display:none; flex-direction:column; align-items:center; justify-content:center; padding:16px;">
+                    <div style="background:#0f172a; border-radius:20px; overflow:hidden; width:100%; max-width:480px; box-shadow:0 30px 60px rgba(0,0,0,0.6);">
+                        <!-- Header -->
+                        <div style="padding:14px 18px; background:linear-gradient(135deg,#720000,#e60026); display:flex; align-items:center; justify-content:space-between;">
+                            <div>
+                                <div style="color:white; font-size:13px; font-weight:900; text-transform:uppercase; letter-spacing:0.5px;">🎬 Campus Partner Spotlight</div>
+                                <div id="ad-video-title" style="color:rgba(255,255,255,0.75); font-size:11px; font-weight:600; margin-top:2px;">Loading video...</div>
+                            </div>
+                            <button onclick="closeAdVideoModal()" style="background:rgba(255,255,255,0.15); border:none; color:white; width:32px; height:32px; border-radius:50%; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+
+                        <!-- Video Element -->
+                        <div style="position:relative; background:#000; aspect-ratio:16/9;">
+                            <video id="ad-video-player" style="width:100%; height:100%; display:block;" playsinline controlsList="nodownload" disablePictureInPicture>
+                                Your browser does not support HTML5 video.
+                            </video>
+                            <!-- Skip Overlay (blocked until end) -->
+                            <div id="ad-skip-overlay" style="position:absolute; top:0; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.0); pointer-events:none;">
+                            </div>
+                            <!-- Progress -->
+                            <div id="ad-progress-bar-wrap" style="position:absolute; bottom:0; left:0; right:0; height:4px; background:rgba(255,255,255,0.15);">
+                                <div id="ad-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg,#e60026,#ff4b2b); transition:width 0.3s;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Timer + Reward Info -->
+                        <div style="padding:14px 18px;">
+                            <div id="ad-timer-row" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                                <div style="color:#94a3b8; font-size:12px; font-weight:700;">⏳ Watch to unlock your reward</div>
+                                <div id="ad-timer-badge" style="background:#1e293b; color:#fb7185; font-size:12px; font-weight:900; padding:4px 10px; border-radius:20px;">
+                                    <span id="ad-timer-secs">--</span>s remaining
+                                </div>
+                            </div>
+                            <div id="ad-reward-row" style="display:none; background:linear-gradient(135deg,#064e3b,#065f46); border-radius:12px; padding:12px; text-align:center; margin-bottom:12px;">
+                                <div style="font-size:22px; margin-bottom:4px;">🎉</div>
+                                <div style="color:#34d399; font-weight:900; font-size:14px;">Video Complete! Claim your 24h VIP Pass</div>
+                                <div style="color:#6ee7b7; font-size:12px; font-weight:600; margin-top:2px;" id="ad-extra-info">1 video watched today</div>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                                <button id="btn-claim-ad-vip" onclick="claimAdVipPass()" disabled style="
+                                    flex:1; background:#374151; color:#9ca3af; border:none;
+                                    padding:13px; border-radius:12px; font-size:14px; font-weight:900;
+                                    cursor:not-allowed; transition:0.3s;
+                                " title="Watch video to completion to unlock">🔒 Claim 24h VIP Pass</button>
+                                <button id="btn-watch-another" onclick="loadNextAdVideo()" style="
+                                    display:none; background:#1e293b; color:#94a3b8; border:1px solid #334155;
+                                    padding:13px 16px; border-radius:12px; font-size:13px; font-weight:800; cursor:pointer;
+                                ">▶ Next Video</button>
+                            </div>
+                            <div style="text-align:center; margin-top:10px; color:#475569; font-size:11px; font-weight:600;">
+                                Each video watched = 24h FREE VIP access added to your account
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Refer 3 Friends -->
+                <div class="reward-box">
+                    <div class="reward-title">👥 Refer 3 Friends = 7 Days Free VIP</div>
+                    <div class="reward-desc">Share your link with classmates. When 3 join, you get 1 week of completely free access!</div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-claim" onclick="copyReferralLink()">📋 Copy Invite Link</button>
+                        <button class="btn-claim primary" onclick="claimReferralBonus()">Claim Free Days ✨</button>
+                    </div>
+                </div>
+
+                <!-- 5. Exam Mode Pause / Resume -->
+                <div class="reward-box">
+                    <div class="reward-title">⏸️ Exam Mode (Subscription Freeze)</div>
+                    <div class="reward-desc">Got CATs or final exams? Freeze your paid days so you don't lose time, and unfreeze whenever you're ready!</div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-claim" onclick="toggleExamMode('pause')">❄️ Pause Access</button>
+                        <button class="btn-claim" onclick="toggleExamMode('resume')">▶️ Resume Access</button>
+                    </div>
+                </div>
+            </div>
         {% endif %}
 
-        {% if intent != 'sponsor_register' %}
-        <button class="view-comparison-btn" onclick="toggleComparison()">View All Included Features ▾</button>
-
-        <!-- === FEATURES LIST === -->
-        <div id="features-comparison" style="display: none; text-align: left; background: #fafafa; border: 1.5px solid #f0f0f0; border-radius: 20px; padding: 20px; margin-bottom: 25px; animation: slideDownFade 0.3s ease forwards;">
-            <h4 style="margin: 0 0 15px 0; color: #720000; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">What's Included for 50 KSH</h4>
-            
-            <div class="comp-row"><span>💫 Swipe Deck & Unlimited Chats</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🤝 Safe Date Spot Booking</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🤫 Secrets Gossip Board</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>📞 WebRTC Voice/Video Calls</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🤝 Smart Auto-Matchmaker</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🚀 Profile Presentation Boost (5x)</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>👑 Premium VIP Crown Badge</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🔍 Secret Admirer Reveal Card</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>💌 Monday Love Match Email</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🌃 Friday "Lights Out" Lobby</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🪐 MBTI & Tarot Matching</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🛰️ Proximity Meetup Radar</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🎵 Spotify Mixtapes sharing</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🤖 Savage AI Wingman Coach</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>⏪ Pass Rollback (Swipe Undo)</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>👀 Profile Visitors Analytics</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🌟 Double Take passed cards</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🛡️ Incest Lineage Deep Scan</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🎁 Spinner Cooldown Bypass</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🔥 Partner Spot 20% Discounts</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>⚡ Direct Match Message Ping</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🎯 Faculty-Specific Smart Filters</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🕶️ Stealth Incognito Mode</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🎭 Blind Date Avatar Mode</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🏆 Crush Board 3x Multiplier</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>📅 Common Hour Date Scheduler</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🎧 Spotify Mixtape Sync Matcher</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🔮 Astrology Compatibility Synastry</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>📈 AI Profile Curation & Roaster</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>💫 Golden Super-Like Blast</span><span class="y">✓</span></div>
-            <div class="comp-row"><span>🛡️ SafeWalk Pro GPS Tracker</span><span class="y">✓</span></div>
-        </div>
-        {% endif %}
-
-        <!-- PHASE 1: INPUT FORM (default) -->
+        <!-- PHASE 1: M-PESA INPUT FORM -->
         <div id="phase-input" style="{% if intent == 'sponsor_register' %}display: none;{% else %}display: block;{% endif %}">
             <div class="mpesa-input-group" id="input-container">
-                <label for="student-phone">M-Pesa Number</label>
-                <input type="tel" id="student-phone" value="" placeholder="07XXXXXXXX or 01XXXXXXXX"
+                <label for="student-phone">M-Pesa Mobile Number</label>
+                <input type="tel" id="student-phone" value="{{ phone or '' }}" placeholder="07XXXXXXXX or 01XXXXXXXX"
                     maxlength="12" autocomplete="tel" inputmode="numeric" pattern="[0-9]*"
                     oninput="autoFormatPhone(this)">
                 <div id="phone-hint" style="font-size:11px;color:#888;margin-top:6px;font-weight:600;">
-                    Enter your Safaricom number — we'll auto-format it.
+                    Enter your Safaricom number — prompt will appear on your phone.
                 </div>
             </div>
 
             <button id="btn-pay-student" onclick="payStudentFee()" class="btn-unlock">
-                <span id="btn-text">Pay KSH 50 to Unlock</span>
+                <span id="btn-text">Pay KSH {{ amount or 5 }} via M-Pesa</span>
                 <div class="spinner" id="btn-spinner"></div>
             </button>
 
-            <div class="security-note" style="margin-top:18px;">
-                <span style="font-size:16px;">🔒</span> Secured by Safaricom Daraja API
+            <div class="security-note">
+                <span style="font-size:15px;">🔒</span> 100% Instant &amp; Safe via Safaricom Daraja API
             </div>
         </div>
 
-        <!-- PHASE 2: WAITING / POLLING VIEW (shown after STK push sent) -->
+        <!-- PHASE 2: WAITING / POLLING VIEW -->
         <div id="phase-waiting" style="{% if intent == 'sponsor_register' %}display:block;{% else %}display:none;{% endif %} width:100%;">
-            <!-- Animated phone icon -->
-            <div style="text-align:center; margin-bottom:20px; position:relative; z-index:2;">
+            <div style="text-align:center; margin-bottom:18px; position:relative; z-index:2;">
                 <div id="phone-pulse" style="
-                    width:80px; height:80px; border-radius:50%;
-                    background:linear-gradient(135deg, {% if intent == 'sponsor_register' %}#1e40af,#1d4ed8{% else %}#E60026,#720000{% endif %});
+                    width:76px; height:76px; border-radius:50%;
+                    background:linear-gradient(135deg, {% if intent == 'sponsor_register' %}#1e40af,#1d4ed8{% else %}#e60026,#720000{% endif %});
                     display:flex; align-items:center; justify-content:center;
-                    margin:0 auto 16px; font-size:36px;
+                    margin:0 auto 14px; font-size:32px;
                     box-shadow:0 0 0 0 {% if intent == 'sponsor_register' %}rgba(29, 78, 216, 0.4){% else %}rgba(230,0,38,0.4){% endif %};
                     animation: phonePulse 1.5s ease-out infinite;
                 ">📱</div>
                 <style>
                     @keyframes phonePulse {
                         0%   { box-shadow: 0 0 0 0 rgba(230,0,38,0.4); }
-                        70%  { box-shadow: 0 0 0 20px rgba(230,0,38,0); }
+                        70%  { box-shadow: 0 0 0 18px rgba(230,0,38,0); }
                         100% { box-shadow: 0 0 0 0 rgba(230,0,38,0); }
                     }
                 </style>
-                <h3 style="color:#720000; font-size:20px; font-weight:900; margin:0 0 8px;">
+                <h3 style="color:#720000; font-size:19px; font-weight:900; margin:0 0 6px;">
                     Check Your Phone!
                 </h3>
-                <p style="color:#555; font-size:14px; font-weight:600; margin:0; line-height:1.6;">
-                    A KSH 50 M-Pesa prompt has been sent to<br>
-                    <strong id="waiting-phone-display" style="color:#E60026;font-size:16px;"></strong>
+                <p style="color:#555; font-size:13.5px; font-weight:600; margin:0; line-height:1.5;">
+                    An M-Pesa prompt has been sent to<br>
+                    <strong id="waiting-phone-display" style="color:#e60026;font-size:15.5px;"></strong>
                 </p>
             </div>
 
             <!-- Pulsing dots -->
-            <div style="display:flex; gap:8px; justify-content:center; margin:16px 0; position:relative; z-index:2;">
+            <div style="display:flex; gap:8px; justify-content:center; margin:14px 0; position:relative; z-index:2;">
                 <style>
-                    .dot { width:10px; height:10px; border-radius:50%; background:#E60026; animation:dotBounce 1.2s ease-in-out infinite; }
+                    .dot { width:9px; height:9px; border-radius:50%; background:#e60026; animation:dotBounce 1.2s ease-in-out infinite; }
                     .dot:nth-child(2) { animation-delay:0.2s; }
                     .dot:nth-child(3) { animation-delay:0.4s; }
                     @keyframes dotBounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4;} 40%{transform:scale(1);opacity:1;} }
@@ -525,52 +809,47 @@
                 <div class="dot"></div>
             </div>
 
-            <p id="waiting-status-text" style="text-align:center;color:#888;font-size:13px;font-weight:700;margin-bottom:22px;position:relative;z-index:2;">
-                Waiting for Safaricom confirmation...
+            <p id="waiting-status-text" style="text-align:center;color:#888;font-size:12.5px;font-weight:700;margin-bottom:18px;position:relative;z-index:2;">
+                Waiting for M-Pesa PIN confirmation...
             </p>
 
             <!-- CONFIRM PAYMENT BADGE -->
             <div id="confirm-badge" style="
                 background: linear-gradient(135deg,#f0fdf4,#dcfce7);
                 border: 2px solid #28a745;
-                border-radius: 20px;
-                padding: 20px;
-                margin-bottom: 16px;
+                border-radius: 18px;
+                padding: 16px;
+                margin-bottom: 14px;
                 text-align: center;
                 position: relative;
                 z-index: 2;
-                box-shadow: 0 8px 20px rgba(40,167,69,0.12);
+                box-shadow: 0 6px 18px rgba(40,167,69,0.12);
             ">
-                <div style="font-size:28px; margin-bottom:8px;">✅</div>
-                <div style="font-weight:900; color:#166534; font-size:14px; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">
+                <div style="font-size:24px; margin-bottom:6px;">✅</div>
+                <div style="font-weight:900; color:#166534; font-size:13.5px; margin-bottom:2px; text-transform:uppercase;">
                     Already Entered Your PIN?
                 </div>
-                <div style="color:#15803d; font-size:13px; font-weight:600; margin-bottom:14px;">
+                <div style="color:#15803d; font-size:12.5px; font-weight:600; margin-bottom:12px;">
                     Click below to confirm your payment and get instant access.
                 </div>
                 <button id="btn-manual-check" onclick="manualCheck()" style="
                     background:linear-gradient(135deg,#22c55e,#16a34a);
-                    color:white; border:none; padding:14px 28px;
-                    border-radius:14px; font-size:15px; font-weight:900;
+                    color:white; border:none; padding:12px 24px;
+                    border-radius:12px; font-size:14.5px; font-weight:900;
                     cursor:pointer; width:100%; letter-spacing:0.3px;
-                    box-shadow:0 6px 16px rgba(34,197,94,0.3);
-                    transition: transform 0.2s ease, box-shadow 0.2s ease;
-                " onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 10px 24px rgba(34,197,94,0.4)'"
-                   onmouseout="this.style.transform='none';this.style.boxShadow='0 6px 16px rgba(34,197,94,0.3)'">
-                    <span id="manual-check-text">🔓 Confirm Payment &amp; Unlock Access</span>
+                    box-shadow:0 6px 14px rgba(34,197,94,0.3);
+                ">
+                    <span id="manual-check-text">🔓 Confirm &amp; Unlock Access</span>
                 </button>
             </div>
 
-            <!-- Cancel / try again -->
             {% if intent != 'sponsor_register' %}
             <button onclick="cancelPayment()" style="
-                background:transparent; border:none; color:#aaa;
+                background:transparent; border:none; color:#94a3b8;
                 font-size:12px; font-weight:700; cursor:pointer;
-                margin-top:8px; text-decoration:underline;
+                margin-top:6px; text-decoration:underline;
                 position:relative; z-index:2;
-            ">Cancel &amp; Try a Different Number</button>
-            {% else %}
-            <p style="font-size: 11px; color: #888; margin-top: 15px;">Check your phone to complete the transaction.</p>
+            ">Cancel &amp; Choose Another Plan</button>
             {% endif %}
         </div>
 
@@ -579,30 +858,26 @@
             <div style="
                 background:linear-gradient(135deg,#f0fdf4,#dcfce7);
                 border:2px solid #28a745; border-radius:24px;
-                padding:32px 24px; margin-bottom:20px;
+                padding:28px 20px; margin-bottom:18px;
                 box-shadow:0 12px 30px rgba(40,167,69,0.15);
                 position:relative; z-index:2;
             ">
-                <div style="font-size:52px; margin-bottom:12px; animation:successPop 0.6s cubic-bezier(0.175,0.885,0.32,1.275);">🎉</div>
-                <style>
-                    @keyframes successPop { from{transform:scale(0.3);opacity:0;} to{transform:scale(1);opacity:1;} }
-                </style>
-                <h3 style="color:#15803d;font-size:22px;font-weight:900;margin:0 0 8px;">Payment Confirmed!</h3>
-                <p style="color:#166534;font-size:14px;font-weight:600;margin:0 0 20px;">
-                    Your KSH {{ amount }} has been received. Welcome!
+                <div style="font-size:48px; margin-bottom:10px;">🎉</div>
+                <h3 style="color:#15803d;font-size:21px;font-weight:900;margin:0 0 6px;">Payment Confirmed!</h3>
+                <p style="color:#166534;font-size:13.5px;font-weight:600;margin:0 0 16px;">
+                    Your subscription has been activated successfully. Welcome!
                 </p>
                 <div style="
-                    background:#22c55e; color:white; padding:16px;
-                    border-radius:14px; font-weight:900; font-size:15px;
-                    animation: pulse 1.5s infinite;
+                    background:#22c55e; color:white; padding:14px;
+                    border-radius:12px; font-weight:900; font-size:14px;
                 ">
-                    Redirecting you in... <span id="redirect-countdown">3</span>s
+                    Redirecting to Matchmaking in... <span id="redirect-countdown">3</span>s
                 </div>
             </div>
         </div>
 
-    </div><!-- end .pay-card -->
-</div><!-- end .paywall-wrapper -->
+    </div>
+</div>
 
 <div id="toast-container" class="toast-container"></div>
 
@@ -610,32 +885,71 @@
     const CSRF_TOKEN = "{{ csrf_token() }}";
     let pollInterval = null;
     let pendingPhone = '';
+    let currentAmount = parseInt("{{ amount or 5 }}", 10) || 5;
 
     // =============================================
-    // STATE MACHINE — persisted via localStorage
+    // TABS SWITCHING
     // =============================================
-    // On page load, check if we were already in a payment flow
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-pane').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.paywall-tab-btn').forEach(el => el.classList.remove('active'));
+
+        const targetPane = document.getElementById('tab-content-' + tabId);
+        const targetBtn = document.getElementById('tab-btn-' + tabId);
+        if (targetPane) targetPane.style.display = 'block';
+        if (targetBtn) targetBtn.classList.add('active');
+
+        // Draw wheel canvas if entering free rewards
+        if (tabId === 'free') {
+            drawLuckyWheel();
+        }
+    }
+
+    // =============================================
+    // PACKAGE SELECTION
+    // =============================================
+    function selectPackage(card) {
+        document.querySelectorAll('.package-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+
+        const pkg = card.getAttribute('data-package');
+        const amt = card.getAttribute('data-amount');
+        currentAmount = amt;
+
+        document.getElementById('selected-package').value = pkg;
+        document.getElementById('current-amount').value = amt;
+
+        const btnText = document.getElementById('btn-text');
+        if (btnText) {
+            btnText.innerText = `Pay KSH ${amt} via M-Pesa`;
+        }
+
+        // Show/hide duo partner input
+        const partnerBox = document.getElementById('partner-phone-box');
+        if (partnerBox) {
+            partnerBox.style.display = (pkg === 'duo') ? 'block' : 'none';
+        }
+    }
+
+    // =============================================
+    // STATE MACHINE (RESTORE ON RELOAD)
+    // =============================================
     window.addEventListener('DOMContentLoaded', function() {
         const isSponsorFlow = "{{ intent }}" === "sponsor_register";
         
         if (isSponsorFlow) {
-            // For sponsors, STK push was already sent server-side
             pendingPhone = "{{ phone }}";
             showPhase('waiting');
             document.getElementById('waiting-phone-display').innerText = formatDisplayPhone(pendingPhone);
-            // Immediately start polling for sponsor
             pollForPaymentSuccess();
         } else {
             const saved = getSavedState();
             if (saved && saved.phase === 'waiting') {
-                // STK push was already sent — restore waiting UI immediately
                 pendingPhone = saved.phone || '';
                 showPhase('waiting');
                 document.getElementById('waiting-phone-display').innerText = formatDisplayPhone(pendingPhone);
-                document.getElementById('waiting-status-text').innerText = 'Reconnected — still waiting for Safaricom...';
-                // Immediately do one check in case they already paid
+                document.getElementById('waiting-status-text').innerText = 'Reconnected — waiting for Safaricom confirmation...';
                 manualCheckSilent();
-                // Resume polling
                 pollForPaymentSuccess();
             }
         }
@@ -665,9 +979,6 @@
         return p;
     }
 
-    // =============================================
-    // TOAST
-    // =============================================
     function showToast(msg, type = 'error') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
@@ -682,28 +993,25 @@
         }, 5000);
     }
 
-    // =============================================
-    // PHONE FORMAT
-    // =============================================
     function autoFormatPhone(input) {
         let val = input.value.replace(/[^0-9]/g, '');
         input.value = val;
         const hint = document.getElementById('phone-hint');
         const converted = convertPhone(val);
         if (converted && converted.startsWith('254') && converted.length === 12) {
-            hint.style.color = '#28a745';
+            hint.style.color = '#22c55e';
             hint.innerText = '\u2713 Ready: ' + formatDisplayPhone(converted);
         } else if (val.length > 2) {
             hint.style.color = '#888';
             hint.innerText = 'Keep typing...';
         } else {
             hint.style.color = '#888';
-            hint.innerText = 'Enter your Safaricom number \u2014 we\'ll auto-format it.';
+            hint.innerText = 'Enter your Safaricom number — prompt will appear on your phone.';
         }
     }
 
     function convertPhone(raw) {
-        const d = raw.replace(/[^0-9]/g, '');
+        const d = (raw || '').replace(/[^0-9]/g, '');
         if (d.startsWith('254') && d.length === 12) return d;
         if (d.startsWith('0')   && d.length === 10) return '254' + d.slice(1);
         if (d.startsWith('7')   && d.length === 9)  return '254' + d;
@@ -713,7 +1021,7 @@
     }
 
     // =============================================
-    // PAY — INITIATE STK PUSH
+    // PAY STUDENT FEE (DYNAMIC PLAN SUPPORT)
     // =============================================
     function payStudentFee() {
         const phoneInput = document.getElementById('student-phone');
@@ -721,15 +1029,21 @@
         const phone = convertPhone(raw);
 
         if (phone.length !== 12 || !phone.startsWith('254')) {
-            showToast('Please enter a valid Safaricom number. Format: 07XXXXXXXX', 'error');
+            showToast('Please enter a valid Safaricom number (e.g. 07XXXXXXXX)', 'error');
             return;
         }
 
-        // Lock button
+        const selectedPackage = document.getElementById('selected-package').value || 'daily';
+        let partnerPhone = '';
+        const partnerInput = document.getElementById('partner-phone');
+        if (partnerInput && selectedPackage === 'duo') {
+            partnerPhone = convertPhone(partnerInput.value.trim());
+        }
+
         const btn = document.getElementById('btn-pay-student');
         const btnText = document.getElementById('btn-text');
         const spinner = document.getElementById('btn-spinner');
-        btnText.innerText = 'Sending prompt...';
+        btnText.innerText = 'Sending M-Pesa prompt...';
         spinner.style.display = 'block';
         btn.disabled = true;
 
@@ -739,57 +1053,54 @@
         fetch(triggerUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
-            body: JSON.stringify({ phone_number: phone, package: isSponsor ? 'sponsor' : 'premium' })
+            body: JSON.stringify({
+                phone_number: phone,
+                package: selectedPackage,
+                plan: selectedPackage,
+                partner_phone: partnerPhone
+            })
         })
         .then(r => r.json())
         .then(data => {
             spinner.style.display = 'none';
             if (data.success) {
                 pendingPhone = phone;
-                // Save state so page reload restores the waiting view
                 saveState({ phase: 'waiting', phone: phone, ts: Date.now() });
                 showPhase('waiting');
                 document.getElementById('waiting-phone-display').innerText = formatDisplayPhone(phone);
                 pollForPaymentSuccess();
-                showToast('M-Pesa prompt sent! Check your phone \ud83d\udcf2', 'success');
+                showToast('M-Pesa STK prompt sent! Enter your PIN \ud83d\udcf2', 'success');
             } else {
-                btnText.innerText = 'Pay KSH 50 to Unlock';
+                btnText.innerText = `Pay KSH ${currentAmount} via M-Pesa`;
                 btn.disabled = false;
                 showToast(data.message || 'Failed to send payment prompt. Try again.', 'error');
             }
         })
         .catch(() => {
             spinner.style.display = 'none';
-            btnText.innerText = 'Pay KSH 50 to Unlock';
+            btnText.innerText = `Pay KSH ${currentAmount} via M-Pesa`;
             btn.disabled = false;
             showToast('Network error. Please check your connection.', 'error');
         });
     }
 
-    // =============================================
-    // CANCEL
-    // =============================================
     function cancelPayment() {
         if (pollInterval) clearInterval(pollInterval);
         clearState();
         showPhase('input');
         const btn = document.getElementById('btn-pay-student');
-        document.getElementById('btn-text').innerText = 'Pay KSH 50 to Unlock';
+        document.getElementById('btn-text').innerText = `Pay KSH ${currentAmount} via M-Pesa`;
         document.getElementById('btn-spinner').style.display = 'none';
         btn.disabled = false;
-        btn.style.background = 'linear-gradient(135deg, #E60026 0%, #720000 100%)';
     }
 
     // =============================================
-    // POLL — auto-check every 2.5s
-    // =============================================
-    // =============================================
-    // POLL — auto-check every 2.5s
+    // POLLING & INSTANT VERIFICATION
     // =============================================
     function pollForPaymentSuccess() {
         if (pollInterval) clearInterval(pollInterval);
         let attempts = 0;
-        const maxAttempts = 72; // ~3 minutes
+        const maxAttempts = 70;
         
         const isSponsor = "{{ intent }}" === "sponsor_register";
         const pollEndpoint = isSponsor ? "{{ url_for('sponsors.sponsor_finalize_registration') }}" : "/api/check_access?t=" + Date.now();
@@ -811,28 +1122,21 @@
                     if (!isSponsor) {
                         showPhase('input');
                         const btn = document.getElementById('btn-pay-student');
-                        document.getElementById('btn-text').innerText = 'Pay KSH 50 to Unlock';
+                        document.getElementById('btn-text').innerText = `Pay KSH ${currentAmount} via M-Pesa`;
                         document.getElementById('btn-spinner').style.display = 'none';
                         btn.disabled = false;
-                        btn.style.background = 'linear-gradient(135deg,#E60026,#720000)';
-                    } else {
-                        // Sponsor failed, redirect back to register to try again
-                        window.location.href = "{{ url_for('sponsors.sponsor_register') }}";
                     }
                 }
-            } catch(e) { /* network hiccup — keep trying */ }
+            } catch(e) {}
 
             if (attempts >= maxAttempts) {
                 clearInterval(pollInterval);
                 document.getElementById('waiting-status-text').innerText =
-                    'Timed out. If you paid, click the green button below to confirm.';
+                    'Timed out. If you already entered your PIN, click the green button below.';
             }
         }, 2500);
     }
 
-    // =============================================
-    // MANUAL CHECK (green button)
-    // =============================================
     async function manualCheck() {
         const btn = document.getElementById('btn-manual-check');
         const text = document.getElementById('manual-check-text');
@@ -851,24 +1155,22 @@
                 handleSuccess();
             } else {
                 btn.disabled = false;
-                text.innerText = '\ud83d\udd13 Confirm Payment & Unlock Access';
+                text.innerText = '🔓 Confirm & Unlock Access';
                 document.getElementById('waiting-status-text').innerText =
                     data.message || data.error || 'Not confirmed yet. Please enter your PIN first, then click above.';
-                showToast('Payment not confirmed yet. Enter your PIN first.', 'error');
+                showToast('Payment not yet reflected. Enter PIN first.', 'error');
             }
         } catch(e) {
             btn.disabled = false;
-            text.innerText = '\ud83d\udd13 Confirm Payment & Unlock Access';
-            showToast('Network error. Please try again.', 'error');
+            text.innerText = '🔓 Confirm & Unlock Access';
+            showToast('Network check error. Try again.', 'error');
         }
     }
 
-    // Silent check on page reload (no button disable)
     async function manualCheckSilent() {
         const isSponsor = "{{ intent }}" === "sponsor_register";
         const endpoint = isSponsor ? "{{ url_for('sponsors.sponsor_finalize_registration') }}" : "/api/check_access?t=" + Date.now();
         const fetchOptions = isSponsor ? { method: 'POST', headers: {'X-CSRFToken': CSRF_TOKEN}, cache: 'no-store' } : { method: 'GET', cache: 'no-store' };
-
         try {
             const r = await fetch(endpoint, fetchOptions);
             const data = await r.json();
@@ -879,17 +1181,12 @@
         } catch(e) {}
     }
 
-    // =============================================
-    // SUCCESS
-    // =============================================
     function handleSuccess() {
         clearState();
         showPhase('success');
-        showToast('\ud83c\udf89 Payment Confirmed! Welcome!', 'success');
+        showToast('🎉 Subscription Active! Welcome!', 'success');
         
         const isSponsor = "{{ intent }}" === "sponsor_register";
-        
-        // Countdown then redirect
         let count = 3;
         const countEl = document.getElementById('redirect-countdown');
         const cd = setInterval(() => {
@@ -907,18 +1204,305 @@
     }
 
     // =============================================
-    // MISC
+    // 🎰 LUCKY WHEEL IMPLEMENTATION
     // =============================================
-    function toggleComparison() {
-        const comp = document.getElementById('features-comparison');
-        const btn = document.querySelector('.view-comparison-btn');
-        if (comp.style.display === 'none') {
-            comp.style.display = 'block';
-            btn.innerText = 'Hide Features List \u25b4';
-        } else {
-            comp.style.display = 'none';
-            btn.innerText = 'View All Included Features \u25be';
+    const wheelPrizes = [
+        { label: "1-Day VIP", color: "#e11d48" },
+        { label: "3hr Rush", color: "#3b82f6" },
+        { label: "2x Boost", color: "#8b5cf6" },
+        { label: "50% Off", color: "#10b981" },
+        { label: "Spin Again", color: "#f59e0b" },
+        { label: "VIP Pass", color: "#ec4899" }
+    ];
+    let wheelRotation = 0;
+
+    function drawLuckyWheel() {
+        const canvas = document.getElementById('wheel-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const numSegments = wheelPrizes.length;
+        const arc = (2 * Math.PI) / numSegments;
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = cx - 4;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < numSegments; i++) {
+            const angle = i * arc;
+            ctx.beginPath();
+            ctx.fillStyle = wheelPrizes[i].color;
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, angle, angle + arc);
+            ctx.lineTo(cx, cy);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Text
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 11px sans-serif";
+            ctx.translate(cx, cy);
+            ctx.rotate(angle + arc / 2);
+            ctx.textAlign = "right";
+            ctx.fillText(wheelPrizes[i].label, radius - 14, 4);
+            ctx.restore();
         }
+
+        // Center hub
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
+
+    function spinLuckyWheel() {
+        const btn = document.getElementById('btn-spin-wheel');
+        const msg = document.getElementById('wheel-result-msg');
+        btn.disabled = true;
+        msg.innerText = "Spinning...";
+
+        fetch('/api/subscription/spin_wheel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                // Spin animation: 5 full turns + random offset
+                const canvas = document.getElementById('wheel-canvas');
+                wheelRotation += 1800 + Math.floor(Math.random() * 360);
+                canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+                setTimeout(() => {
+                    msg.innerHTML = `<span style="color:#22c55e;">${data.message}</span>`;
+                    showToast(data.message, 'success');
+                    btn.disabled = false;
+                }, 4100);
+            } else {
+                btn.disabled = false;
+                msg.innerHTML = `<span style="color:#f87171;">${data.message}</span>`;
+                showToast(data.message, 'error');
+            }
+        })
+        .catch(() => {
+            btn.disabled = false;
+            msg.innerText = "Error connecting to server.";
+        });
+    }
+
+    // =============================================
+    // OTHER GAMIFIED ACTIONS (A to E)
+    // =============================================
+    function claimProfilePass() {
+        fetch('/api/subscription/claim_profile_pass', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.message, 'error');
+            }
+        });
+    }
+
+    function claimPartnerClipPass() {
+        openAdVideoPlayer();
+    }
+
+    // =============================================
+    // REAL VIDEO AD PLAYER
+    // =============================================
+    let adCurrentIdx = 0;
+    let adClaimReady = false;
+    let adTimerInterval = null;
+    let adNextIdx = 0;
+
+    function openAdVideoPlayer() {
+        const modal = document.getElementById('ad-video-modal');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        // Reset state
+        adClaimReady = false;
+        document.getElementById('btn-claim-ad-vip').disabled = true;
+        document.getElementById('btn-claim-ad-vip').style.background = '#374151';
+        document.getElementById('btn-claim-ad-vip').style.color = '#9ca3af';
+        document.getElementById('btn-claim-ad-vip').style.cursor = 'not-allowed';
+        document.getElementById('ad-reward-row').style.display = 'none';
+        document.getElementById('btn-watch-another').style.display = 'none';
+        loadAdVideo(adCurrentIdx);
+    }
+
+    function closeAdVideoModal() {
+        const modal = document.getElementById('ad-video-modal');
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+        const vid = document.getElementById('ad-video-player');
+        if (vid) { vid.pause(); vid.currentTime = 0; }
+        clearInterval(adTimerInterval);
+    }
+
+    function loadAdVideo(idx) {
+        fetch('/api/ads/get_video?idx=' + idx)
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success || !data.has_videos) {
+                // No video found — fall back to old fake timer method
+                showToast('No partner video uploaded yet. Using sponsored pass directly!', 'success');
+                closeAdVideoModal();
+                setTimeout(() => {
+                    fetch('/api/subscription/claim_ad_pass', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN},
+                        body: JSON.stringify({duration_hours: 24})
+                    }).then(r => r.json()).then(res => {
+                        if (res.success) { showToast(res.message, 'success'); setTimeout(() => window.location.reload(), 1500); }
+                        else showToast(res.message, 'error');
+                    });
+                }, 500);
+                return;
+            }
+            adNextIdx = data.next_idx;
+            const vid = document.getElementById('ad-video-player');
+            document.getElementById('ad-video-title').innerText = data.title || 'Campus Sponsor Video';
+            vid.src = data.video_url;
+            vid.load();
+            vid.play().catch(() => {});
+            setupAdVideoListeners(vid, data.reward_hours || 24);
+        })
+        .catch(() => {
+            showToast('Could not load video. Try refreshing.', 'error');
+        });
+    }
+
+    function loadNextAdVideo() {
+        adClaimReady = false;
+        document.getElementById('btn-claim-ad-vip').disabled = true;
+        document.getElementById('btn-claim-ad-vip').style.background = '#374151';
+        document.getElementById('btn-claim-ad-vip').style.color = '#9ca3af';
+        document.getElementById('btn-claim-ad-vip').style.cursor = 'not-allowed';
+        document.getElementById('ad-reward-row').style.display = 'none';
+        document.getElementById('btn-watch-another').style.display = 'none';
+        document.getElementById('ad-progress-bar').style.width = '0%';
+        loadAdVideo(adNextIdx);
+    }
+
+    function setupAdVideoListeners(vid, rewardHours) {
+        clearInterval(adTimerInterval);
+        document.getElementById('ad-timer-secs').innerText = '...';
+        document.getElementById('ad-progress-bar').style.width = '0%';
+
+        vid.ontimeupdate = function() {
+            if (!vid.duration) return;
+            const pct = (vid.currentTime / vid.duration) * 100;
+            document.getElementById('ad-progress-bar').style.width = pct + '%';
+            const remaining = Math.ceil(vid.duration - vid.currentTime);
+            document.getElementById('ad-timer-secs').innerText = Math.max(0, remaining);
+        };
+
+        vid.onended = function() {
+            clearInterval(adTimerInterval);
+            adClaimReady = true;
+            document.getElementById('ad-progress-bar').style.width = '100%';
+            document.getElementById('ad-timer-secs').innerText = '0';
+            document.getElementById('ad-timer-row').querySelector('div:first-child').innerText = '✅ Video complete!';
+            // Show reward
+            document.getElementById('ad-reward-row').style.display = 'block';
+            document.getElementById('btn-watch-another').style.display = 'block';
+            // Enable claim button
+            const btn = document.getElementById('btn-claim-ad-vip');
+            btn.disabled = false;
+            btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+            btn.style.color = 'white';
+            btn.style.cursor = 'pointer';
+            btn.innerText = '🎉 Claim ' + rewardHours + 'h FREE VIP Pass!';
+            showToast('🎬 Video complete! Tap the green button to claim your free pass!', 'success');
+        };
+
+        vid.onerror = function() {
+            showToast('Video failed to load. Unlocking pass directly...', 'error');
+            setTimeout(() => claimAdVipPass(), 1500);
+        };
+    }
+
+    function claimAdVipPass() {
+        if (!adClaimReady) {
+            showToast('⏳ Please watch the full video first!', 'error');
+            return;
+        }
+        const btn = document.getElementById('btn-claim-ad-vip');
+        btn.innerText = 'Claiming...';
+        btn.disabled = true;
+        fetch('/api/subscription/claim_ad_pass', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN},
+            body: JSON.stringify({duration_hours: 24})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                document.getElementById('ad-extra-info').innerText = `${data.ad_views || 1} video(s) watched — ✅ ${data.duration_hours || 24}h VIP activated!`;
+                btn.innerText = '✅ VIP Pass Claimed!';
+                setTimeout(() => { closeAdVideoModal(); window.location.reload(); }, 1800);
+            } else {
+                showToast(data.message, 'error');
+                btn.innerText = '🎉 Claim VIP Pass';
+                btn.disabled = false;
+            }
+        });
+    }
+
+    function copyReferralLink() {
+        const url = window.location.origin + "/register?ref={{ user_profile.user_id if user_profile else '' }}";
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(url);
+            showToast("Referral link copied to clipboard! 📋", 'success');
+        } else {
+            prompt("Copy your referral link:", url);
+        }
+    }
+
+    function claimReferralBonus() {
+        fetch('/api/subscription/claim_referral', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.message, 'error');
+            }
+        });
+    }
+
+    function toggleExamMode(action) {
+        const url = action === 'pause' ? '/api/subscription/pause' : '/api/subscription/resume';
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.message, 'error');
+            }
+        });
     }
 </script>
 {% endblock %}
