@@ -8603,7 +8603,7 @@ from flask import request, jsonify, session
 
 
 # Initialize Groq Client (Make sure GROQ_API_KEY is in your .env file)
-groq_client = Groq(api_key=os.getenv('GROQ_API_KEY'))
+groq_client = Groq(api_key=os.getenv('GROQ_API_KEY')) if os.getenv('GROQ_API_KEY') else None
 
 
 

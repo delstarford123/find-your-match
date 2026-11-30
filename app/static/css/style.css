@@ -1,52 +1,88 @@
-/* =========================================
-   GLOBAL VARIABLES & DESIGN SYSTEM
-   ========================================= */
+/* ==========================================================================
+   FIND YOUR MATCH — TINDER-INSPIRED DESIGN SYSTEM & CSS TOKENS
+   Crafted with Emil Kowalski Design Engineering Principles
+   ========================================================================== */
+
 :root {
-    /* Colors */
-    --primary: #E60026;
-    --primary-light: #FFD6DD;
-    --secondary: #720000;
-    --secondary-dark: #4A0008;
-    --bg-color: #FEF2F4;
-    --surface: #ffffff;
+    /* --- COLOR PALETTE (PRESERVED BRAND + TINDER COLOR-BLOCKING) --- */
+    --primary: #E60026;             /* Tinder flame red (Primary interactive accent) */
+    --primary-hover: #D00020;       /* Deep flame hover */
+    --primary-dark: #720000;        /* Deep burgundy / brand crimson */
+    --primary-darker: #4A0008;      /* Darkest burgundy anchor */
+    --primary-light: #FFD6DD;       /* Soft pink tint */
+    --primary-surface: #5A000F;     /* Deep burgundy surface for banners/footer */
     
-    /* Layout & SafeArea */
-    --nav-height: 64px;
+    --canvas: #FFFFFF;              /* Default page canvas */
+    --surface: #FFFFFF;             /* Card and panel surfaces */
+    --surface-alt: #FEF2F4;         /* Soft blush background band */
+    --surface-dark: #19050A;        /* High-contrast dark section background */
+    --bg-color: #FEF2F4;            /* App default background */
+    
+    --ink: #1B1817;                 /* Near-black text for primary headlines */
+    --body: #2B282A;                /* High-contrast body text */
+    --muted: #6B7280;               /* Neutral secondary copy */
+    --faint: #9CA3AF;               /* Tertiary and disabled labels */
+    --border-subtle: #F0E6E8;       /* Clean structural 1px divider */
+    --border-dark: #373436;         /* Dividing line on dark surfaces */
+
+    /* --- LAYOUT & SAFE-AREA DIMENSIONS --- */
+    --nav-height: 68px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
-    
-    /* Border Radii */
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
-    --radius-xl: 28px;
 
-    /* Premium layered HSL shadows - softer and more professional */
-    --shadow-sm: 0 2px 4px hsl(343deg 100% 10% / 0.03), 0 1px 2px hsl(343deg 100% 10% / 0.02);
-    --shadow-md: 0 6px 16px hsl(343deg 100% 10% / 0.04), 0 3px 6px hsl(343deg 100% 10% / 0.03);
-    --shadow-lg: 0 20px 40px hsl(343deg 100% 10% / 0.06), 0 8px 16px hsl(343deg 100% 10% / 0.04);
-    --shadow-primary: 0 8px 24px rgba(230, 0, 38, 0.2);
+    /* --- SPACING LADDER (TINDER SPECIFICATION) --- */
+    --space-xxs: 4px;
+    --space-xs: 8px;
+    --space-sm: 12px;
+    --space-md: 16px;
+    --space-lg: 20px;
+    --space-xl: 24px;
+    --space-xxl: 28px;
+    --space-xxxl: 32px;
+    --space-section: 48px;
+    --space-band: 64px;
+
+    /* --- BORDER RADII (STANDARD UNIFIED PROFILE - NO UNNECESSARY PILLS) --- */
+    --radius-none: 0px;
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-2xl: 24px;
+    --radius-btn: 10px;             /* Standard unified button radius */
+    --radius-input: 10px;           /* Standard form control radius */
+    --radius-tag: 8px;              /* Standard badge and chip radius */
+    --radius-card: 14px;            /* Standard card surface radius */
+    --radius-circle: 50%;           /* Circular avatars & round icon action buttons */
+
+    /* --- ELEVATION (COLOR-BLOCKING OVER MUDDY SHADOWS) --- */
+    --shadow-flat: none;
+    --shadow-lift: 0 4px 16px rgba(114, 0, 0, 0.08);
+    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.06);
+    --shadow-dropdown: 0 12px 36px rgba(0, 0, 0, 0.12);
+    --shadow-focus: 0 0 0 3px rgba(230, 0, 38, 0.25);
+
+    /* --- EMIL KOWALSKI EASING & MOTION TOKENS --- */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
     
-    /* Sleek Transition Definitions */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-springy: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    
-    /* Glassmorphism Styles */
-    --glass-bg: rgba(255, 255, 255, 0.75);
-    --glass-border: 1px solid rgba(255, 255, 255, 0.4);
-    --glass-backdrop: blur(12px) saturate(120%);
+    --duration-instant: 120ms;
+    --duration-snappy: 160ms;
+    --duration-normal: 240ms;
 }
 
-/* =========================================
-   ABSOLUTE OVERFLOW PROTECTION & RESET
-   ========================================= */
+/* ==========================================================================
+   RESET & FOUNDATIONS
+   ========================================================================== */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    min-width: 0; /* Prevents flex/grid blowouts */
+    min-width: 0;
 }
 
 html {
@@ -54,368 +90,634 @@ html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-behavior: smooth;
+    font-size: 16px;
 }
 
-img, video, iframe, svg, canvas, embed, object {
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--canvas);
+    color: var(--body);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+img, video, iframe, svg, canvas {
     max-width: 100%;
-    height: auto; /* Maintains aspect ratio when scaling down */
+    height: auto;
     display: block;
 }
 
-table {
-    width: 100%;
-    max-width: 100%;
-    table-layout: fixed;
-    word-break: break-word;
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-/* Fluid Typography */
-html {
-    font-size: 16px;
-}
-@media (max-width: 600px) {
-    html { font-size: 15px; }
+/* ==========================================================================
+   HEROICONS REUSABLE STYLING
+   ========================================================================== */
+.heroicon {
+    width: 22px;
+    height: 22px;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
 }
 
+.heroicon-sm {
+    width: 16px;
+    height: 16px;
+}
+
+.heroicon-lg {
+    width: 26px;
+    height: 26px;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY SYSTEM
+   ========================================================================== */
 h1, h2, h3, h4, h5, h6 {
-    line-height: 1.2;
-    color: var(--secondary-dark);
+    color: var(--ink);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
 }
 
-h1 { font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 900; }
-h2 { font-size: clamp(1.5rem, 6vw, 2.5rem); font-weight: 800; }
-h3 { font-size: clamp(1.25rem, 5vw, 1.75rem); font-weight: 800; }
-
-/* Improved Flexible Grid */
-.grid-auto {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: clamp(15px, 4vw, 25px);
-    width: 100%;
+/* ==========================================================================
+   BUTTONS (EMIL KOWALSKI TACTILE FEEDBACK & STANDARD UNIFIED RADIUS)
+   ========================================================================== */
+.btn-primary {
+    background: var(--primary);
+    color: #FFFFFF !important;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    height: 48px;
+    padding: 0 28px;
+    border-radius: var(--radius-btn);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(230, 0, 38, 0.3);
+    transition: transform var(--duration-snappy) var(--ease-out),
+                background-color var(--duration-snappy) ease,
+                box-shadow var(--duration-snappy) ease;
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: nowrap;
 }
 
-@media (max-width: 480px) {
-    .grid-auto {
-        grid-template-columns: 1fr;
-    }
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(230, 0, 38, 0.4);
 }
 
-/* =========================================
-   SCROLLBARS (Webkit)
-   ========================================= */
-::-webkit-scrollbar          { width: 6px; height: 6px; }
-::-webkit-scrollbar-track    { background: transparent; }
-::-webkit-scrollbar-thumb    { background: rgba(114,0,0,0.15); border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(114,0,0,0.3); }
+.btn-primary:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 8px rgba(230, 0, 38, 0.2);
+}
 
-/* =========================================
-   TYPOGRAPHY & FORMS
-   ========================================= */
+.btn-secondary {
+    background: transparent;
+    color: var(--ink) !important;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    height: 48px;
+    padding: 0 26px;
+    border-radius: var(--radius-btn);
+    border: 1.5px solid var(--border-subtle);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: transform var(--duration-snappy) var(--ease-out),
+                border-color var(--duration-snappy) ease,
+                color var(--duration-snappy) ease,
+                background-color var(--duration-snappy) ease;
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: nowrap;
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary) !important;
+    background-color: var(--surface-alt);
+    transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+    transform: scale(0.97);
+}
+
+.btn-pill-dark {
+    background: #1B1817;
+    color: #FFFFFF !important;
+    font-size: 15px;
+    font-weight: 700;
+    height: 48px;
+    padding: 0 28px;
+    border-radius: var(--radius-btn);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform var(--duration-snappy) var(--ease-out), background 0.2s ease;
+}
+
+.btn-pill-dark:hover {
+    background: #000000;
+    transform: translateY(-2px);
+}
+
+.btn-pill-dark:active {
+    transform: scale(0.97);
+}
+
+.btn-white {
+    background: #FFFFFF;
+    color: var(--primary-dark) !important;
+    font-size: 15px;
+    font-weight: 800;
+    height: 48px;
+    padding: 0 30px;
+    border-radius: var(--radius-btn);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    transition: transform var(--duration-snappy) var(--ease-out), box-shadow 0.2s ease;
+}
+
+.btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.btn-white:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================================
+   CARDS & COLOR BLOCKING
+   ========================================================================== */
+.card-clean {
+    background: var(--canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    transition: border-color var(--duration-snappy) ease,
+                transform var(--duration-snappy) var(--ease-out),
+                box-shadow var(--duration-snappy) ease;
+}
+
+.card-clean:hover {
+    border-color: var(--primary-light);
+    box-shadow: var(--shadow-card);
+    transform: translateY(-3px);
+}
+
+/* ==========================================================================
+   INPUTS, SELECT DROPDOWNS & FORM CONTROLS
+   Standard unified radius, Heroicon indicators, Emil Kowalski focus states
+   ========================================================================== */
 input, select, textarea, button {
     font-family: inherit;
     font-size: 16px; /* Strictly 16px to prevent iOS auto-zoom */
 }
 
-.form-input {
+.form-input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="tel"] {
     width: 100%;
-    /* Fluid padding: slightly less on tiny screens to maximize typing space */
-    padding: clamp(12px, 3vw, 15px) 16px;
-    border-radius: var(--radius-md);
-    border: 2px solid #eaeaea;
-    background: var(--surface);
-    color: #111;
+    padding: 14px 18px;
+    border-radius: var(--radius-input, 10px);
+    border: 1.5px solid var(--border-subtle);
+    background: #FFFFFF;
+    color: var(--ink);
     font-weight: 600;
     outline: none;
-    transition: var(--transition-smooth);
+    transition: border-color var(--duration-snappy) ease, box-shadow var(--duration-snappy) ease, background-color var(--duration-snappy) ease;
     -webkit-appearance: none;
     appearance: none;
     display: block;
 }
 
-.form-input:focus, .form-input:focus-visible {
+.form-input:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="number"]:focus, input[type="tel"]:focus {
     border-color: var(--primary);
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(230, 0, 38, 0.15);
+    box-shadow: var(--shadow-focus);
+    background-color: #FFFFFF;
 }
 
-.form-input::placeholder { color: #a0a0a0; font-weight: 500; }
-
-/* Custom Select Dropdown Arrow */
-select.form-input {
-    background-image: url('data:image/svg+xml;utf8,<svg fill="%23720000" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+/* === RESTYLED SELECT DROPDOWNS WITH HEROICON CHEVRON === */
+select, .form-select {
+    width: 100%;
+    height: 50px;
+    padding: 12px 42px 12px 18px;
+    border-radius: var(--radius-input, 10px);
+    border: 1.5px solid var(--border-subtle);
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'%3E%3C/path%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 15px center;
-    padding-right: 40px;
+    background-position: right 14px center;
+    background-size: 18px 18px;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 16px;
+    outline: none;
     cursor: pointer;
+    transition: border-color var(--duration-snappy) ease, box-shadow var(--duration-snappy) ease, background-image var(--duration-snappy) ease;
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
 }
 
-textarea.form-input {
-    resize: vertical;
-    min-height: 120px;
-    line-height: 1.5;
+select:hover, .form-select:hover {
+    border-color: var(--primary-light);
+}
+
+select:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-focus);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.2' stroke='%23E60026'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'%3E%3C/path%3E%3C/svg%3E");
+}
+
+.form-group {
+    margin-bottom: var(--space-md);
+    width: 100%;
 }
 
 label {
     display: block;
-    font-size: 11px;
-    font-weight: 900;
-    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--space-xs);
 }
 
-.form-group {
-    margin-bottom: clamp(15px, 4vw, 20px);
-    width: 100%;
-}
-
-/* =========================================
-   MAIN LAYOUT & CONTAINERS
-   ========================================= */
+/* ==========================================================================
+   GLOBAL LAYOUT WRAPPER
+   ========================================================================== */
 main.container {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* Pushes content comfortably below the sticky nav */
-    padding: calc(var(--nav-height) + var(--safe-top) + clamp(20px, 5vw, 40px)) 
-             max(clamp(15px, 4vw, 25px), var(--safe-right)) 
-             clamp(30px, 6vw, 60px) 
-             max(clamp(15px, 4vw, 25px), var(--safe-left));
+    padding-top: calc(var(--nav-height) + var(--safe-top));
     width: 100%;
-    max-width: 1000px; /* Tightened from 1200px for a more app-like feel */
+    max-width: 1240px;
     margin: 0 auto;
     position: relative;
     z-index: 10;
 }
 
-/* Auth / Settings Card - Upgraded with premium glassmorphism */
-.form-container {
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-backdrop);
-    -webkit-backdrop-filter: var(--glass-backdrop);
-    /* Fluid padding ensures it doesn't crowd small screens */
-    padding: clamp(25px, 6vw, 45px) clamp(20px, 5vw, 35px);
-    border-radius: var(--radius-xl);
-    /* The Magic Formula: takes 100% width until it hits 440px */
-    width: min(100%, 440px);
-    margin: 0 auto;
-    box-shadow: var(--shadow-lg);
-    border: var(--glass-border);
-    animation: slideUpFade 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    word-break: break-word;
-    
-    /* Hardware accelerated layer */
-    will-change: transform, opacity;
+/* ==========================================================================
+   SCROLLBARS
+   ========================================================================== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(114, 0, 0, 0.2); border-radius: var(--radius-sm); }
+::-webkit-scrollbar-thumb:hover { background: rgba(114, 0, 0, 0.35); }
+
+/* ==========================================================================
+   SEAMLESS AMBIENT FLOATING DATING BLOBS
+   Hardware accelerated, silky feathered gradients, zero blur recalculation lag
+   ========================================================================== */
+.ambient-dating-blobs {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+    contain: strict;
     transform: translateZ(0);
 }
 
-/* Generic Content Card */
-.card {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid #f0e8ea;
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-    width: 100%;
-    transition: var(--transition-smooth);
-    
-    /* Promotes card rendering to GPU */
-    will-change: transform, box-shadow;
-    transform: translate3d(0,0,0);
-}
-
-/* Premium Card hover logic */
-@media (hover: hover) {
-    .card:hover {
-        transform: translateY(-4px) translate3d(0,-2px,0);
-        box-shadow: var(--shadow-lg);
-        border-color: var(--primary-light);
-    }
-}
-
-/* =========================================
-   BUTTONS
-   ========================================= */
-.btn-primary {
-    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
-    color: var(--surface);
-    border: none;
-    padding: 15px 24px;
-    min-height: 52px; /* Super comfortable touch target */
-    border-radius: var(--radius-md);
-    font-weight: 900;
-    font-size: 16px;
-    cursor: pointer;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    box-shadow: var(--shadow-primary);
-    text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: var(--transition-springy);
-    will-change: transform, box-shadow;
-}
-
-@media (hover: hover) {
-    .btn-primary:hover:not(:disabled) {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 28px rgba(230,0,38,0.35);
-    }
-}
-
-.btn-primary:active:not(:disabled) { transform: scale(0.96); }
-.btn-primary:disabled {
-    background: #ccc;
-    box-shadow: none;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.btn-secondary {
-    background: transparent;
-    color: var(--secondary);
-    border: 2px solid var(--primary-light);
-    padding: 14px 24px;
-    min-height: 52px;
-    border-radius: var(--radius-md);
-    font-weight: 800;
-    font-size: 15px;
-    cursor: pointer;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: var(--transition-smooth);
-    will-change: transform, background, border-color, color;
-}
-
-@media (hover: hover) {
-    .btn-secondary:hover:not(:disabled) {
-        background: var(--bg-color);
-        border-color: var(--primary);
-        color: var(--primary);
-        transform: translateY(-2px);
-    }
-}
-.btn-secondary:active:not(:disabled) { transform: scale(0.96); }
-
-/* =========================================
-   INLINE ALERTS
-   ========================================= */
-.alert {
-    padding: 15px 18px;
-    border-radius: var(--radius-md);
-    margin-bottom: 20px;
-    font-size: 14px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    line-height: 1.5;
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    word-break: break-word;
-    box-shadow: var(--shadow-sm);
-}
-.alert-error, .alert-danger  { background: #FEF2F4; color: var(--primary); border-left: 4px solid var(--primary); }
-.alert-success { background: #ebffef; color: #155724; border-left: 4px solid #28a745; }
-.alert-warning { background: #fff8e6; color: #856404; border-left: 4px solid #ffc107; }
-.alert-info    { background: #e8f4fd; color: #0c5460; border-left: 4px solid #17a2b8; }
-
-/* =========================================
-   MODAL SYSTEM
-   ========================================= */
-.modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.7);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    z-index: 99999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: clamp(15px, 4vw, 25px);
-    transition: opacity 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), visibility 0.4s;
-    will-change: opacity, visibility;
-}
-
-.modal.hidden {
-    opacity: 0;
-    visibility: hidden;
+.dating-blob {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.16;
     pointer-events: none;
-}
-
-.modal-content {
-    background: var(--surface);
-    /* Safe dynamic sizing for all phones and tablets */
-    width: min(100%, 420px);
-    border-radius: var(--radius-xl);
-    padding: clamp(25px, 6vw, 40px);
-    text-align: center;
-    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
-    transform: scale(0.85) translateY(15px);
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    position: relative;
-    max-height: calc(100dvh - 40px);
-    overflow-y: auto;
-    word-break: break-word;
     will-change: transform;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
 }
 
-.modal:not(.hidden) .modal-content {
-    transform: scale(1) translateY(0);
+/* Warm Flame Red - Top Right */
+.blob-1 {
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle at center, rgba(230, 0, 38, 0.40) 0%, rgba(230, 0, 38, 0.15) 45%, transparent 70%);
+    top: -120px;
+    right: -80px;
+    animation: floatBlob1 26s ease-in-out infinite alternate;
 }
 
-/* =========================================
-   UTILITIES & ANIMATIONS
-   ========================================= */
-.sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+/* Deep Passionate Crimson Wine - Middle Left */
+.blob-2 {
+    width: 580px;
+    height: 580px;
+    background: radial-gradient(circle at center, rgba(114, 0, 0, 0.45) 0%, rgba(114, 0, 0, 0.16) 45%, transparent 70%);
+    top: 35%;
+    left: -140px;
+    animation: floatBlob2 30s ease-in-out infinite alternate;
 }
 
-.hidden { display: none !important; }
+/* Soft Romantic Rose - Bottom Center-Right */
+.blob-3 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle at center, rgba(255, 107, 129, 0.35) 0%, rgba(255, 107, 129, 0.12) 45%, transparent 70%);
+    bottom: -100px;
+    right: 18%;
+    animation: floatBlob3 24s ease-in-out infinite alternate;
+}
 
-.truncate {
+@keyframes floatBlob1 {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-30px, 35px, 0); }
+    100% { transform: translate3d(20px, -20px, 0); }
+}
+
+@keyframes floatBlob2 {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(40px, -30px, 0); }
+    100% { transform: translate3d(-20px, 25px, 0); }
+}
+
+@keyframes floatBlob3 {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-35px, -25px, 0); }
+    100% { transform: translate3d(20px, 15px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dating-blob {
+        animation: none !important;
+    }
+}
+
+/* ==========================================================================
+   SCROLL REVEAL (SNAPPY GPU-ACCELERATED EMIL KOWALSKI TRANSITIONS)
+   ========================================================================== */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+}
+
+.reveal-delay-1 { transition-delay: 60ms; }
+.reveal-delay-2 { transition-delay: 120ms; }
+.reveal-delay-3 { transition-delay: 180ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-on-scroll {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* ==========================================================================
+   SEAMLESS FLOATING ROMANTIC IMAGE ORBS (#dreamscape-bg, .love-orb)
+   Lightweight, isolated compositing, zero runtime filter overhead
+   ========================================================================== */
+#dreamscape-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    min-width: 0;
+    pointer-events: none;
+    transform: translateZ(0);
+    contain: strict;
 }
 
-.text-center { text-align: center; }
-
-@keyframes slideUpFade {
-    from { transform: translateY(30px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
+.love-orb {
+    position: absolute;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    will-change: transform, opacity;
+    transform: translate3d(0, 0, 0);
+    contain: strict;
 }
 
-@keyframes popIn {
-    from { transform: scale(0.9) translateY(15px); opacity: 0; }
-    to   { transform: scale(1)   translateY(0);    opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    #dreamscape-bg,
+    .love-orb {
+        display: none !important;
+    }
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+/* ==========================================================================
+   SITE FOOTER (CLEAN MODERN PREMIUM TINDER LAYOUT)
+   Minimalist, confident, zero visual clutter
+   ========================================================================== */
+.site-footer {
+    background: #2D0007;
+    color: #FFFFFF;
+    position: relative;
+    z-index: 10;
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-@keyframes shimmer {
-    0%   { background-position: -200% center; }
-    100% { background-position:  200% center; }
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(48px, 6vw, 64px) 24px calc(32px + var(--safe-bottom));
 }
 
-.skeleton {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% auto;
-    animation: shimmer 1.5s infinite linear;
+.footer-main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: clamp(32px, 4vw, 56px);
+    margin-bottom: 40px;
+}
+
+.footer-brand-col {
+    max-width: 340px;
+}
+
+.footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #FFFFFF !important;
+    text-decoration: none;
+    margin-bottom: 12px;
+}
+
+.footer-logo img {
     border-radius: var(--radius-sm);
+}
+
+.footer-tagline {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.68);
+    margin: 0 0 16px 0;
+}
+
+.footer-partner-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #FFA5B0 !important;
+    text-decoration: none;
+    transition: color 120ms ease, transform 120ms ease;
+}
+
+.footer-partner-link:hover {
+    color: #FFFFFF !important;
+    transform: translateX(2px);
+}
+
+.footer-links-col h4 {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: #FFA5B0;
+    margin: 0 0 16px 0;
+}
+
+.footer-links-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-links-col ul li a {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    transition: color 120ms ease;
+    display: inline-block;
+}
+
+.footer-links-col ul li a:hover {
+    color: #FFFFFF;
+}
+
+.footer-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-bottom-row p {
+    margin: 0;
+}
+
+.footer-meta-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-meta-links a {
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    transition: color 120ms ease;
+}
+
+.footer-meta-links a:hover {
+    color: #FFFFFF;
+}
+
+.footer-country-tag {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 600;
+    font-size: 12px;
+    margin-left: 4px;
+}
+
+@media (max-width: 860px) {
+    .footer-main-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px 24px;
+    }
+    .footer-brand-col {
+        grid-column: 1 / -1;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .footer-main-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .footer-bottom-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+/* ==========================================================================
+   TAP & SPEED OPTIMIZATIONS
+   Eliminate mobile tap delays and optimize input reactivity
+   ========================================================================== */
+button,
+a,
+input,
+select,
+textarea {
+    touch-action: manipulation;
 }

@@ -2,718 +2,1278 @@
 
 {% block content %}
 <style>
-    /* === LANDING PAGE ANIMATIONS === */
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes float {
-        0% { transform: translateY(0px); }
-        50% { transform: translateY(-15px); }
-        100% { transform: translateY(0px); }
-    }
-    @keyframes pulseLike {
-        0% { transform: scale(1); box-shadow: 0 4px 10px rgba(230, 0, 38, 0.4); }
-        50% { transform: scale(1.1); box-shadow: 0 8px 20px rgba(230, 0, 38, 0.6); }
-        100% { transform: scale(1); box-shadow: 0 4px 10px rgba(230, 0, 38, 0.4); }
-    }
-    @keyframes moveGrid {
-        from { background-position: 0 0; }
-        to { background-position: 50px 50px; }
-    }
+    /* ==========================================================================
+       TINDER-INSPIRED LANDING PAGE STYLING (ZERO AI SLOP)
+       Color Blocking, High Contrast Typography, Emil Kowalski Motion
+       ========================================================================== */
 
-    .animate-up {
-        animation: fadeInUp 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
-        opacity: 0;
+    .landing-wrapper {
+        width: 100%;
+        overflow-x: hidden;
     }
-    .delay-1 { animation-delay: 0.15s; }
-    .delay-2 { animation-delay: 0.3s; }
-    .delay-3 { animation-delay: 0.45s; }
 
     /* === HERO SECTION === */
-    .hero-wrapper {
-        position: relative;
-        overflow: hidden;
-        /* Subtle animated grid background for that "Tech/AI" vibe */
-        background-color: var(--bg-color);
-        background-image: linear-gradient(rgba(230, 0, 38, 0.05) 1px, transparent 1px),
-                          linear-gradient(90deg, rgba(230, 0, 38, 0.05) 1px, transparent 1px);
-        background-size: 50px 50px;
-        animation: moveGrid 3s linear infinite;
-        border-bottom: 1px solid #FFD6DD;
-    }
-
-    .hero-section {
+    .hero-container {
+        padding: clamp(32px, 6vw, 72px) clamp(16px, 4vw, 36px) clamp(48px, 8vw, 84px);
+        max-width: 1200px;
+        margin: 0 auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        min-height: calc(100dvh - var(--nav-height, 70px) - env(safe-area-inset-top, 0px) - 40px);
-        padding: clamp(40px, 8vw, 80px) clamp(15px, 5vw, 40px);
-        gap: clamp(30px, 5vw, 60px);
-        max-width: 1200px;
-        margin: 0 auto;
-        position: relative;
-        z-index: 2;
+        gap: clamp(32px, 6vw, 64px);
+        min-height: calc(92dvh - var(--nav-height, 68px));
     }
-    
-    .hero-text {
-        flex: 1;
-        max-width: 600px;
+
+    .hero-content {
+        flex: 1.1;
+        max-width: 620px;
     }
-    .hero-tag {
-        background: white;
-        color: #E60026;
-        padding: 8px 18px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 1px;
+
+    .hero-badge {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin-bottom: 25px;
-        border: 2px solid #FFD6DD;
-        box-shadow: 0 4px 15px rgba(230,0,38,0.1);
+        background: #FEF2F4;
+        color: var(--primary);
+        border: 1px solid #FFD6DD;
+        padding: 6px 14px;
+        border-radius: var(--radius-tag, 8px);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        margin-bottom: 24px;
     }
-    
-    .hero-text h1 {
-        font-size: clamp(40px, 7vw, 72px);
+
+    .hero-badge .heroicon {
+        width: 16px;
+        height: 16px;
+        color: var(--primary);
+    }
+
+    .hero-title {
+        font-size: clamp(38px, 6.5vw, 68px);
         font-weight: 900;
-        color: #720000;
-        line-height: 1.05;
-        margin-bottom: 20px;
-        letter-spacing: -1.5px;
+        line-height: 1.04;
+        color: var(--ink);
+        letter-spacing: -1.6px;
+        margin-bottom: 22px;
     }
-    .hero-text h1 span {
-        background: linear-gradient(90deg, #E60026 0%, #ff4b2b 100%);
+
+    .hero-title .hero-gradient-text {
+        background: linear-gradient(135deg, #720000 0%, #E60026 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        position: relative;
+        display: inline-block;
     }
-    
-    .hero-text p {
-        font-size: clamp(16px, 2.5vw, 18px);
-        color: #555;
+
+    .hero-subtitle {
+        font-size: clamp(16px, 2.2vw, 19px);
         line-height: 1.6;
-        margin-bottom: 35px;
+        color: var(--muted);
+        margin-bottom: 36px;
         font-weight: 500;
+        max-width: 540px;
     }
-    
-    .hero-buttons {
-        display: flex; 
-        gap: 15px; 
+
+    .hero-cta-group {
+        display: flex;
         align-items: center;
-        flex-wrap: wrap; 
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 40px;
     }
-    
-    .btn-hero-primary {
-        background: linear-gradient(135deg, #720000 0%, #E60026 100%);
-        color: white;
-        padding: 18px 35px;
+
+    .btn-hero-lg {
+        height: 52px;
+        padding: 0 32px;
         font-size: 16px;
-        font-weight: 900;
-        border-radius: 30px;
-        text-decoration: none;
-        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
-        box-shadow: 0 10px 25px rgba(230, 0, 38, 0.25);
-        text-align: center;
-        display: flex; justify-content: center; align-items: center; gap: 8px;
-    }
-    @media (hover: hover) {
-        .btn-hero-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 35px rgba(230, 0, 38, 0.35);
-        }
-    }
-    .btn-hero-primary:active { transform: scale(0.97); }
-    
-    .btn-hero-secondary {
-        color: #720000;
         font-weight: 800;
-        text-decoration: none;
-        padding: 18px 25px;
-        font-size: 16px;
-        transition: color 0.2s, background 0.2s;
-        border-radius: 30px;
-        text-align: center;
-    }
-    @media (hover: hover) {
-        .btn-hero-secondary:hover { 
-            color: #E60026; 
-            background: rgba(230,0,38,0.05);
-        }
+        letter-spacing: 0.1px;
+        border-radius: var(--radius-btn, 10px);
     }
 
-    /* === HERO VISUAL (MOCK CARDS) === */
-    .hero-visual {
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        position: relative;
-        width: 100%;
-        max-width: 420px;
-    }
-    
-    .floating-card {
-        background: white;
-        border-radius: 24px;
-        padding: 20px;
-        box-shadow: 0 25px 50px rgba(114, 0, 0, 0.15);
-        border: 1px solid #FFD6DD;
-        animation: float 6s ease-in-out infinite;
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        max-width: 320px;
-    }
-    .floating-card.bg {
-        position: absolute;
-        top: -15px;
-        right: -30px;
-        z-index: 1;
-        opacity: 0.5;
-        transform: scale(0.9) rotate(8deg);
-        animation: float 7s ease-in-out infinite reverse;
-    }
-    
-    .card-mock-img {
-        width: 100%;
-        height: 300px;
-        background: linear-gradient(135deg, #FFD6DD 0%, #ff99aa 100%);
-        border-radius: 16px;
-        margin-bottom: 15px;
+    /* Trust indicators bar */
+    .hero-trust-bar {
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 90px;
-        box-shadow: inset 0 0 20px rgba(230,0,38,0.1);
-    }
-    
-    .card-mock-text {
-        height: 14px;
-        background: #f0f0f0;
-        border-radius: 8px;
-        margin-bottom: 12px;
-    }
-    
-    .card-actions {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 25px;
-        padding: 0 15px;
-    }
-    .mock-btn {
-        width: 55px;
-        height: 55px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        font-size: 24px;
-    }
-    .mock-pass {
-        border: 2px solid #FFD6DD;
-        color: #E60026;
-        background: white;
-    }
-    .mock-like {
-        background: linear-gradient(135deg, #E60026 0%, #ff4b2b 100%);
-        color: white;
-        animation: pulseLike 2s infinite;
+        gap: 20px;
+        padding-top: 24px;
+        border-top: 1px solid #F0E6E8;
     }
 
-    /* === FEATURES SECTION === */
-    .features-section {
-        padding: clamp(60px, 10vw, 100px) clamp(15px, 5vw, 30px);
-        text-align: center;
-        max-width: 1200px;
-        margin: 0 auto;
-    }
-    .section-title {
-        font-size: clamp(32px, 5vw, 42px);
-        color: #720000;
-        margin-bottom: 15px;
-        font-weight: 900;
-        letter-spacing: -1px;
-    }
-    .section-subtitle {
-        color: #666;
-        font-size: clamp(16px, 3vw, 18px);
-        margin-bottom: 60px;
-        max-width: 650px;
-        margin-left: auto;
-        margin-right: auto;
-        line-height: 1.6;
-        font-weight: 500;
-    }
-    .features-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-        gap: 30px;
-    }
-    .feature-card {
-        background: white;
-        padding: 40px 30px;
-        border-radius: 24px;
-        box-shadow: 0 15px 35px rgba(114, 0, 0, 0.06);
-        border: 1px solid #FFD6DD;
-        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s;
+    .trust-stat {
         display: flex;
         flex-direction: column;
-        align-items: center;
     }
-    
-    @media (hover: hover) {
-        .feature-card:hover {
-            transform: translateY(-10px);
-            border-color: #E60026;
-            box-shadow: 0 25px 45px rgba(114, 0, 0, 0.1);
-        }
+
+    .trust-stat strong {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+        letter-spacing: -0.3px;
     }
-    
-    .feature-icon {
-        font-size: 40px;
-        margin-bottom: 25px;
+
+    .trust-stat span {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+    .trust-divider {
+        width: 1px;
+        height: 28px;
+        background: #F0E6E8;
+    }
+
+    /* === REALISTIC TINDER SWIPE CARD PREVIEW === */
+    .hero-visual {
+        flex: 0.9;
         display: flex;
-        align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #FEF2F4 0%, #FFD6DD 100%);
-        color: #E60026;
-        width: 85px;
-        height: 85px;
-        border-radius: 24px;
-        box-shadow: 0 8px 20px rgba(230,0,38,0.15);
-        transform: rotate(-5deg);
-    }
-
-    .feature-card h3 { color: #720000; margin-bottom: 15px; font-size: 22px; font-weight: 900; letter-spacing: -0.5px;}
-    .feature-card p { color: #555; line-height: 1.6; font-size: 15px; margin: 0; font-weight: 500;}
-
-    /* === PRICING / TRUST SECTION === */
-    .pricing-banner {
-        background: linear-gradient(135deg, #720000 0%, #E60026 100%);
-        border-radius: 30px;
-        padding: clamp(50px, 8vw, 80px) clamp(20px, 5vw, 40px);
-        color: white;
-        text-align: center;
-        margin: 40px clamp(15px, 5vw, 30px) 100px clamp(15px, 5vw, 30px);
-        box-shadow: 0 25px 50px rgba(114, 0, 0, 0.25);
-        max-width: 1100px;
-        margin-left: auto;
-        margin-right: auto;
         position: relative;
-        overflow: hidden;
+        perspective: 1000px;
     }
-    
-    /* Decorative shine effect on pricing banner */
-    .pricing-banner::before {
-        content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+
+    .tinder-deck-stack {
+        position: relative;
+        width: 320px;
+        max-width: 100%;
+        height: 480px;
+    }
+
+    /* Background tilted card */
+    .tinder-card-bg {
+        position: absolute;
+        inset: 0;
+        background: #1B1817;
+        border-radius: 20px;
+        transform: rotate(5deg) scale(0.96) translateY(10px);
+        opacity: 0.2;
+        border: 1px solid #F0E6E8;
         pointer-events: none;
     }
 
-    
-    .pricing-banner h2 { 
-        font-size: clamp(32px, 5vw, 46px); 
-        margin-bottom: 20px; 
+    /* Foreground swipe card */
+    .tinder-card-front {
+        position: absolute;
+        inset: 0;
+        background: #111;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .tinder-card-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .tinder-card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(17, 13, 16, 0.92) 0%, rgba(17, 13, 16, 0.4) 40%, transparent 75%);
+        pointer-events: none;
+    }
+
+    .tinder-card-info {
+        position: relative;
+        z-index: 2;
+        padding: 24px 20px 16px;
+        color: #FFFFFF;
+    }
+
+    .tinder-user-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .tinder-user-name {
+        font-size: 24px;
+        font-weight: 800;
+        color: #FFFFFF;
+        letter-spacing: -0.5px;
+    }
+
+    .tinder-verified-badge {
+        color: #38BDF8;
+        display: inline-flex;
+    }
+
+    .tinder-user-campus {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.85);
+        font-weight: 600;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tinder-interest-pills {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .interest-pill {
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(8px);
+        padding: 4px 10px;
+        border-radius: var(--radius-tag, 8px);
+        font-size: 11px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+
+    /* Iconic Action Buttons */
+    .tinder-card-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 0 10px 6px;
+    }
+
+    .tinder-btn {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .tinder-btn:active {
+        transform: scale(0.92);
+    }
+
+    .tinder-btn-pass {
+        background: #FFFFFF;
+        color: #EF4444;
+    }
+
+    .tinder-btn-super {
+        width: 44px;
+        height: 44px;
+        background: #FFFFFF;
+        color: #38BDF8;
+    }
+
+    .tinder-btn-like {
+        background: #E60026;
+        color: #FFFFFF;
+        box-shadow: 0 6px 18px rgba(230, 0, 38, 0.45);
+    }
+
+    .tinder-btn-like:hover {
+        transform: scale(1.08);
+    }
+
+    .tinder-btn-pass:hover, .tinder-btn-super:hover {
+        transform: scale(1.08);
+    }
+
+    /* === COLOR-BLOCKED FEATURES SECTION (NO AI SLOP) === */
+    .features-band {
+        background: #FEF2F4;
+        border-top: 1px solid #FFD6DD;
+        border-bottom: 1px solid #FFD6DD;
+        padding: clamp(64px, 8vw, 96px) clamp(16px, 4vw, 36px);
+    }
+
+    .features-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .section-header {
+        text-align: center;
+        max-width: 650px;
+        margin: 0 auto 56px;
+    }
+
+    .section-eyebrow {
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--primary);
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .section-heading {
+        font-size: clamp(28px, 4.5vw, 44px);
         font-weight: 900;
         letter-spacing: -1px;
-        position: relative; z-index: 2;
+        color: var(--ink);
+        line-height: 1.15;
+        margin-bottom: 16px;
     }
-    .pricing-banner p { 
-        font-size: clamp(16px, 3vw, 18px); 
-        max-width: 700px; 
-        margin: 0 auto 40px; 
-        opacity: 0.95; 
+
+    .section-subtext {
+        font-size: 16px;
+        color: var(--muted);
         line-height: 1.6;
-        font-weight: 500;
-        position: relative; z-index: 2;
-    }
-    .price-tag { 
-        font-size: clamp(48px, 8vw, 64px); 
-        font-weight: 900; 
-        margin-bottom: 30px; 
-        display: block; 
-        text-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        position: relative; z-index: 2;
-        letter-spacing: -2px;
-    }
-    
-    .btn-white {
-        background: white;
-        color: #E60026;
-        padding: 20px 50px;
-        font-size: 18px;
-        font-weight: 900;
-        border-radius: 40px;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center; gap: 10px;
-        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        position: relative; z-index: 2;
-    }
-    .btn-white:active { transform: scale(0.95); }
-    
-    @media (hover: hover) {
-        .btn-white:hover {
-            transform: scale(1.05) translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-            color: #720000;
-        }
     }
 
-    /* === RESPONSIVE BREAKPOINTS === */
-    @media (max-width: 900px) {
-        .hero-section { 
-            flex-direction: column; 
-            text-align: center; 
-            padding-top: 40px;
-            justify-content: center;
-        }
-        .hero-tag { margin: 0 auto 20px auto; }
-        .hero-buttons {
-            justify-content: center;
-            flex-direction: column;
-            width: 100%;
-        }
-        .btn-hero-primary, .btn-hero-secondary {
-            width: 100%;
-            max-width: 320px;
-        }
-        .hero-visual { margin-top: 20px; }
-        .floating-card.bg { display: none; }
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
     }
 
-    @media (max-width: 480px) {
-        .hero-section {
-            padding: 30px 12px;
-            min-height: auto;
-        }
-        .hero-text h1 {
-            font-size: clamp(28px, 8.5vw, 40px);
-        }
-        .btn-hero-primary, .btn-hero-secondary {
-            max-width: 100%;
-            width: 100%;
-            padding: 14px 20px;
-            font-size: 15px;
-        }
-        .pricing-banner {
-            padding: 35px 16px;
-            margin: 25px 8px 60px 8px;
-            border-radius: 20px;
-        }
-        .btn-white {
-            width: 100%;
-            max-width: 100%;
-            padding: 15px 20px;
-            font-size: 16px;
-        }
+    .feature-box {
+        background: #FFFFFF;
+        border: 1px solid #F0E6E8;
+        border-radius: 16px;
+        padding: 36px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease, box-shadow 160ms ease;
     }
 
-    /* === KENYA UNIVERSITY AWARDS SPOTLIGHT BANNER === */
+    .feature-box:hover {
+        transform: translateY(-4px);
+        border-color: #FFD6DD;
+        box-shadow: 0 8px 24px rgba(114, 0, 0, 0.06);
+    }
+
+    .feature-icon-wrapper {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: #FEF2F4;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 24px;
+    }
+
+    .feature-box h3 {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 12px;
+        letter-spacing: -0.4px;
+    }
+
+    .feature-box p {
+        font-size: 15px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* === CAMPUS AWARDS DUEL SPOTLIGHT (MODERN SPORT/TINDER ACCENT) === */
     .awards-hero-spotlight {
-        display: none; /* Controlled by Super Admin: Only shows when admin starts campaign */
-        background: linear-gradient(135deg, #0B1120 0%, #1E1B4B 45%, #4C0519 100%);
-        border-bottom: 2px solid rgba(245, 158, 11, 0.4);
-        padding: 16px 20px;
+        display: none; /* Controlled by active campaign status */
+        background: #19050A;
+        border-top: 1px solid #373436;
+        border-bottom: 1px solid #373436;
+        padding: 24px clamp(16px, 4vw, 36px);
         color: #F8FAFC;
-        position: relative;
-        z-index: 10;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
+
     .awards-spotlight-inner {
         max-width: 1200px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 16px;
     }
+
     .awards-badge-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 12px;
     }
+
     .awards-live-pill {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: rgba(239, 68, 68, 0.2);
-        border: 1px solid rgba(239, 68, 68, 0.4);
-        color: #FCA5A5;
-        font-size: 11px;
-        font-weight: 900;
-        letter-spacing: 0.5px;
+        gap: 8px;
+        background: rgba(230, 0, 38, 0.15);
+        border: 1px solid rgba(230, 0, 38, 0.35);
+        color: #FFA5B0;
+        font-size: 12px;
+        font-weight: 800;
         padding: 4px 12px;
-        border-radius: 20px;
-        text-transform: uppercase;
+        border-radius: var(--radius-tag, 8px);
     }
-    .pulse-dot {
-        width: 8px;
-        height: 8px;
-        background: #EF4444;
+
+    .pulse-dot-live {
+        width: 6px;
+        height: 6px;
+        background: #E60026;
         border-radius: 50%;
-        box-shadow: 0 0 8px #EF4444;
-        animation: pulseLike 1.5s infinite;
+        box-shadow: 0 0 8px #E60026;
     }
+
     .awards-headline {
-        font-size: clamp(14px, 2.5vw, 18px);
-        font-weight: 900;
-        color: #FBBF24;
-        letter-spacing: -0.3px;
-        text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        font-size: 14px;
+        font-weight: 800;
+        color: #FFFFFF;
+        letter-spacing: 0.5px;
     }
+
     .awards-timer-pill {
-        font-size: 11px;
-        font-weight: 800;
-        background: rgba(15, 23, 42, 0.8);
-        border: 1px solid rgba(245, 158, 11, 0.3);
-        padding: 4px 12px;
-        border-radius: 20px;
+        font-size: 12px;
         color: #FCD34D;
+        font-weight: 700;
     }
-    .awards-duel-container {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 18px;
-        padding: 14px 18px;
-        backdrop-blur-md: blur(10px);
-    }
-    .duel-cat-tag {
-        font-size: 11px;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: #F59E0B;
-        margin-bottom: 10px;
-        letter-spacing: 0.8px;
-    }
+
     .duel-fighters {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .fighter-card {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 12px 18px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        flex-wrap: wrap;
     }
-    .fighter-card {
-        flex: 1;
-        min-width: 180px;
-        background: rgba(30, 41, 59, 0.7);
-        border-radius: 14px;
-        padding: 10px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        transition: transform 0.2s;
-    }
-    .leader-card {
-        border-color: rgba(245, 158, 11, 0.4);
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(30, 41, 59, 0.8) 100%);
-    }
-    .contender-card {
-        border-color: rgba(244, 63, 94, 0.4);
-        background: linear-gradient(135deg, rgba(244, 63, 94, 0.1) 0%, rgba(30, 41, 59, 0.8) 100%);
-    }
-    .fighter-badge {
-        font-size: 9px;
-        font-weight: 900;
-        padding: 3px 8px;
-        border-radius: 10px;
-        text-transform: uppercase;
-    }
-    .leader-badge { background: #F59E0B; color: #000; }
-    .contender-badge { background: #F43F5E; color: #FFF; }
+
     .fighter-info strong {
         display: block;
-        font-size: 13px;
-        color: #FFF;
+        font-size: 14px;
+        color: #FFFFFF;
     }
+
     .fighter-info span {
-        font-size: 10px;
-        color: #94A3B8;
+        font-size: 11px;
+        color: #9CA3AF;
     }
+
     .fighter-votes {
-        font-size: 13px;
-        font-weight: 900;
-        color: #10B981;
+        font-size: 14px;
+        font-weight: 800;
+        color: #34D399;
     }
+
     .duel-vs {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 2px;
     }
+
     .vs-circle {
         background: #F59E0B;
-        color: #000;
-        font-size: 10px;
+        color: #000000;
+        font-size: 11px;
         font-weight: 900;
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
     }
-    .vs-gap {
-        font-size: 10px;
-        color: #FCD34D;
+
+    .duel-cat-tag {
+        font-size: 12px;
+        color: #FBBF24;
         font-weight: 700;
+        margin-bottom: 4px;
     }
+
     .awards-cta-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 16px;
         flex-wrap: wrap;
-        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 12px;
     }
+
     .awards-perks {
-        font-size: 12px;
+        font-size: 13px;
         color: #FDA4AF;
     }
+
     .awards-actions {
         display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    .btn-awards-vote {
-        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-        color: #000;
-        font-size: 12px;
-        font-weight: 900;
-        padding: 10px 18px;
-        border-radius: 20px;
-        text-decoration: none;
-        transition: transform 0.2s, box-shadow 0.2s;
-        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
-    }
-    .btn-awards-vote:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
-        color: #000;
-    }
-    .btn-awards-enter {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: #F8FAFC;
-        font-size: 12px;
-        font-weight: 800;
-        padding: 10px 16px;
-        border-radius: 20px;
-        text-decoration: none;
-        transition: background 0.2s;
-    }
-    .btn-awards-enter:hover {
-        background: rgba(255, 255, 255, 0.2);
-        color: #FFF;
-    }
-    @media (max-width: 640px) {
-        .duel-fighters { flex-direction: column; align-items: stretch; }
-        .duel-vs { flex-direction: row; justify-content: center; margin: 4px 0; }
-        .awards-cta-bar { flex-direction: column; align-items: stretch; text-align: center; }
-        .awards-actions { justify-content: center; }
-        .btn-awards-vote, .btn-awards-enter { width: 100%; text-align: center; }
+        gap: 10px;
     }
 
+    .btn-awards-vote {
+        background: #F59E0B;
+        color: #000000 !important;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 8px 18px;
+        border-radius: var(--radius-btn, 10px);
+        transition: transform 160ms var(--ease-out);
+    }
+
+    .btn-awards-vote:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-awards-enter {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: #FFFFFF !important;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 16px;
+        border-radius: var(--radius-btn, 10px);
+    }
+
+    /* === REAL APP VIDEO PREVIEWS === */
+    .showcase-band {
+        padding: clamp(64px, 8vw, 96px) clamp(16px, 4vw, 36px);
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 28px;
+    }
+
+    .video-card {
+        background: #FFFFFF;
+        border: 1px solid #F0E6E8;
+        border-radius: 20px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
+    }
+
+    .video-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .app-video {
+        width: 100%;
+        border-radius: 14px;
+        background: #1B1817;
+        object-fit: cover;
+        aspect-ratio: 9/16;
+        max-height: 520px;
+    }
+
+    .feature-badge-tag {
+        margin-top: 18px;
+        margin-bottom: 8px;
+        background: #FEF2F4;
+        color: var(--primary);
+        font-size: 13px;
+        font-weight: 800;
+        padding: 4px 14px;
+        border-radius: var(--radius-tag, 8px);
+    }
+
+    .feature-desc-text {
+        font-size: 14px;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.5;
+        padding: 0 8px;
+    }
+
+    /* === CHEMISTRY STORYTELLING BAND (dating.svg) === */
+    .chemistry-band {
+        padding: clamp(56px, 7vw, 92px) clamp(16px, 4vw, 36px);
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .chemistry-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(36px, 5vw, 64px);
+    }
+
+    .chemistry-visual {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    .chemistry-img {
+        width: 100%;
+        max-width: 440px;
+        height: auto;
+        filter: drop-shadow(0 16px 36px rgba(230, 0, 38, 0.12));
+    }
+
+    .chemistry-content {
+        flex: 1.1;
+        max-width: 580px;
+    }
+
+    .chemistry-card-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 28px;
+    }
+
+    .chemistry-item-card {
+        background: #FFFFFF;
+        border: 1px solid #F0E6E8;
+        border-radius: var(--radius-card, 14px);
+        padding: 20px 24px;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .chemistry-item-card:hover {
+        transform: translateY(-2px);
+        border-color: #FFD6DD;
+        box-shadow: 0 8px 24px rgba(114, 0, 0, 0.06);
+    }
+
+    .chemistry-item-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-btn, 10px);
+        background: #FEF2F4;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .chemistry-item-text h4 {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 4px;
+        letter-spacing: -0.3px;
+    }
+
+    .chemistry-item-text p {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    /* === TINDER COLOR-BLOCKED STUDENT MEMBERSHIP BANNER (dating-2.svg) === */
+    .membership-section {
+        padding: 0 clamp(16px, 4vw, 36px) clamp(64px, 8vw, 96px);
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .membership-card {
+        background: #5A000F;
+        border-radius: var(--radius-card, 16px);
+        padding: clamp(40px, 5vw, 64px) clamp(24px, 5vw, 56px);
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(32px, 5vw, 60px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 16px 48px rgba(90, 0, 15, 0.25);
+    }
+
+    .membership-content {
+        flex: 1.15;
+        text-align: left;
+    }
+
+    .membership-visual {
+        flex: 0.85;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .membership-img {
+        width: 100%;
+        max-width: 380px;
+        height: auto;
+        filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35));
+    }
+
+    .membership-card h2 {
+        color: #FFFFFF;
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 900;
+        letter-spacing: -1px;
+        margin-bottom: 12px;
+    }
+
+    .membership-card p {
+        font-size: 16px;
+        color: rgba(255, 255, 255, 0.85);
+        max-width: 540px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    .membership-price {
+        font-size: clamp(40px, 6vw, 54px);
+        font-weight: 900;
+        letter-spacing: -1.5px;
+        color: #FFFFFF;
+        margin-bottom: 20px;
+    }
+
+    .membership-price span {
+        font-size: 18px;
+        font-weight: 600;
+        opacity: 0.8;
+    }
+
+    .membership-perks-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px 20px;
+        margin-bottom: 32px;
+        max-width: 540px;
+    }
+
+    .perk-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    .perk-item .heroicon {
+        color: #34D399;
+        width: 18px;
+        height: 18px;
+    }
+
+    /* === RESPONSIVE LAYOUT QUERIES === */
+    @media (max-width: 900px) {
+        .hero-container {
+            flex-direction: column;
+            text-align: center;
+            padding-top: 32px;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-cta-group {
+            justify-content: center;
+            width: 100%;
+        }
+
+        .btn-hero-lg {
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .hero-trust-bar {
+            justify-content: center;
+            width: 100%;
+        }
+
+        .hero-visual {
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .duel-fighters {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .duel-vs {
+            flex-direction: row;
+            justify-content: center;
+        }
+
+        .awards-cta-bar {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+        }
+
+        .awards-actions {
+            justify-content: center;
+        }
+
+        .chemistry-inner {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .chemistry-content {
+            max-width: 100%;
+        }
+
+        .chemistry-card-list {
+            text-align: left;
+        }
+
+        .membership-card {
+            flex-direction: column-reverse;
+            text-align: center;
+        }
+
+        .membership-content {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .membership-perks-list {
+            text-align: left;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-container {
+            padding: 24px 16px 40px;
+        }
+
+        .hero-title {
+            font-size: clamp(32px, 8vw, 40px);
+        }
+
+        .tinder-deck-stack {
+            height: 420px;
+            width: 290px;
+        }
+
+        .hero-trust-bar {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .trust-divider {
+            display: none;
+        }
+
+        .membership-card {
+            padding: 36px 18px;
+        }
+    }
 </style>
 
+<div class="landing-wrapper">
 
-<!-- ========================================================================= -->
-<!-- KENYA UNIVERSITY & MMUST AWARDS 2026 HERO SPOTLIGHT BANNER -->
-<!-- ========================================================================= -->
-<div class="awards-hero-spotlight">
-    <div class="awards-spotlight-inner">
-        <div class="awards-badge-bar">
-            <div class="awards-live-pill">
-                <span class="pulse-dot"></span>
-                <span>VOTING IS LIVE • 1 MONTH CAMPAIGN</span>
+    <!-- ========================================================================= -->
+    <!-- KENYA UNIVERSITY AWARDS SPOTLIGHT (DYNAMIC HYDRATION) -->
+    <!-- ========================================================================= -->
+    <div class="awards-hero-spotlight">
+        <div class="awards-spotlight-inner">
+            <div class="awards-badge-bar">
+                <div class="awards-live-pill">
+                    <span class="pulse-dot-live"></span>
+                    <span>VOTING LIVE • CAMPUS AWARDS</span>
+                </div>
+                <div class="awards-headline">
+                    KENYA UNIVERSITY TALENT DUELS 2026
+                </div>
+                <div class="awards-timer-pill" id="bannerTimerPill">
+                    Finale in: <strong id="bannerCd">27 Days</strong>
+                </div>
             </div>
-            <div class="awards-headline">
-                🏆 KENYA UNIVERSITY & MMUST TALENT AWARDS 2026
-            </div>
-            <div class="awards-timer-pill" id="bannerTimerPill">
-                ⏳ Finale in: <strong id="bannerCd">27 Days</strong>
-            </div>
-        </div>
 
-        <!-- DYNAMIC DUEL SPOTLIGHT CAROUSEL -->
-        <div class="awards-duel-container" id="awardsDuelCard">
-            <div class="duel-cat-tag" id="duelCatTag">🔥 FEATURED BATTLE: Best Campus MC</div>
-            
-            <div class="duel-fighters">
-                <!-- LEADER -->
-                <div class="fighter-card leader-card" id="fighterLeader">
-                    <span class="fighter-badge leader-badge">👑 LEADING</span>
-                    <div class="fighter-info">
-                        <strong id="leaderName">Brian Kip</strong>
-                        <span id="leaderCampus">🏫 MMUST</span>
+            <!-- DYNAMIC DUEL SPOTLIGHT -->
+            <div class="awards-duel-container" id="awardsDuelCard">
+                <div class="duel-cat-tag" id="duelCatTag">FEATURED BATTLE: Best Campus MC</div>
+                
+                <div class="duel-fighters">
+                    <!-- LEADER -->
+                    <div class="fighter-card" id="fighterLeader" style="border-color: rgba(245, 158, 11, 0.4);">
+                        <div class="fighter-info">
+                            <strong id="leaderName">Brian Kip</strong>
+                            <span id="leaderCampus">MMUST</span>
+                        </div>
+                        <div class="fighter-votes" id="leaderVotes">142 votes</div>
                     </div>
-                    <div class="fighter-votes" id="leaderVotes">142 votes</div>
-                </div>
 
-                <!-- VS ACCENT -->
-                <div class="duel-vs">
-                    <span class="vs-circle">VS</span>
-                    <span class="vs-gap" id="duelGap">14 votes apart!</span>
-                </div>
-
-                <!-- CONTENDER -->
-                <div class="fighter-card contender-card" id="fighterContender">
-                    <span class="fighter-badge contender-badge">⚡ CONTENDER</span>
-                    <div class="fighter-info">
-                        <strong id="contenderName">Sharon Achieng</strong>
-                        <span id="contenderCampus">🏫 UoN</span>
+                    <!-- VS ACCENT -->
+                    <div class="duel-vs">
+                        <span class="vs-circle">VS</span>
                     </div>
-                    <div class="fighter-votes" id="contenderVotes">128 votes</div>
+
+                    <!-- CONTENDER -->
+                    <div class="fighter-card" id="fighterContender" style="border-color: rgba(244, 63, 94, 0.4);">
+                        <div class="fighter-info">
+                            <strong id="contenderName">Sharon Achieng</strong>
+                            <span id="contenderCampus">UoN</span>
+                        </div>
+                        <div class="fighter-votes" id="contenderVotes">128 votes</div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- BOTTOM CTA BAR & DATING CONVERSION PROMISE -->
-        <div class="awards-cta-bar">
-            <div class="awards-perks">
-                🎁 <strong>Voter Perk:</strong> Every vote unlocks <strong>3 Days Free VIP Matchmaking</strong> to find campus crushes!
-            </div>
-            <div class="awards-actions">
-                <a href="/awards" class="btn-awards-vote">
-                    <span>🔥 Cast Your Vote (10 KES / Free Daily) &rarr;</span>
-                </a>
-                <a href="/awards/register" class="btn-awards-enter">
-                    <span>⭐ Nominate / Enter (50 KES)</span>
-                </a>
+            <!-- BOTTOM CTA BAR -->
+            <div class="awards-cta-bar">
+                <div class="awards-perks">
+                    Every vote supports your campus candidates and unlocks student privileges.
+                </div>
+                <div class="awards-actions">
+                    <a href="/awards" class="btn-awards-vote">
+                        <span>Vote Candidate &rarr;</span>
+                    </a>
+                    <a href="/awards/register" class="btn-awards-enter">
+                        <span>Nominate</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- ========================================================================= -->
+    <!-- 1. TINDER-STYLE HERO SECTION -->
+    <!-- ========================================================================= -->
+    <section class="hero-container">
+        <div class="hero-content reveal-on-scroll">
+            <div class="hero-badge">
+                <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+                <span>Verified Kenyan University Students</span>
+            </div>
+
+            <h1 class="hero-title">
+                Real Dating.<br>
+                <span class="hero-gradient-text">Zero Guesswork.</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Connect with students at your campus and nationwide who match your vibe, your lecture schedule, and your favorite hangout spots. 100% verified student community.
+            </p>
+
+            <div class="hero-cta-group">
+                <a href="{{ url_for('auth.signup') }}" class="btn-primary btn-hero-lg">
+                    <span>Create Free Account</span>
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn-secondary btn-hero-lg">
+                    <span>Sign In</span>
+                </a>
+            </div>
+
+            <div class="hero-trust-bar">
+                <div class="trust-stat">
+                    <strong>100% Verified</strong>
+                    <span>Real Student IDs</span>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-stat">
+                    <strong>MMUST &middot; UoN &middot; KU</strong>
+                    <span>Leading Campuses</span>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-stat">
+                    <strong>Safe Spots</strong>
+                    <span>Verified Date Venues</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TINDER SWIPE PREVIEW CARD -->
+        <div class="hero-visual reveal-on-scroll reveal-delay-1">
+            <div class="tinder-deck-stack">
+                <div class="tinder-card-bg"></div>
+                <div class="tinder-card-front">
+                    <img src="{{ url_for('static', filename='img/lady/pexels-manass-rex-333886502-24972993.jpg') }}" class="tinder-card-img" alt="Student Profile Preview" decoding="async" fetchpriority="high">
+                    <div class="tinder-card-overlay"></div>
+                    <div class="tinder-card-info">
+                        <div class="tinder-user-heading">
+                            <span class="tinder-user-name">Faith, 21</span>
+                            <span class="tinder-verified-badge" title="Verified Student">
+                                <svg class="heroicon" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="tinder-user-campus">
+                            <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-5.25 6.557c0 1.517.842 2.925 2.25 3.655" />
+                            </svg>
+                            <span>MMUST • 3rd Year • Kakamega</span>
+                        </div>
+                        <div class="tinder-interest-pills">
+                            <span class="interest-pill">Coffee Dates</span>
+                            <span class="interest-pill">Live Music</span>
+                            <span class="interest-pill">Campus Basketball</span>
+                        </div>
+                        <div class="tinder-card-actions">
+                            <button class="tinder-btn tinder-btn-pass" aria-label="Pass" title="Pass">
+                                <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                            <button class="tinder-btn tinder-btn-super" aria-label="Super Like" title="Super Like">
+                                <svg class="heroicon heroicon-sm" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            <button class="tinder-btn tinder-btn-like" aria-label="Like" title="Like">
+                                <svg class="heroicon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 2. CAMPUS DATING PILLARS (AUTHENTIC, ZERO AI GIMMICKS) -->
+    <!-- ========================================================================= -->
+    <section class="features-band">
+        <div class="features-inner">
+            <div class="section-header reveal-on-scroll">
+                <span class="section-eyebrow">Built For Real Student Connections</span>
+                <h2 class="section-heading">Dating Done Right On Campus</h2>
+                <p class="section-subtext">No fake bots, no dead conversations. Everything in Find Your Match is designed around how students actually meet, connect, and go on dates.</p>
+            </div>
+
+            <div class="features-grid">
+                <!-- Pillar 1 -->
+                <div class="feature-box reveal-on-scroll">
+                    <div class="feature-icon-wrapper">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                    </div>
+                    <h3>100% Student Verified</h3>
+                    <p>Every account is verified through institutional student registration numbers or campus IDs. You will only meet genuine university comrades.</p>
+                </div>
+
+                <!-- Pillar 2 -->
+                <div class="feature-box reveal-on-scroll reveal-delay-1">
+                    <div class="feature-icon-wrapper">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3>Lecture Schedule Sync</h3>
+                    <p>Tired of hearing "I have class right now"? Discover matches whose lecture breaks and free afternoon windows directly overlap with yours.</p>
+                </div>
+
+                <!-- Pillar 3 -->
+                <div class="feature-box reveal-on-scroll reveal-delay-2">
+                    <div class="feature-icon-wrapper">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                        </svg>
+                    </div>
+                    <h3>Safe Partner Date Spots</h3>
+                    <p>Book verified date tables directly in top cafes and restaurants near campus. Enjoy student discounts while meeting in safe public environments.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 3. CAMPUS DATING CHEMISTRY (FEATURING dating.svg) -->
+    <!-- ========================================================================= -->
+    <section class="chemistry-band">
+        <div class="chemistry-inner">
+            <div class="chemistry-visual reveal-on-scroll">
+                <img src="{{ url_for('static', filename='img/svg/dating.svg') }}" alt="Student Dating Chemistry" class="chemistry-img" loading="lazy" decoding="async">
+            </div>
+
+            <div class="chemistry-content reveal-on-scroll reveal-delay-1">
+                <span class="section-eyebrow">Genuine Connections</span>
+                <h2 class="section-heading">Designed For Real Chemistry</h2>
+                <p class="section-subtext">Skip the awkward small talk and robotic matches. Meet comrades who share your taste in music, hang out at your favorite campus chill spots, and are free when you're free.</p>
+
+                <div class="chemistry-card-list">
+                    <div class="chemistry-item-card">
+                        <div class="chemistry-item-icon">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                        </div>
+                        <div class="chemistry-item-text">
+                            <h4>Zero Catfishes or Impersonators</h4>
+                            <p>Every profile is linked to authentic university credentials so you always know exactly who you're talking to.</p>
+                        </div>
+                    </div>
+
+                    <div class="chemistry-item-card">
+                        <div class="chemistry-item-icon">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                            </svg>
+                        </div>
+                        <div class="chemistry-item-text">
+                            <h4>Aligned Free Hours</h4>
+                            <p>Coordinate between CATs, labs, and evening downtime with ease using synchronized campus schedules.</p>
+                        </div>
+                    </div>
+
+                    <div class="chemistry-item-card">
+                        <div class="chemistry-item-icon">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                            </svg>
+                        </div>
+                        <div class="chemistry-item-text">
+                            <h4>Safe Date Venues with Discounts</h4>
+                            <p>Reserve comfortable tables at verified student cafes near MMUST, UoN, KU and beyond with student deals.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 4. REAL IN-APP EXPERIENCE SHOWCASE -->
+    <!-- ========================================================================= -->
+    <section class="showcase-band">
+        <div class="section-header reveal-on-scroll">
+            <span class="section-eyebrow">Real In-App Experience</span>
+            <h2 class="section-heading">How It Works</h2>
+            <p class="section-subtext">See the seamless swiping, messaging, and date reservation flow in action.</p>
+        </div>
+
+        <div class="video-grid">
+            <div class="video-card reveal-on-scroll">
+                <video class="app-video" autoplay loop muted playsinline>
+                    <source src="{{ url_for('static', filename='video/1.mp4') }}" type="video/mp4">
+                </video>
+                <div class="feature-badge-tag">Seamless Swiping</div>
+                <div class="feature-desc-text">Browse verified student profiles, check common interests, and connect with zero friction.</div>
+            </div>
+
+            <div class="video-card reveal-on-scroll reveal-delay-1">
+                <video class="app-video" autoplay loop muted playsinline>
+                    <source src="{{ url_for('static', filename='video/2.mp4') }}" type="video/mp4">
+                </video>
+                <div class="feature-badge-tag">Direct Video & Voice</div>
+                <div class="feature-desc-text">Verify mutual chemistry with secure in-app voice notes and private calls before planning a date.</div>
+            </div>
+
+            <div class="video-card reveal-on-scroll reveal-delay-2">
+                <video class="app-video" autoplay loop muted playsinline>
+                    <source src="{{ url_for('static', filename='video/3.mp4') }}" type="video/mp4">
+                </video>
+                <div class="feature-badge-tag">Reserve Date Venues</div>
+                <div class="feature-desc-text">Pick your favorite local student hangout, reserve your table, and enjoy student discounts together.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 5. COLOR-BLOCKED STUDENT MEMBERSHIP CARD (FEATURING dating-2.svg) -->
+    <!-- ========================================================================= -->
+    <section class="membership-section">
+        <div class="membership-card reveal-on-scroll">
+            <div class="membership-content">
+                <h2>The 50 KSH Student Pass</h2>
+                <div class="membership-price">50 KSH <span>/ month</span></div>
+                <p>We keep subscription costs low for students while filtering out unserious users, spammers, and scammers. Every shilling goes toward campus event perks, date discounts, and platform safety.</p>
+
+                <div class="membership-perks-list">
+                    <div class="perk-item">
+                        <svg class="heroicon" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Uncapped Daily Swiping</span>
+                    </div>
+                    <div class="perk-item">
+                        <svg class="heroicon" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Partner Restaurant Discounts</span>
+                    </div>
+                    <div class="perk-item">
+                        <svg class="heroicon" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Instant Verified Campus Badge</span>
+                    </div>
+                    <div class="perk-item">
+                        <svg class="heroicon" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Safe In-App Direct Calling</span>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('auth.signup') }}" class="btn-white">
+                    <span>Join The Campus Community</span>
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="membership-visual reveal-on-scroll reveal-delay-1">
+                <img src="{{ url_for('static', filename='img/svg/dating-2.svg') }}" alt="Student Pass Perks" class="membership-img" loading="lazy" decoding="async">
+            </div>
+        </div>
+    </section>
+
 </div>
 
 <script>
-    // Live Spotlight Ticker Hydration
+    // Live Spotlight Ticker Hydration for Campus Awards
     (function initAwardsBanner() {
         let battles = [
             {
                 category: "Best Male MC",
                 leader: {name: "Brian Kip", institution: "MMUST", vote_count: 142},
-                contender: {name: "Sharon Achieng", institution: "UoN", vote_count: 128},
-                gap: 14
+                contender: {name: "Sharon Achieng", institution: "UoN", vote_count: 128}
             },
             {
                 category: "Best Campus DJ",
                 leader: {name: "DJ Flexx", institution: "KU", vote_count: 210},
-                contender: {name: "DJ Flame", institution: "MMUST", vote_count: 195},
-                gap: 15
+                contender: {name: "DJ Flame", institution: "MMUST", vote_count: 195}
             },
             {
                 category: "Campus Fashion Icon",
                 leader: {name: "Vanessa Moraa", institution: "JKUAT", vote_count: 168},
-                contender: {name: "Cynthia Chebet", institution: "Strathmore", vote_count: 152},
-                gap: 16
+                contender: {name: "Cynthia Chebet", institution: "Strathmore", vote_count: 152}
             }
         ];
         let curIdx = 0;
@@ -728,28 +1288,20 @@
             const cName = document.getElementById('contenderName');
             const cCampus = document.getElementById('contenderCampus');
             const cVotes = document.getElementById('contenderVotes');
-            const gapTxt = document.getElementById('duelGap');
 
-            if (catTag) catTag.innerText = `🔥 FEATURED BATTLE: ${b.category}`;
+            if (catTag) catTag.innerText = `FEATURED BATTLE: ${b.category}`;
             if (lName && b.leader) {
                 lName.innerText = b.leader.name;
-                lCampus.innerText = `🏫 ${b.leader.institution}`;
+                lCampus.innerText = b.leader.institution;
                 lVotes.innerText = `${b.leader.vote_count} votes`;
             }
             if (cName && b.contender) {
                 cName.innerText = b.contender.name;
-                cCampus.innerText = `🏫 ${b.contender.institution}`;
+                cCampus.innerText = b.contender.institution;
                 cVotes.innerText = `${b.contender.vote_count} votes`;
-                if (gapTxt) gapTxt.innerText = `${b.gap} votes apart!`;
-            } else if (cName) {
-                cName.innerText = "Challenger Wanted";
-                cCampus.innerText = "Be the next nominee!";
-                cVotes.innerText = "0 votes";
-                if (gapTxt) gapTxt.innerText = "No rival yet!";
             }
         }
 
-        // Fetch live spotlight data
         fetch('/awards/api/banner-spotlight')
             .then(r => r.json())
             .then(data => {
@@ -776,7 +1328,6 @@
                 if (bannerEl) bannerEl.style.display = 'none';
             });
 
-        // Cycle through battles every 4.5 seconds
         setInterval(() => {
             if (battles.length > 1) {
                 curIdx = (curIdx + 1) % battles.length;
@@ -784,239 +1335,30 @@
             }
         }, 4500);
     })();
+
+    // Subtle & performant scroll reveal with IntersectionObserver
+    (function initScrollReveal() {
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-revealed');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.08,
+                rootMargin: '0px 0px -30px 0px'
+            });
+
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+                observer.observe(el);
+            });
+        } else {
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+                el.classList.add('is-revealed');
+            });
+        }
+    })();
 </script>
-
-<div class="hero-wrapper">
-    <div class="hero-section">
-        <div class="hero-text animate-up">
-            <div class="hero-tag"><span>✨</span> MULTI-INSTITUTION NETWORK</div>
-            <h1>Stop Guessing.<br>Start <span>Connecting.</span></h1>
-            <p>We use cutting-edge Artificial Intelligence to analyze schedules, aesthetics, and personalities across Kenya's top institutions. No more random swiping or awkward silences—just smart, verified student connections.</p>
-            
-            <div class="hero-buttons">
-                <a href="{{ url_for('auth.signup') }}" class="btn-hero-primary">Find My Match 🚀</a>
-                <a href="{{ url_for('auth.login') }}" class="btn-hero-secondary">Log In to Account</a>
-            </div>
-        </div>
-        
-        <div class="hero-visual animate-up delay-1">
-            <div class="floating-card bg">
-                <div class="card-mock-img" style="background: #e0e0e0;"></div>
-                <div class="card-mock-text" style="width: 80%;"></div>
-                <div class="card-mock-text" style="width: 60%;"></div>
-            </div>
-            <div class="floating-card">
-                <img src="{{ url_for('static', filename='img/lady/pexels-manass-rex-333886502-24972993.jpg') }}" class="card-mock-img" style="object-fit: cover; background: none; box-shadow: none;" alt="Student Match">
-                <div class="card-mock-text" style="width: 70%; background: #720000;"></div>
-                <div class="card-mock-text" style="width: 90%;"></div>
-                <div class="card-mock-text" style="width: 50%;"></div>
-                <div class="card-actions">
-                    <div class="mock-btn mock-pass">✕</div>
-                    <div class="mock-btn mock-like">❤</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="features-section animate-up delay-2">
-    <h2 class="section-title">The Science of Attraction</h2>
-    <p class="section-subtitle">Our AI model is trained on student lifestyles to guarantee better compatibility and safer connections.</p>
-    
-    <div class="features-grid">
-        <div class="feature-card">
-            <div class="feature-icon">📅</div>
-            <h3>Smart Schedule Sync</h3>
-            <p>Tired of hearing "I have a class"? Our algorithm scans timetables to recommend matches who share your exact free windows between lectures.</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon">✨</div>
-            <h3>Visual Vibe Match</h3>
-            <p>Our Neural Network analyzes profile aesthetics to pair you with students who share your style—whether you're outdoorsy, academic, or artsy.</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon">🛡️</div>
-            <h3>Verified & Secure</h3>
-            <p>Every profile is verified through institutional IDs, ensuring you only meet real students from recognized universities and colleges.</p>
-        </div>
-    </div>
-</div>
-
-<div class="pricing-banner animate-up delay-3">
-    <h2>Premium Socializing, Student Budget.</h2>
-    <span class="price-tag">50 KSH <span style="font-size: clamp(16px, 3vw, 24px); font-weight: 600; opacity: 0.8;">/ month</span></span>
-    <p>We charge a tiny entry fee to keep bots and fake profiles off the platform. Plus, your subscription unlocks exclusive discounts at top-rated student hangouts and date spots across the country!</p>
-    <a href="{{ url_for('auth.signup') }}" class="btn-white">Join the Community</a>
-</div>
-
-<style>
-    .showcase-section {
-        padding: 60px 20px;
-        background: #0B1219;
-        text-align: center;
-        font-family: 'Outfit', sans-serif;
-    }
-
-    .showcase-header {
-        margin-bottom: 40px;
-    }
-    
-    .showcase-header h2 {
-        color: #F8FAFC;
-        font-size: clamp(28px, 5vw, 42px);
-        font-weight: 900;
-        margin-bottom: 10px;
-        letter-spacing: -0.5px;
-    }
-    
-    .showcase-header h2 span {
-        color: #38BDF8; /* Neon Blue Accent */
-    }
-
-    .showcase-header p {
-        color: #94A3B8;
-        font-size: 16px;
-        max-width: 500px;
-        margin: 0 auto;
-    }
-
-    /* Responsive Grid for Desktop */
-    .video-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 320px));
-        justify-content: center;
-        gap: 30px;
-        max-width: 1100px;
-        margin: 0 auto;
-    }
-
-    /* Sleek Video Card Container */
-    .video-card {
-        background: #141F2E;
-        border: 1px solid rgba(56, 189, 248, 0.15);
-        border-radius: 24px;
-        padding: 15px;
-        position: relative;
-        overflow: hidden;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .video-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 20px 40px rgba(56, 189, 248, 0.2);
-        border-color: rgba(56, 189, 248, 0.4);
-    }
-
-    /* The Actual Video Tag */
-    .app-video {
-        width: 100%;
-        border-radius: 16px;
-        background: #000;
-        object-fit: cover;
-        /* Force a vertical aspect ratio resembling a phone screen */
-        aspect-ratio: 9/16; 
-        max-height: 60vh;
-        pointer-events: none; /* Prevents users from pausing it by tapping */
-    }
-
-    /* Floating Feature Badge */
-    .feature-badge {
-        margin-top: 20px;
-        margin-bottom: 10px;
-        background: rgba(56, 189, 248, 0.1);
-        color: #38BDF8;
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 14px;
-        font-weight: 800;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        border: 1px solid rgba(56, 189, 248, 0.2);
-    }
-
-    .feature-desc {
-        color: #E2E8F0;
-        font-size: 15px;
-        font-weight: 500;
-        line-height: 1.5;
-        padding: 0 10px;
-    }
-
-    /* =========================================================
-       MOBILE OVERRIDE: HORIZONTAL SCROLL SNAP CAROUSEL
-       ========================================================= */
-    @media (max-width: 768px) {
-        .video-grid {
-            /* Switch from Grid to a horizontal Flexbox */
-            display: flex;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            
-            /* Enable smooth iOS momentum scrolling */
-            -webkit-overflow-scrolling: touch; 
-            
-            /* Snap behavior so it stops perfectly on each card */
-            scroll-snap-type: x mandatory; 
-            
-            /* Add padding so the shadow doesn't get clipped */
-            padding-bottom: 20px; 
-            padding-left: 20px;
-            padding-right: 20px;
-            
-            /* Hide the ugly scrollbar for a native app feel */
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE/Edge */
-        }
-
-        .video-grid::-webkit-scrollbar {
-            display: none; /* Chrome/Safari/Opera */
-        }
-
-        .video-card {
-            /* Force cards to 85% width so the next one peeks out */
-            flex: 0 0 85%; 
-            scroll-snap-align: center; /* Snap the card right to the middle of the screen */
-        }
-    }
-</style>
-
-<section class="showcase-section">
-    <div class="showcase-header">
-        <h2>Experience <span>The Vibe</span></h2>
-        <p>See how Find Your Match connects you with the perfect partner in real-time across all institutions.</p>
-    </div>
-
-    <div class="video-grid">
-        
-        <div class="video-card">
-            <video class="app-video" autoplay loop muted playsinline>
-                <source src="{{ url_for('static', filename='video/1.mp4') }}" type="video/mp4">
-                Your browser does not support the video tag.
-            </video>
-            <div class="feature-badge">⚡ Smart Matching</div>
-            <div class="feature-desc">Our AI scans profiles to find your highest compatibility scores across various institutions.</div>
-        </div>
-
-        <div class="video-card">
-            <video class="app-video" autoplay loop muted playsinline>
-                <source src="{{ url_for('static', filename='video/2.mp4') }}" type="video/mp4">
-            </video>
-            <div class="feature-badge">📹 Live Video Dates</div>
-            <div class="feature-desc">Jump into secure, high-quality video calls with students who share your interests.</div>
-        </div>
-
-        <div class="video-card">
-            <video class="app-video" autoplay loop muted playsinline>
-                <source src="{{ url_for('static', filename='video/3.mp4') }}" type="video/mp4">
-            </video>
-            <div class="feature-badge">🔥 Seamless Swiping</div>
-            <div class="feature-desc">Flick through verified student profiles and find mutual crushes effortlessly.</div>
-        </div>
-
-    </div>
-</section>
 {% endblock %}

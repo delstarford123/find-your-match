@@ -441,10 +441,16 @@
 </head>
 
 <body>
-    <div id="page-loader-bar"
-        style="position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #E60026 0%, #38BDF8 50%, #EF4444 100%); z-index: 1000000; width: 0%; transition: width 0.4s ease, opacity 0.4s ease; opacity: 1; pointer-events: none; will-change: width, opacity; transform: translateZ(0);">
+    <!-- SEAMLESS AMBIENT FLOATING DATING BLOBS -->
+    <div class="ambient-dating-blobs" aria-hidden="true">
+        <div class="dating-blob blob-1"></div>
+        <div class="dating-blob blob-2"></div>
+        <div class="dating-blob blob-3"></div>
     </div>
-    <div id="dreamscape-bg"></div>
+
+    <!-- SEAMLESS FLOATING ROMANTIC IMAGE ORBS -->
+    <div id="dreamscape-bg" aria-hidden="true"></div>
+
 
     <!-- GLOBAL TOAST NOTIFICATION UI -->
     <div id="global-toast-container"
@@ -807,47 +813,7 @@
         /* -------------------------- */
     </style>
 
-    <style>
-        /* The container sits perfectly in the back, locked to the screen */
-        #dreamscape-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: -999;
-            /* Deep in the background */
-            overflow: hidden;
-            pointer-events: none;
-            /* VERY IMPORTANT: Lets users click through the background */
-            background: radial-gradient(circle at center, #0B1219 0%, #06090e 100%);
-            /* Hardware accelerated container */
-            transform: translateZ(0);
-            will-change: transform;
-        }
 
-        /* The styling for the image orbs */
-        .love-orb {
-            position: absolute;
-            border-radius: 50%;
-            background-size: cover;
-            background-position: center;
-            opacity: 0;
-            /* Starts invisible so it can fade in */
-
-            /* Adds a soft, romantic glowing edge */
-            box-shadow: 0 0 25px rgba(236, 72, 153, 0.2), inset 0 0 15px rgba(0, 0, 0, 0.5);
-
-            /* A slight vintage/warm filter to make the images look cinematic and precious */
-            filter: grayscale(10%) sepia(20%) contrast(1.1);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-
-            /* Hardware accelerated floating orbs */
-            will-change: transform, opacity;
-            transform: translate3d(0, 0, 0);
-        }
-
-    </style>
 
     <style>
         /* === NAVIGATION ENHANCEMENTS === */
@@ -908,8 +874,9 @@
     <header>
         <nav class="navbar" id="main-navbar">
             <div class="nav-left-group">
-                <a href="{{ url_for('home') }}" class="logo" style="display: flex; align-items: center; gap: 8px;">
-                    <img src="{{ url_for('static', filename='img/icon-512.png') }}" alt="Logo" style="width: 28px; height: 28px;"> FIND YOUR MATCH
+                <a href="{{ url_for('home') }}" class="logo">
+                    <img src="{{ url_for('static', filename='img/icon-512.png') }}" alt="Logo" width="30" height="30" decoding="async" fetchpriority="high" style="object-fit: contain;">
+                    <span style="font-weight: 900; letter-spacing: -0.5px;">FIND YOUR MATCH</span>
                 </a>
             </div>
 
@@ -918,10 +885,19 @@
 
                 {% if session.get('is_super_admin') %}
                 <div class="dropdown">
-                    <button class="dropbtn" onclick="toggleDropdown(this)">Admin ▾</button>
+                    <button class="dropbtn" onclick="toggleDropdown(this)">
+                        Admin
+                        <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                    </button>
                     <div class="dropdown-content">
-                        <a href="{{ url_for('admin_ledger') }}">Financial Ledger</a>
-                        <a href="{{ url_for('super_admin') }}">Safety Controls</a>
+                        <a href="{{ url_for('admin_ledger') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6H2.25m0 0H3m0 0a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V6m-18 0v12.75" /></svg>
+                            Financial Ledger
+                        </a>
+                        <a href="{{ url_for('super_admin') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+                            Safety Controls
+                        </a>
                     </div>
                 </div>
                 {% endif %}
@@ -932,117 +908,154 @@
 
                 {% elif session.get('user_id') %}
                 <div class="dropdown">
-                    <button class="dropbtn" onclick="toggleDropdown(this)">Matches ▾</button>
+                    <button class="dropbtn" onclick="toggleDropdown(this)">
+                        Discover
+                        <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                    </button>
                     <div class="dropdown-content">
-                        <a href="{{ url_for('swipe') }}">🔥 Swipe & Match</a>
-                        <a href="{{ url_for('gamification_v4.pop_the_balloon') }}" style="color: #E60026 !important; font-weight: 800;">🎈 Pop the Balloon Live</a>
-                        <a href="{{ url_for('labs_dashboard') }}"
-                            style="color: #38bdf8 !important; font-weight: 800;">🛰️ Compatibility Radar</a>
-                        <a href="{{ url_for('tarot_dashboard') }}">🔮 Tarot & Zodiac Matches</a>
-                        <a href="{{ url_for('ai_wingman') }}">🤖 AI Wingman Coach</a>
-                        <a href="{{ url_for('discover_venues') }}">📍 Approved Date Spots</a>
-                        <a href="{{ url_for('venues') }}">🏢 View All Venues</a>
+                        <a href="{{ url_for('swipe') }}">
+                            <svg class="heroicon" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.6 11.082a9.66 9.66 0 00-1.583 5.485c0 4.957 4.01 8.933 9.054 8.933s9.054-3.976 9.054-8.933a9.704 9.704 0 00-3.136-7.07 9.728 9.728 0 00-5.836-7.074.75.75 0 00-1.19.863z" clip-rule="evenodd" /></svg>
+                            Swipe & Match
+                        </a>
+                        <a href="{{ url_for('gamification_v4.pop_the_balloon') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" /></svg>
+                            Pop the Balloon
+                        </a>
+                        <a href="{{ url_for('discover_venues') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                            Verified Date Spots
+                        </a>
                     </div>
                 </div>
 
                 <div class="dropdown">
-                    <button class="dropbtn" onclick="toggleDropdown(this)">Campus ▾</button>
+                    <button class="dropbtn" onclick="toggleDropdown(this)">
+                        Messages
+                        <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                    </button>
                     <div class="dropdown-content">
-                        <a href="{{ url_for('campus_feed') }}">📰 Campus News Feed</a>
-                        <a href="{{ url_for('campus_gossip') }}">🤫 Secrets & Gossip Board</a>
-                        <a href="{{ url_for('secret_admirer') }}">💘 Secret Crush Matching</a>
-                        <a href="{{ url_for('party') }}">🌙 Virtual Club</a>
-                        <a href="{{ url_for('leaderboard') }}">👑 Crush Leaderboard</a>
+                        <a href="/directory">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-.84-.84c.162-.77.408-1.52.732-2.227C3.904 16.326 3 14.28 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
+                            Direct Messages
+                        </a>
+                        <a href="{{ url_for('groups') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>
+                            Group Chats
+                        </a>
+                        <a href="/ngl">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+                            Anonymous Inbox (NGL)
+                        </a>
                     </div>
                 </div>
 
                 <div class="dropdown">
-                    <button class="dropbtn" onclick="toggleDropdown(this)">Messenger ▾</button>
+                    <button class="dropbtn" onclick="toggleDropdown(this)">
+                        Campus
+                        <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                    </button>
                     <div class="dropdown-content">
-                        <a href="/directory" class="premium-nav-link">
-                            💬 <span>Inbox Messages</span>
+                        <a href="{{ url_for('campus_feed') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" /></svg>
+                            Campus Feed
                         </a>
-                        <a href="{{ url_for('groups') }}" class="premium-nav-link" style="color: #720000;">
-                            🗣️ <span>Group Chats</span>
+                        <a href="{{ url_for('campus_gossip') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.502 49.188 49.188 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v5.518z" /></svg>
+                            Secrets & Gossip
                         </a>
-                        <a href="{{ url_for('talk_directory') }}" class="premium-nav-link">
-                            📞 <span>Voice & Video Calls</span>
+                        <a href="/awards">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871a3.375 3.375 0 01-3.375-3.375V6.75h-.75a2.25 2.25 0 01-2.25-2.25V3.75h13.5v.75a2.25 2.25 0 01-2.25 2.25h-.75v4.125c0 1.864-1.511 3.375-3.375 3.375h-.871c-.622 0-1.125.504-1.125 1.125V18.75z" /></svg>
+                            Campus Awards
                         </a>
-                        <a href="/ngl" class="premium-nav-link" style="color: #FF0844; font-weight: 700;">
-                            🤫 <span>Anonymous NGL Inbox</span>
+                        <a href="{{ url_for('leaderboard') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+                            Leaderboard
                         </a>
-                        <a href="{{ url_for('lights_out') }}">🔒 Anonymous Chat Lobby</a>
                     </div>
                 </div>
 
                 <div class="dropdown">
-                    <button class="dropbtn" onclick="toggleDropdown(this)">Campus Life ▾</button>
+                    <button class="dropbtn" onclick="toggleDropdown(this)">
+                        Account
+                        <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                    </button>
                     <div class="dropdown-content">
-                        <a href="/campus-life">📍 Live Hotspots & Events</a>
-                        <a href="{{ url_for('campus_gossip') }}">🤫 Anonymous Gossip</a>
-                    </div>
-                </div>
-
-                <div class="dropdown">
-                    <button class="dropbtn" onclick="toggleDropdown(this)">Account ▾</button>
-                    <div class="dropdown-content">
-                        <a href="{{ url_for('dashboard') }}">📊 My Dashboard</a>
-                        <a href="{{ url_for('profile') }}">👤 Edit My Profile</a>
-                        <a href="{{ url_for('settings') }}">⚙️ Account Settings</a>
-                        <a href="{{ url_for('rewards_hub') }}">🎁 Daily Rewards Spinner</a>
-                        <a href="{{ url_for('setup_notifications') }}">🔔 Notification Settings</a>
-                        <a href="{{ url_for('safety') }}">🛡️ Safety & Emergency Center</a>
+                        <a href="{{ url_for('dashboard') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" /><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" /></svg>
+                            My Dashboard
+                        </a>
+                        <a href="{{ url_for('profile') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.964 0a9 9 0 10-11.963 0m11.964 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            Edit Profile
+                        </a>
+                        <a href="{{ url_for('settings') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            Settings
+                        </a>
+                        <a href="{{ url_for('safety') }}">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+                            Safety Center
+                        </a>
                     </div>
                 </div>
 
                 <a href="{{ url_for('auth.logout') }}" class="mobile-auth-btn">Log Out</a>
                 {% else %}
+                <a href="{{ url_for('safety') }}">Safety</a>
+                <a href="{{ url_for('venues') }}">Date Spots</a>
                 <a href="{{ url_for('auth.login') }}" class="mobile-only-link">Log In</a>
                 <a href="{{ url_for('auth.signup') }}" class="mobile-auth-btn">Sign Up</a>
                 {% endif %}
             </div>
 
-            <div class="nav-right-actions" style="display: flex; align-items: center; gap: 15px;">
+            <div class="nav-right-actions" style="display: flex; align-items: center; gap: 14px;">
                 {% if session.get('user_id') or session.get('role') == 'business' or session.get('is_super_admin') %}
                 
                 <!-- Notification Bell -->
                 <div style="position: relative;">
                     <button class="bell-btn" id="global-bell" onclick="toggleBellPopover(event)" aria-label="Notifications" title="Notifications">
-                        <span class="bell-icon">🔔</span>
+                        <span class="bell-icon" style="display: flex; align-items: center; justify-content: center; color: var(--ink);">
+                            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+                        </span>
                         <div id="bell-badge">0</div>
                     </button>
 
                     <div class="bell-popover" id="bell-popover" role="dialog" aria-label="Notifications panel">
                         <div class="bell-popover-header">
                             <div class="bell-popover-title">
-                                🔔 Notifications
+                                <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="color: var(--primary);"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+                                <span>Notifications</span>
                                 <span class="bell-popover-count" id="bell-count-label">All caught up!</span>
                             </div>
                             <button class="bell-clear-all" onclick="clearAllNotifications()" title="Clear all">Clear all</button>
                         </div>
                         <div class="popover-list" id="bell-popover-list">
                             <div class="bell-empty-state">
-                                <div style="font-size:40px;margin-bottom:12px;opacity:0.3;">🔕</div>
-                                <div style="font-weight:800;color:#374151;margin-bottom:4px;">No new notifications</div>
-                                <div style="font-size:13px;color:#9ca3af;">We'll ping you when something happens</div>
+                                <div style="font-size:32px;margin-bottom:12px;opacity:0.3;color:#9ca3af;display:flex;justify-content:center;">
+                                    <svg class="heroicon heroicon-lg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.143 17.082a24.248 24.248 0 003.844.148m-3.844-.148a23.86 23.86 0 01-5.455-1.31 8.964 8.964 0 01-2.3-5.942M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+                                </div>
+                                <div style="font-weight:700;color:#1B1817;margin-bottom:4px;font-size:14px;">No new notifications</div>
+                                <div style="font-size:13px;color:#9ca3af;">We will ping you when you get a match</div>
                             </div>
                         </div>
-                        <div class="bell-popover-footer" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px;">
+                        <div class="bell-popover-footer" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px;">
                             <a href="/matches" class="bell-view-all">Matches &rarr;</a>
-                            <a href="/ngl" class="bell-view-all" style="color: #FF0844; font-weight: 800;">🤫 NGL Inbox &rarr;</a>
+                            <a href="/ngl" class="bell-view-all" style="color: #E60026; font-weight: 700;">NGL Inbox &rarr;</a>
                         </div>
                     </div>
                 </div>
 
-                <a href="{{ url_for('auth.logout') }}" class="btn-nav desktop-auth-btn">Log Out</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn-nav desktop-auth-btn" style="background: transparent; color: var(--ink) !important; border: 1.5px solid var(--border-subtle); box-shadow: none;">Log Out</a>
                 {% else %}
                 <a href="{{ url_for('auth.login') }}" class="desktop-auth-btn"
-                    style="color: rgba(255,255,255,0.9); text-decoration: none; font-weight: 800;">Log In</a>
+                    style="color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px;">Log In</a>
                 <a href="{{ url_for('auth.signup') }}" class="btn-nav desktop-auth-btn">Sign Up</a>
                 {% endif %}
 
                 <!-- Mobile Menu Button -->
-                <button class="mobile-menu-btn" onclick="toggleMenu()" id="menu-btn" aria-label="Toggle Menu">☰</button>
+                <button class="mobile-menu-btn" onclick="toggleMenu()" id="menu-btn" aria-label="Toggle Menu">
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+                </button>
             </div>
         </nav>
 
@@ -1229,72 +1242,121 @@
     </div>
 
     {% if request.endpoint == 'home' %}
-    <footer>
-        <p>&copy; <span id="current-year"></span>
-            <a href="{{ url_for('super_admin') }}" style="color: inherit; text-decoration: none; cursor: default;">
-                FIND YOUR MATCH <span style="color: #E60026; cursor: pointer;" title="Admin Portal">❤️</span>
-            </a>
-        </p>
-        <p style="font-size: 14px; margin-top: 8px; font-style: italic; opacity: 0.9; color: #FFD6DD;">
-            Transforming Lives Through Artificial Intelligence
-        </p>
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-main-grid">
+                <!-- Brand Column -->
+                <div class="footer-brand-col">
+                    <a href="{{ url_for('home') }}" class="footer-logo">
+                        <img src="{{ url_for('static', filename='img/icon-512.png') }}" alt="Logo" width="28" height="28" style="object-fit: contain;">
+                        <span>FIND YOUR MATCH</span>
+                    </a>
+                    <p class="footer-tagline">
+                        Kenya's verified campus dating platform. Connecting university students through genuine attraction and safe dates.
+                    </p>
+                    {% if session.get('role') != 'business' and not session.get('is_super_admin') %}
+                    <a href="{{ url_for('auth.business_register') }}" class="footer-partner-link">
+                        <span>Partner Your Venue &rarr;</span>
+                    </a>
+                    {% endif %}
+                </div>
 
-        <p style="font-size: 12px; margin-top: 8px; opacity: 0.8;">
-            Powered by <a href="https://www.delstarfordworks.co.ke" target="_blank" rel="noopener noreferrer"
-                style="color: #FFD6DD; text-decoration: none; font-weight: 800; letter-spacing: 0.5px;">DELSTARFORD
-                WORKS</a>
-        </p>
+                <!-- Explore Links -->
+                <div class="footer-links-col">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="{{ url_for('swipe') }}">Swipe &amp; Match</a></li>
+                        <li><a href="{{ url_for('gamification_v4.pop_the_balloon') }}">Pop the Balloon</a></li>
+                        <li><a href="{{ url_for('venues') }}">Approved Date Spots</a></li>
+                        <li><a href="{{ url_for('leaderboard') }}">Crush Leaderboard</a></li>
+                    </ul>
+                </div>
 
-        <div
-            style="margin-top: 20px; display: flex; justify-content: center; gap: 20px; font-size: 13px; font-weight: 600;">
-            <a href="{{ url_for('privacy') }}"
-                style="color: #FFD6DD; text-decoration: none; opacity: 0.9; transition: 0.2s;">Privacy Policy</a>
-            <a href="{{ url_for('terms') }}"
-                style="color: #FFD6DD; text-decoration: none; opacity: 0.9; transition: 0.2s;">Terms of Service</a>
+                <!-- Community Links -->
+                <div class="footer-links-col">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="/campus-life">Campus Life Hotspots</a></li>
+                        <li><a href="/awards">Talent Awards 2026</a></li>
+                        <li><a href="{{ url_for('campus_gossip') }}">Anonymous Gossip</a></li>
+                        <li><a href="{{ url_for('campus_feed') }}">University News</a></li>
+                    </ul>
+                </div>
+
+                <!-- Safety & Legal Links -->
+                <div class="footer-links-col">
+                    <h4>Safety &amp; Legal</h4>
+                    <ul>
+                        <li><a href="{{ url_for('safety') }}">Safety Center</a></li>
+                        <li><a href="{{ url_for('terms') }}">Community Guidelines</a></li>
+                        <li><a href="{{ url_for('privacy') }}">Privacy Policy</a></li>
+                        <li><a href="{{ url_for('terms') }}">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="footer-bottom-row">
+                <p>&copy; <span id="current-year">2026</span> FIND YOUR MATCH &middot; Delstarford Works.</p>
+                <div class="footer-meta-links">
+                    <a href="{{ url_for('safety') }}">Safety</a>
+                    <span>&middot;</span>
+                    <a href="{{ url_for('privacy') }}">Privacy</a>
+                    <span>&middot;</span>
+                    <a href="{{ url_for('terms') }}">Terms</a>
+                    <span>&middot;</span>
+                    <span class="footer-country-tag">&#127472;&#127466; Kenya</span>
+                </div>
+            </div>
         </div>
-
-        {% if session.get('role') != 'business' and not session.get('is_super_admin') %}
-        <a href="{{ url_for('auth.business_register') }}" class="footer-partner-link">
-            Are you a Restaurant Owner? Partner with us.
-        </a>
-        {% endif %}
     </footer>
     {% endif %}
 
-    <!-- PREMIUM MOBILE BOTTOM NAV -->
+    <!-- TINDER-STYLE MOBILE BOTTOM NAV -->
     {% if session.get('user_id') %}
     <nav class="mobile-bottom-nav">
         <a href="{{ url_for('swipe') }}" class="mobile-nav-item {{ 'active' if request.endpoint == 'swipe' }}">
-            <span>🔥</span>
-            Swipe
+            <svg class="heroicon" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.6 11.082a9.66 9.66 0 00-1.583 5.485c0 4.957 4.01 8.933 9.054 8.933s9.054-3.976 9.054-8.933a9.704 9.704 0 00-3.136-7.07 9.728 9.728 0 00-5.836-7.074.75.75 0 00-1.19.863z" clip-rule="evenodd" />
+            </svg>
+            <span>Swipe</span>
         </a>
-        <a href="{{ url_for('full_directory') }}"
-            class="mobile-nav-item {{ 'active' if request.endpoint == 'full_directory' }}">
-            <span style="position: relative; display: inline-flex; align-items: center; justify-content: center;">
-                💬
-                <span id="mobile-chat-badge" style="display: none; position: absolute; top: -6px; right: -8px; background: #E60026; color: white; border-radius: 50%; font-size: 10px; font-weight: 900; min-width: 16px; height: 16px; padding: 0 3px; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(230,0,38,0.4);"></span>
+        <a href="{{ url_for('full_directory') }}" class="mobile-nav-item {{ 'active' if request.endpoint == 'full_directory' }}">
+            <span style="position: relative; display: inline-flex;">
+                <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-.84-.84c.162-.77.408-1.52.732-2.227C3.904 16.326 3 14.28 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+                </svg>
+                <span id="mobile-chat-badge" style="display: none; position: absolute; top: -4px; right: -6px; background: #E60026; color: white; border-radius: 50%; font-size: 10px; font-weight: 900; min-width: 14px; height: 14px; padding: 0 2px; align-items: center; justify-content: center;"></span>
             </span>
-            Chats
+            <span>Chats</span>
         </a>
-        <a href="{{ url_for('groups') }}"
-            class="mobile-nav-item {{ 'active' if request.endpoint == 'groups' }}">
-            <span>🗣️</span>
-            Groups
+        <a href="{{ url_for('venues') }}" class="mobile-nav-item {{ 'active' if request.endpoint == 'venues' }}">
+            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <span>Venues</span>
         </a>
-        <a href="{{ url_for('campus_gossip') }}"
-            class="mobile-nav-item {{ 'active' if request.endpoint == 'campus_gossip' }}">
-            <span>🤫</span>
-            Gossip
+        <a href="/campus-life" class="mobile-nav-item {{ 'active' if request.endpoint == 'campus_life' }}">
+            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-5.25 6.557c0 1.517.842 2.925 2.25 3.655" />
+            </svg>
+            <span>Campus</span>
         </a>
         <a href="{{ url_for('profile') }}" class="mobile-nav-item {{ 'active' if request.endpoint == 'profile' }}">
-            <span>👤</span>
-            Profile
+            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.964 0a9 9 0 10-11.963 0m11.964 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Profile</span>
         </a>
     </nav>
     {% endif %}
 
-    <button onclick="openSupportModal()" class="support-trigger-btn">
-        💬 Support
+    <button onclick="openSupportModal()" class="support-trigger-btn" aria-label="Open support modal">
+        <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-.84-.84c.162-.77.408-1.52.732-2.227C3.904 16.326 3 14.28 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+        </svg>
+        <span>Support</span>
     </button>
 
     <div id="supportModalOverlay" class="support-modal-overlay">

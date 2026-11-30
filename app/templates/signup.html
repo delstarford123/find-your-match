@@ -1,340 +1,536 @@
 {% extends "base.html" %}
 
+{% block title %}Create Account — Find Your Match{% endblock %}
+
 {% block content %}
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<style>
-    /* Custom Select2 Styling - Glassmorphism & Modern */
-    .select2-container--default .select2-selection--single {
-        height: 56px;
-        border: 2px solid rgba(255, 255, 255, 0.4);
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        display: flex;
-        align-items: center;
-        padding-left: 10px;
-        font-size: 16px;
-        font-family: 'Inter', sans-serif;
-        font-weight: 600;
-        outline: none;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-    }
-    .select2-container--default .select2-selection--single:focus,
-    .select2-container--default.select2-container--focus .select2-selection--single,
-    .select2-container--default.select2-container--open .select2-selection--single {
-        border-color: #E60026; 
-        background: rgba(255, 255, 255, 0.95);
-        box-shadow: 0 0 0 4px rgba(230, 0, 38, 0.15);
-    }
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 54px;
-        right: 18px;
-    }
-    
-    /* Dropdown styling */
-    .select2-dropdown {
-        border: 1px solid rgba(230, 0, 38, 0.2);
-        border-radius: 16px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-        overflow: hidden;
-        background: #ffffff;
-        animation: dropFade 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    
-    @keyframes dropFade {
-        from { opacity: 0; transform: translateY(-10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .select2-search--dropdown .select2-search__field {
-        border-radius: 10px;
-        border: 2px solid #f0f0f0;
-        padding: 12px;
-        font-family: 'Inter', sans-serif;
-        font-size: 15px;
-        transition: 0.3s;
-    }
-    .select2-search--dropdown .select2-search__field:focus {
-        border-color: #E60026;
-        outline: none;
-    }
-    
-    .select2-container--default .select2-results__group {
-        background-color: #FEF2F4;
-        color: #720000;
-        font-weight: 900;
-        padding: 10px 18px;
-        font-size: 13px;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
-    .select2-results__option {
-        padding: 12px 18px;
-        font-size: 15px;
-        font-weight: 500;
-        color: #333;
-        transition: 0.2s;
-    }
-    .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #E60026;
-        color: white;
-    }
-</style>
 
 <style>
-    /* === ANIMATIONS === */
-    @keyframes slideUpFade {
-        from { opacity: 0; transform: translateY(40px) scale(0.98); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    
-    @keyframes slowPan {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-    }
+    /* ==========================================================================
+       TINDER-GRADE SIGNUP STYLING — FIND YOUR MATCH
+       Crafted with Emil Kowalski Design Engineering & High-Contrast Typography
+       ========================================================================== */
 
-    /* === LAYOUT === */
     .auth-wrapper {
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 100vh;
-        padding: clamp(20px, 5vw, 40px) 15px;
-        position: relative;
-        overflow: hidden;
-        box-sizing: border-box;
-    }
-    
-    /* Elegant glowing orbs */
-    .auth-wrapper::before, .auth-wrapper::after {
-        content: '';
-        position: absolute;
-        width: clamp(200px, 40vw, 400px);
-        height: clamp(200px, 40vw, 400px);
-        border-radius: 50%;
-        filter: blur(100px);
-        z-index: 0;
-        animation: floatOrb 10s infinite alternate ease-in-out;
-    }
-    .auth-wrapper::before {
-        background: rgba(230, 0, 38, 0.2);
-        top: 0%;
-        left: 10%;
-    }
-    .auth-wrapper::after {
-        background: rgba(255, 214, 221, 0.15);
-        bottom: 0%;
-        right: 10%;
-        animation-delay: -5s;
-    }
-    
-    @keyframes floatOrb {
-        from { transform: translate(0, 0) scale(1); }
-        to { transform: translate(50px, 50px) scale(1.1); }
-    }
-    
-    .auth-card {
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(30px);
-        -webkit-backdrop-filter: blur(30px);
-        padding: clamp(30px, 6vw, 50px);
-        border-radius: 32px;
-        box-shadow: 0 30px 60px rgba(0,0,0,0.15), inset 0 0 0 1px rgba(255,255,255,0.7);
-        width: 100%;
-        max-width: 580px;
-        animation: slideUpFade 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        box-sizing: border-box;
+        min-height: calc(100vh - var(--nav-height, 68px));
+        min-height: calc(100dvh - var(--nav-height, 68px));
+        padding: clamp(24px, 5vw, 48px) 16px;
         position: relative;
         z-index: 10;
-        overflow: hidden;
+        width: 100%;
     }
 
-    /* === TYPOGRAPHY === */
-    .auth-header { 
-        text-align: center; 
-        margin-bottom: clamp(30px, 6vw, 40px); 
+    .auth-card {
+        background: #FFFFFF;
+        padding: clamp(32px, 6vw, 48px) clamp(24px, 5vw, 40px);
+        border-radius: var(--radius-card, 16px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--border-subtle, #F0E6E8);
+        width: 100%;
+        max-width: 580px;
+        animation: cardAppear 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        box-sizing: border-box;
     }
-    .auth-title { 
-        color: #111; 
-        font-size: clamp(26px, 6vw, 34px); 
-        font-weight: 900; 
-        margin-bottom: 10px; 
-        letter-spacing: -0.5px; 
+
+    @keyframes cardAppear {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .auth-logo-badge {
+        width: 54px;
+        height: 54px;
+        border-radius: var(--radius-card, 14px);
+        background: #FEF2F4;
+        border: 1px solid #FFD6DD;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        box-shadow: 0 4px 14px rgba(230, 0, 38, 0.1);
+    }
+
+    .auth-logo-badge img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+    }
+
+    .auth-title {
+        color: var(--ink, #1B1817);
+        font-size: clamp(24px, 5vw, 30px);
+        font-weight: 900;
+        letter-spacing: -0.6px;
+        margin-bottom: 6px;
         line-height: 1.2;
     }
-    .auth-subtitle { 
-        color: #555; 
-        font-size: 16px; 
-        margin: 0; font-weight: 500;
+
+    .auth-subtitle {
+        color: var(--muted, #6B7280);
+        font-size: 14px;
+        margin: 0;
+        font-weight: 500;
         line-height: 1.5;
     }
 
-    /* === FORM INPUTS === */
-    .input-group { margin-bottom: 22px; width: 100%; }
-    .input-group label {
-        display: block; 
-        font-size: 12px; 
-        font-weight: 800; 
-        color: #E60026;
-        margin-bottom: 10px; 
-        text-transform: uppercase; 
-        letter-spacing: 1px;
+    /* ── Sponsor Notice Bar ── */
+    .sponsor-notice-bar {
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        border-radius: var(--radius-btn, 10px);
+        padding: 10px 16px;
+        text-align: center;
+        margin-bottom: 24px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1E40AF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
     }
+
+    .sponsor-notice-bar a {
+        color: #2563EB;
+        font-weight: 800;
+        text-decoration: underline;
+    }
+
+    /* ── Mode Indicator Banner ── */
+    .v3-indicator-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        background: #F0FDF4;
+        padding: 12px 16px;
+        border-radius: var(--radius-btn, 10px);
+        border: 1px solid #BBF7D0;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .v3-status-tag {
+        font-size: 13px;
+        color: #15803D;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .v3-status-tag .heroicon {
+        width: 16px;
+        height: 16px;
+        color: #16A34A;
+    }
+
+    .btn-toggle-legacy {
+        background: none;
+        border: none;
+        font-size: 12px;
+        color: var(--muted, #6B7280);
+        font-weight: 700;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: var(--radius-sm, 6px);
+        transition: color 140ms ease;
+    }
+
+    .btn-toggle-legacy:hover {
+        color: var(--ink, #1B1817);
+    }
+
+    /* ── Form Inputs & Layout ── */
+    .flex-row {
+        display: flex;
+        gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+        .flex-row {
+            flex-direction: column;
+            gap: 0;
+        }
+    }
+
+    .input-group {
+        margin-bottom: 18px;
+        width: 100%;
+    }
+
+    .input-group label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--muted, #6B7280);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 8px;
+    }
+
+    .input-group label .heroicon {
+        width: 14px;
+        height: 14px;
+        color: var(--primary, #E60026);
+    }
+
     .input-group input[type="text"], 
     .input-group input[type="email"], 
     .input-group input[type="number"], 
     .input-group input[type="password"],
-    .input-group input[type="tel"],
-    .input-group select {
-        width: 100%; 
-        padding: 16px 18px; 
-        border: 2px solid rgba(255,255,255,0.4); 
-        border-radius: 16px;
-        font-size: 16px; 
-        background: rgba(255,255,255,0.7);
-        backdrop-filter: blur(12px);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        font-family: inherit; font-weight: 600;
+    .input-group input[type="tel"] {
+        width: 100%;
+        height: 48px;
+        padding: 0 16px;
+        border: 1.5px solid var(--border-subtle, #F0E6E8);
+        border-radius: var(--radius-input, 10px);
+        font-size: 16px;
+        background: #FFFFFF;
+        color: var(--ink, #1B1817);
+        font-weight: 600;
+        font-family: inherit;
         outline: none;
-        color: #111;
-        -webkit-appearance: none; box-sizing: border-box;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+        box-sizing: border-box;
+        -webkit-appearance: none;
     }
-    .input-group input::placeholder { color: #999; font-weight: 500;}
-    
+
+    .input-group input:focus {
+        border-color: var(--primary, #E60026);
+        box-shadow: 0 0 0 3px rgba(230, 0, 38, 0.15);
+    }
+
+    .input-group input::placeholder {
+        color: #9CA3AF;
+        font-weight: 400;
+    }
+
+    .input-hint {
+        font-size: 12px;
+        color: var(--muted, #6B7280);
+        margin-top: 6px;
+        display: block;
+        font-weight: 500;
+    }
+
+    /* ── Native Select Dropdowns ── */
     .input-group select {
-        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23720000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+        width: 100%;
+        height: 48px;
+        padding: 0 40px 0 16px;
+        border: 1.5px solid var(--border-subtle, #F0E6E8);
+        border-radius: var(--radius-input, 10px);
+        font-size: 16px;
+        background-color: #FFFFFF;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'%3E%3C/path%3E%3C/svg%3E");
         background-repeat: no-repeat;
-        background-position: right 18px top 50%;
-        background-size: 14px auto;
-        padding-right: 45px;
+        background-position: right 14px center;
+        background-size: 18px 18px;
+        color: var(--ink, #1B1817);
+        font-weight: 600;
+        font-family: inherit;
+        outline: none;
+        cursor: pointer;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+        box-sizing: border-box;
+        -webkit-appearance: none;
+        appearance: none;
     }
 
-    .input-group input:focus, .input-group select:focus {
-        border-color: #E60026; 
-        background: rgba(255,255,255,1); 
-        box-shadow: 0 0 0 4px rgba(230, 0, 38, 0.15);
-        transform: translateY(-2px);
+    .input-group select:focus {
+        border-color: var(--primary, #E60026);
+        box-shadow: 0 0 0 3px rgba(230, 0, 38, 0.15);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.2' stroke='%23E60026'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'%3E%3C/path%3E%3C/svg%3E");
     }
 
-    /* === SECURE PASSWORD FIELD === */
-    .password-container { position: relative; width: 100%; }
-    .password-container input { padding-right: 55px !important; } 
+    /* ── Custom Select2 Redesign (Tinder Standard Radius) ── */
+    .select2-container--default .select2-selection--single {
+        height: 48px !important;
+        border: 1.5px solid var(--border-subtle, #F0E6E8) !important;
+        border-radius: var(--radius-input, 10px) !important;
+        background: #FFFFFF !important;
+        display: flex !important;
+        align-items: center !important;
+        padding-left: 8px !important;
+        font-size: 15px !important;
+        font-family: inherit !important;
+        font-weight: 600 !important;
+        outline: none !important;
+        transition: border-color 160ms ease, box-shadow 160ms ease !important;
+    }
+
+    .select2-container--default .select2-selection--single:focus,
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: var(--primary, #E60026) !important;
+        box-shadow: 0 0 0 3px rgba(230, 0, 38, 0.15) !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 46px !important;
+        right: 12px !important;
+    }
+
+    .select2-dropdown {
+        border: 1px solid var(--border-subtle, #F0E6E8) !important;
+        border-radius: var(--radius-card, 14px) !important;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.1) !important;
+        overflow: hidden !important;
+        background: #FFFFFF !important;
+        margin-top: 4px !important;
+    }
+
+    .select2-search--dropdown .select2-search__field {
+        border-radius: var(--radius-sm, 6px) !important;
+        border: 1.5px solid var(--border-subtle, #F0E6E8) !important;
+        padding: 10px 14px !important;
+        font-family: inherit !important;
+        font-size: 14px !important;
+        outline: none !important;
+    }
+
+    .select2-search--dropdown .select2-search__field:focus {
+        border-color: var(--primary, #E60026) !important;
+    }
+
+    .select2-container--default .select2-results__group {
+        background-color: #FEF2F4 !important;
+        color: #720000 !important;
+        font-weight: 800 !important;
+        padding: 8px 16px !important;
+        font-size: 12px !important;
+        letter-spacing: 0.5px !important;
+        text-transform: uppercase !important;
+    }
+
+    .select2-results__option {
+        padding: 10px 16px !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        color: var(--ink, #1B1817) !important;
+        transition: background-color 120ms ease !important;
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: var(--primary, #E60026) !important;
+        color: #FFFFFF !important;
+    }
+
+    /* ── Password Container with Heroicon Toggle ── */
+    .password-container {
+        position: relative;
+        width: 100%;
+    }
+
+    .password-container input {
+        padding-right: 48px !important;
+    }
+
     .toggle-password {
-        position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-        background: none; border: none; cursor: pointer; font-size: 20px; color: #888; 
-        padding: 10px; outline: none; display: flex; align-items: center; justify-content: center;
-        border-radius: 50%; transition: 0.2s;
-    }
-    .toggle-password:hover { background: rgba(0,0,0,0.05); color: #111; }
-
-    .flex-row { display: flex; gap: 20px; }
-    
-    @media (max-width: 600px) {
-        .flex-row { flex-direction: column; gap: 0; }
-        .flex-row .input-group { margin-bottom: 20px; }
-    }
-
-    @media (max-width: 480px) {
-        .auth-card {
-            padding: 24px 15px !important;
-            border-radius: 20px !important;
-        }
-        .v3-indicator-banner {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 10px !important;
-            padding: 12px 14px !important;
-        }
-        .v3-indicator-banner button {
-            align-self: flex-start !important;
-            padding: 4px 8px !important;
-        }
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--muted, #6B7280);
+        padding: 8px 10px;
+        outline: none;
+        border-radius: var(--radius-sm, 6px);
+        transition: color 140ms ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    /* === CHECKBOXES === */
+    .toggle-password:hover {
+        color: var(--primary, #E60026);
+    }
+
+    .toggle-password .heroicon {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* ── Checkboxes ── */
     .checkbox-group {
-        display: flex; align-items: center; gap: 15px; margin-bottom: 30px;
-        background: rgba(255,255,255,0.7); padding: 18px; border-radius: 16px; 
-        border: 1px solid rgba(255,255,255,0.6); cursor: pointer; transition: 0.3s;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        background: #FDF9FA;
+        padding: 14px 16px;
+        border-radius: var(--radius-btn, 10px);
+        border: 1px solid var(--border-subtle, #F0E6E8);
+        cursor: pointer;
+        transition: border-color 160ms ease;
     }
-    .checkbox-group:hover { 
-        background: rgba(254, 242, 244, 0.9); 
-        border-color: #FFD6DD; 
-        transform: translateY(-2px);
-    }
-    .checkbox-group input { width: 24px; height: 24px; accent-color: #E60026; cursor: pointer; flex-shrink: 0;}
-    .checkbox-group label { font-size: 15px; color: #111; cursor: pointer; margin: 0; font-weight: 700; width: 100%;}
 
-    /* === BUTTONS & LINKS === */
+    .checkbox-group:hover {
+        border-color: #FFD6DD;
+    }
+
+    .checkbox-group input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--primary, #E60026);
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .checkbox-group label {
+        font-size: 14px;
+        color: var(--ink, #1B1817);
+        cursor: pointer;
+        margin: 0;
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: normal;
+        line-height: 1.4;
+    }
+
+    /* ── Submit button ── */
     .btn-submit {
-        width: 100%; background: linear-gradient(135deg, #720000 0%, #E60026 100%);
-        color: white; border: none; padding: 20px; border-radius: 16px;
-        font-size: 18px; font-weight: 900; cursor: pointer; 
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        box-shadow: 0 15px 30px rgba(230, 0, 38, 0.3);
-        background-size: 200% 200%;
-        animation: slowPan 5s ease infinite;
+        width: 100%;
+        height: 52px;
+        background: var(--primary, #E60026);
+        color: #FFFFFF !important;
+        border: none;
+        border-radius: var(--radius-btn, 10px);
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(230, 0, 38, 0.25);
+        transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, box-shadow 160ms ease;
+        user-select: none;
     }
-    .btn-submit:active { transform: scale(0.96); }
-    .btn-submit.loading { background: #888; cursor: not-allowed; box-shadow: none; animation: none; }
-    
-    @media (hover: hover) {
-        .btn-submit:not(.loading):hover { 
-            transform: translateY(-3px); box-shadow: 0 20px 40px rgba(230, 0, 38, 0.4); 
-        }
+
+    .btn-submit:hover {
+        background-color: var(--primary-hover, #D00020);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(230, 0, 38, 0.35);
     }
-    
-    .auth-footer { text-align: center; margin-top: 35px; font-size: 15px; color: #555; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 25px; font-weight: 500;}
-    .auth-footer a { color: #E60026; font-weight: 900; text-decoration: none; transition: 0.2s; }
-    .auth-footer a:hover { color: #720000; text-decoration: underline; }
-    
-    .flash-msg { padding: 16px 20px; border-radius: 14px; margin-bottom: 25px; font-size: 15px; font-weight: 700; background: rgba(254, 242, 244, 0.95); color: #E60026; border-left: 5px solid #E60026; backdrop-filter: blur(10px); box-shadow: 0 10px 20px rgba(230,0,38,0.1);}
+
+    .btn-submit:active {
+        transform: scale(0.98);
+    }
+
+    .btn-submit.loading {
+        background: #9CA3AF !important;
+        cursor: not-allowed;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 24px;
+        font-size: 14px;
+        color: var(--muted, #6B7280);
+        border-top: 1px solid var(--border-subtle, #F0E6E8);
+        padding-top: 20px;
+        line-height: 1.6;
+    }
+
+    .auth-footer a {
+        color: var(--primary, #E60026);
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    /* ── Flash message banner ── */
+    .flash-msg {
+        padding: 12px 16px;
+        border-radius: var(--radius-btn, 10px);
+        margin-bottom: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        background: #FEF2F4;
+        color: #991B1B;
+        border: 1px solid #FFD6DD;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .flash-msg .heroicon {
+        width: 18px;
+        height: 18px;
+        color: var(--primary, #E60026);
+        flex-shrink: 0;
+    }
+
+    #api-error {
+        display: none;
+    }
 </style>
 
 <div class="auth-wrapper">
     <div class="auth-card">
         
-        <div style="background: rgba(29, 78, 216, 0.1); border: 1px solid rgba(29, 78, 216, 0.2); border-radius: 12px; padding: 12px 20px; text-align: center; margin-bottom: 25px;">
-            <span style="font-size: 14px; font-weight: 600; color: #1e40af;">Not a student?</span> 
-            <a href="{{ url_for('sponsors.sponsor_register') }}" style="color: #1d4ed8; font-weight: 800; text-decoration: underline; margin-left: 5px;">Join the Sponsors Room 🌟</a>
+        <div class="sponsor-notice-bar">
+            <span>Not a university student?</span>
+            <a href="{{ url_for('sponsors.sponsor_register') }}">Join the Sponsors Room &rarr;</a>
         </div>
         
         <div class="auth-header">
-            <div style="margin-bottom: 25px; display: flex; justify-content: center;">
-                <div style="background: linear-gradient(135deg, rgba(230,0,38,0.1) 0%, rgba(230,0,38,0.05) 100%); width: 85px; height: 85px; border-radius: 26px; display: flex; align-items: center; justify-content: center; box-shadow: 0 15px 35px rgba(230,0,38,0.15); font-size: 40px; border: 1px solid rgba(230,0,38,0.2); transform: rotate(-8deg); animation: pulseGlow 3s infinite;">
-                    ✨
-                </div>
+            <div class="auth-logo-badge">
+                <img src="{{ url_for('static', filename='img/icon-512.png') }}" alt="Logo" width="48" height="48" decoding="async">
             </div>
             <h1 class="auth-title">Create Account</h1>
-            <p class="auth-subtitle">Join the most exclusive student network.</p>
+            <p class="auth-subtitle">Join the verified campus dating community.</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, message in messages %}
               <div class="flash-msg">
-                  ⚠️ {{ message }}
+                  <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
+                  <span>{{ message }}</span>
               </div>
             {% endfor %}
           {% endif %}
         {% endwith %}
 
-        <div id="api-error" class="flash-msg" style="display: none;"></div>
+        <div id="api-error" class="flash-msg">
+            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <span id="api-error-text"></span>
+        </div>
 
         <!-- ── v3 / legacy mode indicator ── -->
-        <div class="v3-indicator-banner" style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 30px; background: rgba(16, 185, 129, 0.08); padding: 14px 20px; border-radius: 14px; border: 1px solid rgba(16, 185, 129, 0.15); flex-wrap: wrap; gap: 10px;">
-            <div style="font-size:14px; color:#10b981; font-weight:800; display:flex; align-items:center; gap:8px;">
-                ✅ <span>New System — No Reg Number Needed!</span>
+        <div class="v3-indicator-banner">
+            <div class="v3-status-tag">
+                <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Instant Registration (No ID Required to Start)</span>
             </div>
-            <button type="button" id="legacyToggleBtn"
-                    onclick="toggleLegacyMode()"
-                    style="background:none; border:none; font-size:13px; color:#777; font-weight:800; cursor:pointer; padding:6px 12px; border-radius:10px; transition:0.3s;"
-                    onmouseover="this.style.background='rgba(0,0,0,0.05)'" onmouseout="this.style.background='none'">
+            <button type="button" id="legacyToggleBtn" class="btn-toggle-legacy" onclick="toggleLegacyMode()">
                 Legacy Student?
             </button>
         </div>
@@ -345,18 +541,32 @@
             
             <div class="flex-row">
                 <div class="input-group">
-                    <label>Full Name</label>
-                    <input type="text" name="name" placeholder="E.g. Kevin" required autocomplete="name">
+                    <label for="name">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                        <span>Full Name</span>
+                    </label>
+                    <input type="text" id="name" name="name" placeholder="e.g. Kevin" required autocomplete="name">
                 </div>
                 <div class="input-group">
-                    <label>Email Address</label>
-                    <input type="email" name="email" placeholder="student@example.com" required autocomplete="email">
+                    <label for="email">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg>
+                        <span>Email Address</span>
+                    </label>
+                    <input type="email" id="email" name="email" placeholder="student@example.com" required autocomplete="email">
                 </div>
             </div>
 
-            <div class="input-group" style="width: 100%;">
-                <label>Institution</label>
-                <!-- Critical: class added for easier targeting -->
+            <div class="input-group">
+                <label for="institution_name">
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-5.25 6.557c0 1.517.842 2.925 2.25 3.655" />
+                    </svg>
+                    <span>University / Institution</span>
+                </label>
                 <select name="institution_name" id="institution_name" class="inst-search" required>
                     <option value=""></option>
                     {% for type, insts in all_institutions|groupby('type') %}
@@ -371,63 +581,106 @@
             </div>
 
             <div class="input-group">
-                <label>Course / Programme</label>
-                <input type="text" name="course" id="course" placeholder="e.g. Computer Science, Nursing" maxlength="80">
-                <small style="font-size: 12px; color: #777; margin-top: 6px; display: block; font-weight: 500;">Your degree or programme of study (shown to matches)</small>
+                <label for="course">
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    </svg>
+                    <span>Course / Field of Study</span>
+                </label>
+                <input type="text" name="course" id="course" placeholder="e.g. Computer Science, Nursing, Commerce" maxlength="80">
+                <span class="input-hint">Your degree or programme (displayed on your card)</span>
             </div>
 
             <!-- ── Legacy reg-number field (hidden by default for v3) ── -->
-            <div id="reg_group" style="
-                overflow: hidden;
-                max-height: 0;
-                opacity: 0;
-                transition: max-height 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
-            ">
-                <div class="input-group" style="padding-top: 5px;">
-                    <label id="reg_label">🎓 Student Reg Number
-                        <span style="background:#fef3c7; color:#92400e; font-size:10px; padding:3px 10px; border-radius:20px; margin-left:8px; font-weight:900;">LEGACY</span>
+            <div id="reg_group" style="overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.35s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.25s ease;">
+                <div class="input-group">
+                    <label id="reg_label" for="reg_number">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+                        </svg>
+                        <span>Student Reg Number</span>
+                        <span style="background: #FEF3C7; color: #92400E; font-size: 10px; padding: 2px 8px; border-radius: 6px; font-weight: 800; margin-left: 6px;">LEGACY</span>
                     </label>
                     <input type="text" name="reg_number" id="reg_number"
-                           placeholder="SAB/B/01-0XXXX/2023"
+                           placeholder="e.g. SAB/B/01-0000/2023"
                            oninput="this.value = this.value.toUpperCase();">
-                    <small id="reg_hint" style="font-size:12px; color:#777; margin-top:6px; display:block; font-weight: 500;">
-                        Only required if you were previously registered on the old system.
-                    </small>
+                    <span id="reg_hint" class="input-hint">Only required if you registered previously on the older system.</span>
                 </div>
             </div>
 
             <div class="input-group">
-                <label>Phone Number (M-Pesa)</label>
+                <label for="phone_signup">
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                    </svg>
+                    <span>M-Pesa Phone Number</span>
+                </label>
                 <input type="tel" name="phone" id="phone_signup" placeholder="07XXXXXXXX or 2547XXXXXXXX" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(this.value.startsWith('0')) { this.value = '254' + this.value.substring(1); }">
-                <small style="font-size: 12px; color: #777; margin-top: 6px; display: block; font-weight: 500;">Format: 2547XXXXXXXX (Starts with 254)</small>
+                <span class="input-hint">Format: 2547XXXXXXXX (Used for student pass activation)</span>
             </div>
 
             <div class="flex-row">
                 <div class="input-group">
-                    <label>Create Password</label>
+                    <label for="password">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                        </svg>
+                        <span>Password</span>
+                    </label>
                     <div class="password-container">
                         <input type="password" name="password" id="password" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password">
-                        <button type="button" class="toggle-password" onclick="togglePass('password')">👁️</button>
+                        <button type="button" class="toggle-password" onclick="togglePass('password')" aria-label="Toggle password visibility">
+                            <svg class="heroicon heroicon-sm eye-open" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <svg class="heroicon heroicon-sm eye-closed" style="display:none;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
                 <div class="input-group">
-                    <label>Confirm Password</label>
+                    <label for="confirm_password">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                        <span>Confirm Password</span>
+                    </label>
                     <div class="password-container">
                         <input type="password" name="confirm_password" id="confirm_password" placeholder="Repeat password" required minlength="6" autocomplete="new-password">
-                        <button type="button" class="toggle-password" onclick="togglePass('confirm_password')">👁️</button>
+                        <button type="button" class="toggle-password" onclick="togglePass('confirm_password')" aria-label="Toggle password visibility">
+                            <svg class="heroicon heroicon-sm eye-open" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <svg class="heroicon heroicon-sm eye-closed" style="display:none;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>
 
             <div class="flex-row">
                 <div class="input-group">
-                    <label>Your Age</label>
-                    <input type="number" name="age" min="18" max="45" value="18" required>
+                    <label for="age">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                        </svg>
+                        <span>Age</span>
+                    </label>
+                    <input type="number" id="age" name="age" min="18" max="45" value="18" required>
                 </div>
                 <div class="input-group">
-                    <label>Gender</label>
-                    <select name="gender" required>
-                        <option value="" disabled selected>Select</option>
+                    <label for="gender">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                        <span>Gender</span>
+                    </label>
+                    <select id="gender" name="gender" required>
+                        <option value="" disabled selected>Select gender</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                     </select>
@@ -435,8 +688,13 @@
             </div>
 
             <div class="input-group">
-                <label>Religion</label>
-                <select name="religion">
+                <label for="religion">
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+                    </svg>
+                    <span>Religion</span>
+                </label>
+                <select id="religion" name="religion">
                     <option value="Christian">Christian</option>
                     <option value="Muslim">Muslim</option>
                     <option value="Other">Other / Prefer not to say</option>
@@ -445,20 +703,25 @@
 
             <div class="checkbox-group">
                 <input type="checkbox" name="skip_pic" id="skip_pic">
-                <label for="skip_pic">Skip profile picture for now</label>
+                <label for="skip_pic">Skip profile picture for now (upload later)</label>
             </div>
             
-            <div class="checkbox-group" style="margin-top: 15px; margin-bottom: 20px; align-items: flex-start;">
-                <input type="checkbox" name="agree_terms" id="agree_terms" required style="margin-top: 4px;">
-                <label for="agree_terms" style="line-height: 1.4; font-size: 13px;">
+            <div class="checkbox-group" style="align-items: flex-start;">
+                <input type="checkbox" name="agree_terms" id="agree_terms" required style="margin-top: 3px;">
+                <label for="agree_terms" style="font-size: 13px; font-weight: 500;">
                     I have read and agree to the 
-                    <a href="javascript:void(0)" onclick="document.getElementById('terms-modal').style.display='flex'" style="color: #E60026; text-decoration: underline; font-weight: bold;">Terms & Conditions</a> 
+                    <a href="javascript:void(0)" onclick="document.getElementById('terms-modal').style.display='flex'" style="color: var(--primary, #E60026); text-decoration: underline; font-weight: 700;">Terms & Conditions</a> 
                     and 
-                    <a href="javascript:void(0)" onclick="document.getElementById('privacy-modal').style.display='flex'" style="color: #E60026; text-decoration: underline; font-weight: bold;">Privacy Policy</a>.
+                    <a href="javascript:void(0)" onclick="document.getElementById('privacy-modal').style.display='flex'" style="color: var(--primary, #E60026); text-decoration: underline; font-weight: 700;">Privacy Policy</a>.
                 </label>
             </div>
 
-            <button type="submit" class="btn-submit" id="submitBtn">Create Account ✨</button>
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <span>Create Student Account</span>
+                <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+            </button>
         </form>
 
         <div class="auth-footer">
@@ -468,39 +731,34 @@
 </div>
 
 <!-- Modals for Terms and Privacy -->
-<div id="terms-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px;">
-    <div style="background: white; width: 100%; max-width: 500px; border-radius: 20px; padding: 30px; max-height: 80vh; overflow-y: auto; position: relative;">
-        <button onclick="document.getElementById('terms-modal').style.display='none'" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888;">&times;</button>
-        <h2 style="color: #111; margin-bottom: 15px; font-weight: 900;">Terms & Conditions</h2>
-        <div style="font-size: 14px; color: #555; line-height: 1.6;">
+<div id="terms-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100020; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: white; width: 100%; max-width: 500px; border-radius: var(--radius-card, 16px); padding: 32px 28px; max-height: 80vh; overflow-y: auto; position: relative; border: 1px solid var(--border-subtle, #F0E6E8); box-shadow: 0 24px 60px rgba(0,0,0,0.25);">
+        <button onclick="document.getElementById('terms-modal').style.display='none'" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888;">&times;</button>
+        <h2 style="color: var(--ink, #1B1817); margin-bottom: 16px; font-weight: 900; font-size: 20px;">Terms & Conditions</h2>
+        <div style="font-size: 14px; color: var(--muted, #6B7280); line-height: 1.6;">
             <p><strong>1. Acceptance of Terms:</strong> By accessing and using this application, you agree to comply with these terms. You must be at least 18 years old to use our services.</p>
             <p><strong>2. User Conduct:</strong> You agree to treat all members with respect. Harassment, hate speech, explicit unsolicited content, and bullying are strictly prohibited and will result in an immediate permanent ban.</p>
-            <p><strong>3. Account Security:</strong> You are responsible for maintaining the confidentiality of your login credentials. We are not liable for unauthorized access resulting from your failure to secure your account.</p>
-            <p><strong>4. Payments & Subscriptions:</strong> All payments made for premium features and subscriptions are non-refundable unless explicitly stated otherwise.</p>
-            <p><strong>5. Termination:</strong> We reserve the right to suspend or terminate your account at any time, with or without notice, for any violation of these Terms & Conditions.</p>
+            <p><strong>3. Account Security:</strong> You are responsible for maintaining the confidentiality of your login credentials.</p>
+            <p><strong>4. Payments & Subscriptions:</strong> All payments made for premium features and student passes are processed securely via M-Pesa.</p>
         </div>
-        <div style="margin-top: 15px; text-align: center;">
-            <a href="{{ url_for('terms') }}" target="_blank" style="color: #0A2540; font-size: 13px; text-decoration: underline; font-weight: 600;">View Full Terms of Service</a>
+        <div style="margin-top: 20px;">
+            <button onclick="document.getElementById('terms-modal').style.display='none'" class="btn-primary" style="width: 100%; height: 44px;">I Understand</button>
         </div>
-        <button onclick="document.getElementById('terms-modal').style.display='none'" style="width: 100%; margin-top: 15px; padding: 12px; background: #0A2540; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;">I Understand</button>
     </div>
 </div>
 
-<div id="privacy-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px;">
-    <div style="background: white; width: 100%; max-width: 500px; border-radius: 20px; padding: 30px; max-height: 80vh; overflow-y: auto; position: relative;">
-        <button onclick="document.getElementById('privacy-modal').style.display='none'" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888;">&times;</button>
-        <h2 style="color: #111; margin-bottom: 15px; font-weight: 900;">Privacy Policy</h2>
-        <div style="font-size: 14px; color: #555; line-height: 1.6;">
-            <p><strong>1. Data Collection & Public Display:</strong> We collect personal information including your name, email address, phone number, gender, age, course of study, profile picture, and location data. <strong>By using this service, you acknowledge and agree that this data is used specifically to curate matches, and your profile details (including your name, profile picture, course, age, and phone number upon mutual matching) will be displayed publicly on your profile to other active users on the platform.</strong></p>
-            <p><strong>2. Location Data & Radar Features:</strong> If enabled, we use your precise or approximate location (via browser/GPS) to power proximity-based matching features like the "Location Radar" (e.g., determining if you are within a 10KM radius of a match). This data is strictly used for matchmaking and is not shared with third-party advertisers.</p>
-            <p><strong>3. Use of Information:</strong> We use your data to provide, improve, and personalize our matchmaking services, process payments safely, send important notifications, and organize potential dates with verified merchants.</p>
-            <p><strong>4. Data Sharing & Third Parties:</strong> We do not sell your personal data to data brokers. We may share necessary details (e.g., your name and contact info) with our verified Merchant Partners strictly for the purpose of fulfilling "Date Bookings" that you initiate.</p>
-            <p><strong>5. Data Security & Your Rights:</strong> We implement industry-standard security measures to protect your chat logs and personal data from unauthorized access. You retain the right to access, modify, or permanently delete your account and personal data at any time via your account settings.</p>
+<div id="privacy-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100020; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: white; width: 100%; max-width: 500px; border-radius: var(--radius-card, 16px); padding: 32px 28px; max-height: 80vh; overflow-y: auto; position: relative; border: 1px solid var(--border-subtle, #F0E6E8); box-shadow: 0 24px 60px rgba(0,0,0,0.25);">
+        <button onclick="document.getElementById('privacy-modal').style.display='none'" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888;">&times;</button>
+        <h2 style="color: var(--ink, #1B1817); margin-bottom: 16px; font-weight: 900; font-size: 20px;">Privacy Policy</h2>
+        <div style="font-size: 14px; color: var(--muted, #6B7280); line-height: 1.6;">
+            <p><strong>1. Data Collection:</strong> We collect personal information including your name, email address, phone number, gender, age, course of study, and profile picture to curate verified student matches.</p>
+            <p><strong>2. Proximity Matching:</strong> When enabled, campus location helps match you with students on the same university grounds.</p>
+            <p><strong>3. Privacy Protection:</strong> We do not sell your personal data to advertisers. Information shared with partner date spots is restricted to active table reservations.</p>
         </div>
-        <div style="margin-top: 15px; text-align: center;">
-            <a href="{{ url_for('privacy') }}" target="_blank" style="color: #0A2540; font-size: 13px; text-decoration: underline; font-weight: 600;">View Full Privacy Policy</a>
+        <div style="margin-top: 20px;">
+            <button onclick="document.getElementById('privacy-modal').style.display='none'" class="btn-primary" style="width: 100%; height: 44px;">I Understand & Agree</button>
         </div>
-        <button onclick="document.getElementById('privacy-modal').style.display='none'" style="width: 100%; margin-top: 15px; padding: 12px; background: #0A2540; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;">I Understand & Agree</button>
     </div>
 </div>
 
@@ -509,15 +767,13 @@
 <script>
     // ── INIT SELECT2 ─────────────────────────────────────
     document.addEventListener('DOMContentLoaded', () => {
-        // Initialize Select2 directly since options are already rendered in HTML
         if (window.jQuery && $.fn.select2) {
             $('#institution_name').select2({
-                placeholder: "🔍 Search for your institution...",
+                placeholder: "Search for your university or college...",
                 allowClear: true,
                 width: '100%'
             });
             
-            // Add listener for name change to toggle MMUST hint if applicable
             $('#institution_name').on('change', function() {
                 const regHint = document.getElementById('reg_hint');
                 if (this.value === 'Masinde Muliro University of Science and Technology (MMUST)') {
@@ -531,7 +787,19 @@
 
     function togglePass(id) {
         const input = document.getElementById(id);
-        input.type = input.type === 'password' ? 'text' : 'password';
+        const container = input.closest('.password-container');
+        const eyeOpen = container.querySelector('.eye-open');
+        const eyeClosed = container.querySelector('.eye-closed');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            if (eyeOpen) eyeOpen.style.display = 'none';
+            if (eyeClosed) eyeClosed.style.display = 'block';
+        } else {
+            input.type = 'password';
+            if (eyeOpen) eyeOpen.style.display = 'block';
+            if (eyeClosed) eyeClosed.style.display = 'none';
+        }
     }
 
     // ── Legacy mode toggle ────────────────────────────────────────────────────
@@ -547,15 +815,15 @@
             regGroup.style.opacity   = '1';
             apiMode.value = 'v2';
             toggleBtn.style.color = '#E60026';
-            toggleBtn.style.background = 'rgba(230,0,38,0.15)';
-            toggleBtn.textContent = '✕ Cancel legacy mode';
+            toggleBtn.style.background = '#FEF2F4';
+            toggleBtn.textContent = 'Cancel legacy mode';
         } else {
             regGroup.style.maxHeight = '0';
             regGroup.style.opacity   = '0';
             apiMode.value = 'v3';
             document.getElementById('reg_number').value = '';
-            toggleBtn.style.color = '#777';
-            toggleBtn.style.background = 'none';
+            toggleBtn.style.color = '';
+            toggleBtn.style.background = '';
             toggleBtn.textContent = 'Legacy Student?';
         }
     }
@@ -566,20 +834,21 @@
         const form     = event.target;
         const btn      = document.getElementById('submitBtn');
         const errorDiv = document.getElementById('api-error');
+        const errorText = document.getElementById('api-error-text');
         const csrf     = document.querySelector('input[name="csrf_token"]').value;
 
         const password = form.password.value;
         const confirm  = form.confirm_password.value;
 
         if (password !== confirm) {
-            errorDiv.style.display = 'block';
-            errorDiv.innerText = '⚠️ Passwords do not match.';
+            errorDiv.style.display = 'flex';
+            errorText.innerText = 'Passwords do not match.';
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return false;
         }
 
-        btn.innerText = 'Creating Account... ⏳';
-        btn.disabled  = true;
+        btn.innerHTML  = '<span>Creating Account...</span>';
+        btn.disabled   = true;
         btn.classList.add('loading');
         errorDiv.style.display = 'none';
 
@@ -587,7 +856,6 @@
         const data     = Object.fromEntries(formData.entries());
         data.is_student = true;
 
-        // Choose API version based on mode
         const isLegacy = _legacyMode && data.reg_number;
         const endpoint = isLegacy ? '/api/v2/auth/signup' : '/api/v3/auth/signup';
 
@@ -607,17 +875,17 @@
             if (response.ok && (result.status === 'success' || result.status === 'pending_verification')) {
                 window.location.href = "{{ url_for('auth.verify_email') }}";
             } else {
-                errorDiv.style.display = 'block';
-                errorDiv.innerText = '⚠️ ' + (result.message || 'Signup failed. Please try again.');
-                btn.innerText = 'Create Account ✨';
+                errorDiv.style.display = 'flex';
+                errorText.innerText = result.message || 'Signup failed. Please check your information.';
+                btn.innerHTML = `<span>Create Student Account</span><svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>`;
                 btn.disabled  = false;
                 btn.classList.remove('loading');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         } catch (error) {
-            errorDiv.style.display = 'block';
-            errorDiv.innerText = '⚠️ Connection error. Please check your internet and try again.';
-            btn.innerText = 'Create Account ✨';
+            errorDiv.style.display = 'flex';
+            errorText.innerText = 'Connection error. Please check your internet and try again.';
+            btn.innerHTML = `<span>Create Student Account</span><svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>`;
             btn.disabled  = false;
             btn.classList.remove('loading');
             window.scrollTo({ top: 0, behavior: 'smooth' });

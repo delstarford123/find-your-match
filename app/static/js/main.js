@@ -159,76 +159,93 @@ function updateLiveOnlineCount() {
     */
 
 document.addEventListener("DOMContentLoaded", () => {
-        const totalImages = 16; // Optimized from 27 for premium mobile performance
-        const bgContainer = document.getElementById('dreamscape-bg');
+    const bgContainer = document.getElementById('dreamscape-bg');
+    if (!bgContainer || typeof gsap === 'undefined') return;
+
+    // Respect accessibility preferences
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    // Keep active orb count lean for 60fps responsiveness (6 on desktop, 3 on mobile)
+    const isMobile = window.innerWidth <= 768;
+    const orbCount = isMobile ? 3 : 6;
+    const maxImgId = 27;
+    const activeTimelines = [];
+
+    for (let i = 1; i <= orbCount; i++) {
+        const orb = document.createElement('div');
+        orb.className = 'love-orb';
         
-        // 1. Generate the 27 Orbs
-        for (let i = 1; i <= totalImages; i++) {
-            let orb = document.createElement('div');
-            orb.className = 'love-orb';
-            
-            // Link to your static folder images
-            orb.style.backgroundImage = `url('/static/img/${i}.jpg')`; 
-            
-            // Randomize their sizes so it looks natural (between 50px and 140px)
-            let size = gsap.utils.random(50, 140);
-            orb.style.width = `${size}px`;
-            orb.style.height = `${size}px`;
-            
-            bgContainer.appendChild(orb);
-            
-            // Start the infinite animation loop for this specific orb
-            animateOrb(orb);
-        }
+        const imgIndex = ((i * 4) % maxImgId) + 1;
+        orb.style.backgroundImage = `url('/static/img/${imgIndex}.jpg')`;
+        
+        const size = Math.round(gsap.utils.random(isMobile ? 54 : 64, isMobile ? 80 : 96));
+        orb.style.width = `${size}px`;
+        orb.style.height = `${size}px`;
+        
+        bgContainer.appendChild(orb);
+        animateOrb(orb, true);
+    }
 
-        // 2. The GSAP Floating Logic
-        function animateOrb(orb) {
-            // Pick a random starting point at the bottom of the screen
-            let startX = gsap.utils.random(0, window.innerWidth);
-            let startY = window.innerHeight + 150; // Starts below the screen
-            
-            // Randomize how long it takes to float up (between 20 and 45 seconds - very slow and peaceful)
-            let duration = gsap.utils.random(20, 45); 
-            
-            // Randomize when it starts, so they don't all clump together at the beginning
-            let delay = gsap.utils.random(0, 30);
-
-            // Reset the orb to the bottom
-            gsap.set(orb, {
-                x: startX,
-                y: startY,
-                opacity: 0,
-                scale: gsap.utils.random(0.6, 1.2),
-                rotation: gsap.utils.random(-30, 30) // Give it a slight tilt
-            });
-
-            // Create the timeline
-            let tl = gsap.timeline({
-                delay: delay,
-                onComplete: () => animateOrb(orb) // When it finishes, restart it infinitely
-            });
-
-            // The Animation Sequence
-            tl.to(orb, {
-                // Fade in softly (Keep opacity low so it doesn't distract from the app text)
-                opacity: gsap.utils.random(0.15, 0.35), 
-                duration: duration * 0.2, 
-                ease: "power1.inOut"
-            })
-            .to(orb, {
-                // Float up to above the top of the screen
-                y: -200, 
-                // Drift slightly left or right like a balloon in the wind
-                x: startX + gsap.utils.random(-150, 150), 
-                rotation: gsap.utils.random(-60, 60),
-                duration: duration,
-                ease: "none"
-            }, "<") // The "<" symbol tells GSAP to run this at the same time as the fade-in
-            .to(orb, {
-                // Fade back out before it disappears
-                opacity: 0,
-                duration: duration * 0.2,
-                ease: "power1.inOut"
-            }, `-=${duration * 0.2}`); // Start fading out near the end of the duration
+    // Tab visibility handling: pause GSAP timelines when inactive to save 100% CPU
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            activeTimelines.forEach(tl => tl.pause());
+        } else {
+            activeTimelines.forEach(tl => tl.resume());
         }
     });
+
+    function animateOrb(orb, isInitialWave = false) {
+        const winW = window.innerWidth;
+        const winH = window.innerHeight;
+        const startX = gsap.utils.random(24, winW - 90);
+        
+        const startY = isInitialWave 
+            ? gsap.utils.random(winH * 0.15, winH * 0.9)
+            : winH + 100;
+            
+        const duration = gsap.utils.random(22, 38);
+        const delay = isInitialWave ? gsap.utils.random(0, 3) : gsap.utils.random(0, 6);
+        const targetOpacity = gsap.utils.random(0.18, 0.32);
+        const driftX = gsap.utils.random(-50, 50);
+
+        gsap.set(orb, {
+            x: startX,
+            y: startY,
+            opacity: isInitialWave ? targetOpacity * 0.75 : 0,
+            scale: gsap.utils.random(0.85, 1.05),
+            force3D: true
+        });
+
+        const tl = gsap.timeline({
+            delay: delay,
+            onComplete: () => {
+                const idx = activeTimelines.indexOf(tl);
+                if (idx > -1) activeTimelines.splice(idx, 1);
+                animateOrb(orb, false);
+            }
+        });
+
+        activeTimelines.push(tl);
+
+        // Snappy fade in, smooth upward float, and clean fade out
+        tl.to(orb, {
+            opacity: targetOpacity,
+            duration: isInitialWave ? 2 : duration * 0.15,
+            ease: "sine.out"
+        })
+        .to(orb, {
+            y: -140,
+            x: startX + driftX,
+            duration: duration,
+            ease: "none"
+        }, "<")
+        .to(orb, {
+            opacity: 0,
+            duration: duration * 0.15,
+            ease: "sine.in"
+        }, `-=${duration * 0.15}`);
+    }
+});

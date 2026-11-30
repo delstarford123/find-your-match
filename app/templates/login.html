@@ -4,224 +4,456 @@
 
 {% block content %}
 <style>
-    @keyframes slideUpFade {
-        from { opacity: 0; transform: translateY(20px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
+    /* ==========================================================================
+       TINDER-GRADE AUTH STYLING — FIND YOUR MATCH
+       Crafted with Emil Kowalski Design Engineering & High-Contrast Typography
+       ========================================================================== */
 
     .auth-wrapper {
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 100vh;
-        padding: clamp(20px, 5vw, 40px) 15px;
+        min-height: calc(100vh - var(--nav-height, 68px));
+        min-height: calc(100dvh - var(--nav-height, 68px));
+        padding: clamp(24px, 5vw, 48px) 16px;
         position: relative;
-        overflow: hidden;
-        box-sizing: border-box;
+        z-index: 10;
+        width: 100%;
     }
 
     .auth-card {
-        background: white;
-        padding: clamp(30px, 8vw, 50px) clamp(20px, 6vw, 40px);
-        border-radius: 28px;
-        box-shadow: 0 20px 40px rgba(114, 0, 0, 0.1);
-        border: 1px solid #FFD6DD;
+        background: #FFFFFF;
+        padding: clamp(32px, 6vw, 48px) clamp(24px, 5vw, 40px);
+        border-radius: var(--radius-card, 16px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--border-subtle, #F0E6E8);
         width: 100%;
         max-width: 440px;
-        animation: slideUpFade 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        animation: cardAppear 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
         box-sizing: border-box;
     }
 
-    .auth-header { text-align: center; margin-bottom: clamp(25px, 6vw, 32px); }
-    .auth-logo-icon {
-        background: linear-gradient(135deg, #FEF2F4 0%, #FFD6DD 100%);
-        width: 70px; height: 70px; border-radius: 20px;
-        display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 8px 20px rgba(230,0,38,0.15);
-        font-size: 32px; margin: 0 auto 18px; border: 2px solid white;
+    @keyframes cardAppear {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
-    .auth-title { color: #720000; font-size: clamp(24px, 6vw, 30px); font-weight: 900; margin-bottom: 6px; letter-spacing: -0.5px; }
-    .auth-subtitle { color: #666; font-size: 15px; margin: 0; font-weight: 500; line-height: 1.5; }
 
-    /* ── Version tabs ── */
-    .login-tabs {
+    .auth-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .auth-logo-badge {
+        width: 54px;
+        height: 54px;
+        border-radius: var(--radius-card, 14px);
+        background: #FEF2F4;
+        border: 1px solid #FFD6DD;
         display: flex;
-        background: #f5f5f5;
-        border-radius: 14px;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        box-shadow: 0 4px 14px rgba(230, 0, 38, 0.1);
+    }
+
+    .auth-logo-badge img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+    }
+
+    .auth-title {
+        color: var(--ink, #1B1817);
+        font-size: clamp(24px, 5vw, 28px);
+        font-weight: 900;
+        letter-spacing: -0.6px;
+        margin-bottom: 6px;
+        line-height: 1.2;
+    }
+
+    .auth-subtitle {
+        color: var(--muted, #6B7280);
+        font-size: 14px;
+        margin: 0;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    /* ── Mode Switcher Tabs ── */
+    .login-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        background: #F7F5F5;
+        border-radius: var(--radius-btn, 10px);
         padding: 4px;
         margin-bottom: 24px;
         gap: 4px;
     }
+
     .login-tab {
-        flex: 1; padding: 11px 8px; border: none; background: transparent;
-        border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
-        color: #999; transition: all 0.25s ease; letter-spacing: 0.2px;
-    }
-    .login-tab.active {
-        background: white; color: #720000;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-    #tabStaff.active {
-        background: #0F172A; color: white;
-    }
-    @media (max-width: 480px) {
-        .login-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            padding: 6px;
-        }
-        .login-tab {
-            padding: 9px 6px;
-            font-size: 12px;
-            text-align: center;
-        }
-        .auth-card {
-            padding: 24px 16px;
-        }
+        padding: 10px 8px;
+        border: none;
+        background: transparent;
+        border-radius: var(--radius-sm, 6px);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        color: var(--muted, #6B7280);
+        transition: all 160ms cubic-bezier(0.23, 1, 0.32, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+        user-select: none;
     }
 
-    /* ── Legacy upgrade banner ── */
+    .login-tab:hover {
+        color: var(--ink, #1B1817);
+    }
+
+    .login-tab.active {
+        background: #FFFFFF;
+        color: var(--primary, #E60026);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    #tabStaff.active {
+        background: #1B1817;
+        color: #FFFFFF;
+    }
+
+    .login-tab-sponsor {
+        color: #2563EB;
+    }
+
+    .login-tab-sponsor:hover {
+        color: #1D4ED8;
+    }
+
+    /* ── Upgrade Alert Banner ── */
     .upgrade-banner {
-        background: linear-gradient(135deg, #fffbeb, #fef9c3);
-        border: 1px solid #fef08a;
-        border-left: 4px solid #f59e0b;
-        border-radius: 14px;
+        background: #FEF3C7;
+        border: 1px solid #FDE68A;
+        border-radius: var(--radius-btn, 10px);
         padding: 14px 16px;
         margin-bottom: 20px;
         display: none;
-        animation: slideUpFade 0.4s ease;
     }
+
     .upgrade-banner-title {
-        font-size: 13px; font-weight: 900; color: #92400e; margin: 0 0 4px;
-        display: flex; align-items: center; gap: 6px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #92400E;
+        margin: 0 0 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
-    .upgrade-banner-text { font-size: 12px; color: #78350f; line-height: 1.5; margin: 0 0 10px; }
+
+    .upgrade-banner-text {
+        font-size: 12px;
+        color: #B45309;
+        line-height: 1.5;
+        margin: 0 0 10px;
+    }
+
     .upgrade-banner-btn {
-        background: #f59e0b; color: white; border: none;
-        padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 800;
-        cursor: pointer; transition: all 0.2s;
+        background: #D97706;
+        color: #FFFFFF;
+        border: none;
+        padding: 8px 16px;
+        border-radius: var(--radius-btn, 8px);
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 140ms ease;
     }
-    .upgrade-banner-btn:hover { background: #d97706; transform: translateY(-1px); }
 
-    /* ── Form inputs ── */
-    .input-group { margin-bottom: 18px; width: 100%; }
+    .upgrade-banner-btn:active {
+        transform: scale(0.97);
+    }
+
+    /* ── Form Inputs ── */
+    .input-group {
+        margin-bottom: 18px;
+        width: 100%;
+    }
+
     .input-group label {
-        display: block; font-size: 11px; font-weight: 900; color: #E60026;
-        margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--muted, #6B7280);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 8px;
     }
-    .input-group input {
-        width: 100%; padding: 16px; border: 2px solid #f0f0f0; border-radius: 14px;
-        font-size: 16px; background: #fafafa; transition: all 0.3s ease;
-        font-family: inherit; outline: none; color: #111; font-weight: 600;
-        box-sizing: border-box; -webkit-appearance: none;
-    }
-    .input-group input:focus {
-        border-color: #E60026; background: white;
-        box-shadow: 0 0 0 4px rgba(230, 0, 38, 0.1);
-    }
-    .input-group input::placeholder { color: #bbb; font-weight: 400; }
 
-    /* ── Password field ── */
-    .password-container { position: relative; width: 100%; }
-    .password-container input { padding-right: 50px !important; }
-    .toggle-password {
-        position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-        background: none; border: none; cursor: pointer; font-size: 18px;
-        color: #888; padding: 10px; outline: none; border-radius: 50%;
-        transition: 0.2s; display: flex; align-items: center;
+    .input-group label .heroicon {
+        width: 14px;
+        height: 14px;
+        color: var(--primary, #E60026);
     }
-    .toggle-password:hover { background: #f0f0f0; }
+
+    .input-group input {
+        width: 100%;
+        height: 48px;
+        padding: 0 16px;
+        border: 1.5px solid var(--border-subtle, #F0E6E8);
+        border-radius: var(--radius-input, 10px);
+        font-size: 16px;
+        background: #FFFFFF;
+        color: var(--ink, #1B1817);
+        font-weight: 600;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+        box-sizing: border-box;
+        -webkit-appearance: none;
+    }
+
+    .input-group input:focus {
+        border-color: var(--primary, #E60026);
+        box-shadow: 0 0 0 3px rgba(230, 0, 38, 0.15);
+    }
+
+    .input-group input::placeholder {
+        color: #9CA3AF;
+        font-weight: 400;
+    }
+
+    /* ── Password Container with Heroicon Toggle ── */
+    .password-container {
+        position: relative;
+        width: 100%;
+    }
+
+    .password-container input {
+        padding-right: 48px !important;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--muted, #6B7280);
+        padding: 8px 10px;
+        outline: none;
+        border-radius: var(--radius-sm, 6px);
+        transition: color 140ms ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .toggle-password:hover {
+        color: var(--primary, #E60026);
+    }
+
+    .toggle-password .heroicon {
+        width: 20px;
+        height: 20px;
+    }
 
     .forgot-link {
-        display: block; text-align: right; margin-top: -10px; margin-bottom: 22px;
-        font-size: 13px; color: #E60026; font-weight: 800; text-decoration: none;
+        display: inline-block;
+        font-size: 13px;
+        color: var(--primary, #E60026);
+        font-weight: 700;
+        text-decoration: none;
+        transition: opacity 140ms ease;
     }
-    .forgot-link:hover { color: #720000; text-decoration: underline; }
+
+    .forgot-link:hover {
+        opacity: 0.85;
+        text-decoration: underline;
+    }
+
+    .form-meta-row {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-top: -6px;
+        margin-bottom: 22px;
+    }
 
     /* ── Reg-number fade transition ── */
     .reg-field-wrapper {
         overflow: hidden;
-        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        transition: max-height 0.35s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.25s ease;
         max-height: 0;
         opacity: 0;
     }
-    .reg-field-wrapper.visible { max-height: 120px; opacity: 1; }
 
-    /* ── Submit btn ── */
-    .btn-submit {
-        width: 100%; background: linear-gradient(135deg, #720000 0%, #E60026 100%);
-        color: white; border: none; padding: 18px; border-radius: 14px;
-        font-size: 16px; font-weight: 900; cursor: pointer;
-        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
-        box-shadow: 0 10px 20px rgba(230, 0, 38, 0.25); letter-spacing: 0.2px;
+    .reg-field-wrapper.visible {
+        max-height: 120px;
+        opacity: 1;
     }
-    .btn-submit:active { transform: scale(0.97); }
-    .btn-submit.loading { background: #888; cursor: not-allowed; box-shadow: none; transform: none; }
-    @media (hover: hover) {
-        .btn-submit:not(.loading):hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(230, 0, 38, 0.3); }
+
+    /* ── Submit button ── */
+    .btn-submit {
+        width: 100%;
+        height: 50px;
+        background: var(--primary, #E60026);
+        color: #FFFFFF !important;
+        border: none;
+        border-radius: var(--radius-btn, 10px);
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(230, 0, 38, 0.25);
+        transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, box-shadow 160ms ease;
+        user-select: none;
+    }
+
+    .btn-submit:hover {
+        background-color: var(--primary-hover, #D00020);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(230, 0, 38, 0.35);
+    }
+
+    .btn-submit:active {
+        transform: scale(0.98);
+    }
+
+    .btn-submit.loading {
+        background: #9CA3AF !important;
+        cursor: not-allowed;
+        box-shadow: none !important;
+        transform: none !important;
     }
 
     .auth-footer {
-        text-align: center; margin-top: 28px; font-size: 14px; color: #666;
-        border-top: 1px solid #f0f0f0; padding-top: 22px; line-height: 1.6;
+        text-align: center;
+        margin-top: 24px;
+        font-size: 14px;
+        color: var(--muted, #6B7280);
+        border-top: 1px solid var(--border-subtle, #F0E6E8);
+        padding-top: 20px;
+        line-height: 1.6;
     }
-    .auth-footer a { color: #E60026; font-weight: 900; text-decoration: none; }
-    .auth-footer a:hover { color: #720000; text-decoration: underline; }
 
-    .flash-msg {
-        padding: 14px 16px; border-radius: 10px; margin-bottom: 20px;
-        font-size: 14px; font-weight: 700;
-        background: #FEF2F4; color: #E60026; border-left: 4px solid #E60026;
+    .auth-footer a {
+        color: var(--primary, #E60026);
+        font-weight: 800;
+        text-decoration: none;
     }
-    #api-error { display: none; }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    /* ── Flash message banner ── */
+    .flash-msg {
+        padding: 12px 16px;
+        border-radius: var(--radius-btn, 10px);
+        margin-bottom: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        background: #FEF2F4;
+        color: #991B1B;
+        border: 1px solid #FFD6DD;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .flash-msg .heroicon {
+        width: 18px;
+        height: 18px;
+        color: var(--primary, #E60026);
+        flex-shrink: 0;
+    }
+
+    #api-error {
+        display: none;
+    }
 </style>
 
 <div class="auth-wrapper">
     <div class="auth-card">
 
         <div class="auth-header">
-            <div class="auth-logo-icon">🔒</div>
+            <div class="auth-logo-badge">
+                <img src="{{ url_for('static', filename='img/icon-512.png') }}" alt="Logo" width="48" height="48" decoding="async">
+            </div>
             <h1 class="auth-title">Welcome Back</h1>
-            <p class="auth-subtitle">Log in to your Find Your Match account.</p>
+            <p class="auth-subtitle">Log in to your verified campus community.</p>
         </div>
 
         <!-- Flash messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, message in messages %}
-              <div class="flash-msg">⚠️ {{ message }}</div>
+              <div class="flash-msg">
+                  <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
+                  <span>{{ message }}</span>
+              </div>
             {% endfor %}
           {% endif %}
         {% endwith %}
 
-        <div class="flash-msg" id="api-error"></div>
+        <div class="flash-msg" id="api-error">
+            <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <span id="api-error-text"></span>
+        </div>
 
         <!-- ── Login mode tabs ── -->
         <div class="login-tabs" role="tablist">
             <button class="login-tab active" id="tabNew" onclick="switchMode('new')" role="tab" aria-selected="true">
-                🆕 New Login
+                <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                </svg>
+                <span>Student</span>
             </button>
-            <a href="{{ url_for('sponsors.sponsor_login') }}" class="login-tab" style="text-decoration: none; display: flex; align-items: center; justify-content: center; color: #1d4ed8; font-weight: bold;" role="tab">
-                🌟 Sponsor Login
-            </a>
             <button class="login-tab" id="tabLegacy" onclick="switchMode('legacy')" role="tab" aria-selected="false">
-                🎓 Student ID Login
+                <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-5.25 6.557c0 1.517.842 2.925 2.25 3.655" />
+                </svg>
+                <span>ID Login</span>
             </button>
+            <a href="{{ url_for('sponsors.sponsor_login') }}" class="login-tab login-tab-sponsor" role="tab">
+                <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                </svg>
+                <span>Sponsors</span>
+            </a>
             <button class="login-tab" id="tabStaff" onclick="switchMode('staff')" role="tab" aria-selected="false">
-                🏢 Staff Login
+                <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                </svg>
+                <span>Staff</span>
             </button>
         </div>
 
-        <!-- ── Legacy user upgrade banner (shown after legacy login) ── -->
+        <!-- ── Legacy user upgrade banner ── -->
         <div class="upgrade-banner" id="upgradeBanner">
-            <p class="upgrade-banner-title">🔄 System Upgrade Available</p>
-            <p class="upgrade-banner-text">
-                Your account is on our legacy system. Within <strong>1 hour</strong> of logging in,
-                you can upgrade to our new system and log in with just your <strong>email + password</strong>
-                — no Student ID needed ever again!
+            <p class="upgrade-banner-title">
+                <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                <span>System Upgrade Available</span>
             </p>
-            <button class="upgrade-banner-btn" onclick="upgradeAccount()">✨ Upgrade My Account Now</button>
+            <p class="upgrade-banner-text">
+                Your account is on our legacy system. Within <strong>1 hour</strong> of logging in, you can upgrade to log in with just your <strong>email + password</strong>.
+            </p>
+            <button class="upgrade-banner-btn" onclick="upgradeAccount()">Upgrade Account Now</button>
         </div>
 
         <form id="loginForm" method="POST" action="{{ url_for('auth.login') }}" onsubmit="return handleLogin(event)" novalidate>
@@ -229,46 +461,76 @@
             <input type="hidden" name="login_type" id="login_type_input" value="user">
 
             <div class="input-group">
-                <label for="email">Email Address</label>
+                <label for="email">
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                    </svg>
+                    <span>Email Address</span>
+                </label>
                 <input type="email" id="email" name="email" required
-                       placeholder="e.g. findyourmatch@gmail.com" autocomplete="email">
+                       placeholder="e.g. yourname@campus.ac.ke" autocomplete="email">
             </div>
 
             <!-- Legacy reg number field (hidden by default) -->
             <div class="reg-field-wrapper" id="regFieldWrapper">
                 <div class="input-group">
-                    <label for="reg_number">Student ID / Reg Number</label>
+                    <label for="reg_number">
+                        <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+                        </svg>
+                        <span>Student Reg / ID Number</span>
+                    </label>
                     <input type="text" id="reg_number" name="reg_number"
-                           placeholder="SAB/B/01-0000/2023" autocomplete="username"
+                           placeholder="e.g. SAB/B/01-0000/2023" autocomplete="username"
                            autocapitalize="characters"
                            oninput="this.value = this.value.toUpperCase();">
                 </div>
             </div>
 
             <div class="input-group">
-                <label for="password">Password</label>
+                <label for="password">
+                    <svg class="heroicon" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    <span>Password</span>
+                </label>
                 <div class="password-container">
                     <input type="password" id="password" name="password" required
                            placeholder="Enter your password" autocomplete="current-password">
-                    <button type="button" class="toggle-password" onclick="togglePass('password')">👁️</button>
+                    <button type="button" class="toggle-password" onclick="togglePass('password')" aria-label="Toggle password visibility">
+                        <svg class="heroicon heroicon-sm eye-open" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <svg class="heroicon heroicon-sm eye-closed" style="display:none;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        </svg>
+                    </button>
                 </div>
             </div>
 
-            <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">Forgot Password?</a>
+            <div class="form-meta-row">
+                <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">Forgot Password?</a>
+            </div>
 
-            <button type="submit" class="btn-submit" id="submitBtn">Secure Log In</button>
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <span>Secure Log In</span>
+                <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+            </button>
         </form>
 
         <div class="auth-footer">
             New here? <a href="{{ url_for('auth.signup') }}">Create a free account</a>.<br>
-            <small style="color:#bbb; font-size:11px;">No Student ID required for new accounts.</small>
+            <span style="color: #9CA3AF; font-size: 12px; font-weight: 500;">No student ID required to start browsing.</span>
         </div>
     </div>
 </div>
 
 <script>
     // ── Mode State ────────────────────────────────────────────────────────────
-    let loginMode = 'new'; // 'new' | 'legacy'
+    let loginMode = 'new'; // 'new' | 'legacy' | 'staff'
 
     function switchMode(mode) {
         loginMode = mode;
@@ -306,19 +568,31 @@
 
     function togglePass(id) {
         const input = document.getElementById(id);
-        input.type = input.type === 'password' ? 'text' : 'password';
+        const container = input.closest('.password-container');
+        const eyeOpen = container.querySelector('.eye-open');
+        const eyeClosed = container.querySelector('.eye-closed');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            if (eyeOpen) eyeOpen.style.display = 'none';
+            if (eyeClosed) eyeClosed.style.display = 'block';
+        } else {
+            input.type = 'password';
+            if (eyeOpen) eyeOpen.style.display = 'block';
+            if (eyeClosed) eyeClosed.style.display = 'none';
+        }
     }
 
     function hideError() {
         const el = document.getElementById('api-error');
         el.style.display = 'none';
-        el.innerText = '';
+        document.getElementById('api-error-text').innerText = '';
     }
 
     function showError(msg) {
         const el = document.getElementById('api-error');
-        el.innerText = '⚠️ ' + msg;
-        el.style.display = 'block';
+        document.getElementById('api-error-text').innerText = msg;
+        el.style.display = 'flex';
         el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
@@ -331,7 +605,7 @@
         const btn = document.getElementById('submitBtn');
         hideError();
 
-        btn.innerText  = 'Authenticating... ⏳';
+        btn.innerHTML  = '<span>Authenticating...</span>';
         btn.disabled   = true;
         btn.classList.add('loading');
 
@@ -354,15 +628,11 @@
             const result = await res.json();
 
             if (res.ok && result.status === 'success') {
-                // ── Show upgrade banner for legacy users ───────────────────
                 if (result.is_legacy_user) {
                     document.getElementById('upgradeBanner').style.display = 'block';
-                    // Store upgrade availability time in sessionStorage
-                    sessionStorage.setItem('upgrade_available_until',
-                        Date.now() + 60 * 60 * 1000);
+                    sessionStorage.setItem('upgrade_available_until', Date.now() + 60 * 60 * 1000);
                 }
 
-                // ── Redirect based on profile completeness ─────────────────
                 if (result.redirect_url) {
                     window.location.href = result.redirect_url;
                     return false;
@@ -373,11 +643,7 @@
                 } else {
                     const urlParams = new URLSearchParams(window.location.search);
                     const nextUrl = urlParams.get('next');
-                    if (nextUrl) {
-                        window.location.href = nextUrl;
-                    } else {
-                        window.location.href = "{{ url_for('swipe') }}";
-                    }
+                    window.location.href = nextUrl || "{{ url_for('swipe') }}";
                 }
                 return false;
             }
@@ -401,11 +667,8 @@
                 const legacyResult = await resLegacy.json();
 
                 if (resLegacy.ok && legacyResult.status === 'success') {
-                    // Show upgrade banner — they logged in with reg number
                     document.getElementById('upgradeBanner').style.display = 'block';
-                    sessionStorage.setItem('upgrade_available_until',
-                        Date.now() + 60 * 60 * 1000);
-                    // Check profile then redirect
+                    sessionStorage.setItem('upgrade_available_until', Date.now() + 60 * 60 * 1000);
                     const checkRes = await fetch('/api/v3/auth/profile/check');
                     const checkData = await checkRes.json().catch(() => ({ complete: true }));
                     
@@ -414,11 +677,7 @@
                     } else {
                         const urlParams = new URLSearchParams(window.location.search);
                         const nextUrl = urlParams.get('next');
-                        if (nextUrl) {
-                            window.location.href = nextUrl;
-                        } else {
-                            window.location.href = "{{ url_for('swipe') }}";
-                        }
+                        window.location.href = nextUrl || "{{ url_for('swipe') }}";
                     }
                     return false;
                 }
@@ -437,7 +696,7 @@
             showError('Connection error. Please check your internet and try again.');
         }
 
-        btn.innerText = 'Secure Log In';
+        btn.innerHTML = `<span>Secure Log In</span><svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>`;
         btn.disabled  = false;
         btn.classList.remove('loading');
         return false;
@@ -447,7 +706,7 @@
     async function upgradeAccount() {
         const btn = document.querySelector('.upgrade-banner-btn');
         btn.disabled  = true;
-        btn.textContent = 'Upgrading... ⏳';
+        btn.textContent = 'Upgrading...';
 
         try {
             const res = await fetch('/api/v3/auth/upgrade', {
@@ -461,19 +720,23 @@
 
             if (res.ok && data.status === 'success') {
                 document.getElementById('upgradeBanner').innerHTML = `
-                    <p class="upgrade-banner-title">✅ Account Upgraded!</p>
+                    <p class="upgrade-banner-title">
+                        <svg class="heroicon heroicon-sm" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="color:#059669;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Account Upgraded</span>
+                    </p>
                     <p class="upgrade-banner-text">
-                        You're now on the new login system. Next time, just use your
-                        <strong>email + password</strong> — no Student ID needed!
+                        You're now on the new system. Next time, just use your <strong>email + password</strong>.
                     </p>
                 `;
             } else {
                 btn.disabled = false;
-                btn.textContent = '✨ Upgrade My Account Now';
+                btn.textContent = 'Upgrade Account Now';
             }
         } catch (e) {
             btn.disabled = false;
-            btn.textContent = '✨ Upgrade My Account Now';
+            btn.textContent = 'Upgrade Account Now';
         }
     }
 
