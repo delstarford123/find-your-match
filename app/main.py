@@ -3921,35 +3921,70 @@ def admin_action():
 
         elif action == 'add_campus_manager':
             from app.database import add_campus_manager
-            name = data.get('name')
-            email = data.get('email')
-            institution = data.get('institution')
+            from app.payments import format_phone_number
+            name = (data.get('name') or '').strip()
+            email = (data.get('email') or '').strip().lower()
+            institution = (data.get('institution') or '').strip()
+            role = (data.get('role') or 'manager').strip().lower()
+            if role not in ('manager', 'ambassador'):
+                role = 'manager'
+            raw_phone = (data.get('phone') or '').strip()
+            formatted_phone = format_phone_number(raw_phone) if raw_phone else None
+            if formatted_phone and (len(formatted_phone) != 12 or not formatted_phone.startswith('254')):
+                formatted_phone = None
             assigned_salary = data.get('assigned_salary', 0)
             try:
                 assigned_salary = int(float(assigned_salary))
             except:
                 assigned_salary = 0
-            
-            # Generate random password
+
+            # Generate unique referral code & random password
             raw_password = secrets.token_urlsafe(8)
             hashed_password = generate_password_hash(raw_password)
-            
-            if add_campus_manager(name, email, institution, hashed_password, assigned_salary):
+            clean_prefix = ''.join(ch for ch in name.upper() if ch.isalnum())[:5] or 'FYM'
+            ref_code = f"{clean_prefix}{secrets.randbelow(9000) + 1000}"
+
+            if add_campus_manager(
+                name, email, institution, hashed_password,
+                assigned_salary=assigned_salary,
+                role=role,
+                phone=formatted_phone,
+                referral_code=ref_code,
+                extra_fields={'requires_password_change': True}
+            ):
                 db.reference('admin_audit_logs').push({
-                    'action': f"Added campus manager {name} for {institution}",
+                    'action': f"Added campus {role} {name} for {institution}",
                     'timestamp': datetime.now(EAT).strftime("%Y-%m-%d %H:%M:%S EAT"),
                     'admin_ip': request.remote_addr
                 })
-                
+
                 # Try to send email
                 try:
-                    from app.email_service import send_manager_welcome_email
-                    send_manager_welcome_email(email, name, institution, raw_password)
+                    if role == 'ambassador':
+                        from app.email_service import send_ambassador_welcome_email
+                        send_ambassador_welcome_email(email, name, institution, raw_password, ref_code, mpesa_phone=formatted_phone)
+                    else:
+                        from app.email_service import send_manager_welcome_email
+                        send_manager_welcome_email(email, name, institution, raw_password, role=role)
                 except Exception as e:
-                    logger.warning(f"Could not send manager welcome email: {e}")
-                
-                return jsonify({'success': True})
-            return jsonify({'success': False, 'message': 'Failed to add campus manager'})
+                    logger.warning(f"Could not send {role} welcome email: {e}")
+
+                return jsonify({'success': True, 'role': role, 'referral_code': ref_code})
+            return jsonify({'success': False, 'message': 'Failed to add campus manager/ambassador'})
+
+        elif action == 'update_manager_phone':
+            from app.payout_service import save_manager_payout_phone
+            raw_phone = (data.get('phone') or '').strip()
+            success, msg = save_manager_payout_phone(target_id, raw_phone)
+            if success:
+                db.reference('admin_audit_logs').push({
+                    'action': f"Updated M-Pesa phone for lead {target_id} to {raw_phone}",
+                    'timestamp': datetime.now(EAT).strftime("%Y-%m-%d %H:%M:%S EAT"),
+                    'admin_ip': request.remote_addr
+                })
+                mgr_after = db.reference(f'campus_managers/{target_id}').get() or {}
+                return jsonify({'success': True, 'message': msg, 'phone': mgr_after.get('payout_phone')})
+            return jsonify({'success': False, 'message': msg})
 
         elif action == 'add_institution':
             from app.database import add_institution
@@ -6675,8 +6710,11 @@ def internal_server_error(e):
 
 @app.route('/join')
 def join():
-    """Catches incoming referral links (Rewards program discontinued)."""
-    # 1-week free premium for referrals has been discontinued
+    """Catches incoming ambassador/manager referral links and persists the referral code in session."""
+    ref_code = (request.args.get('ref') or '').strip()
+    if ref_code:
+        session['referred_by'] = ref_code
+        return redirect(url_for('auth.signup', ref=ref_code))
     return redirect(url_for('auth.signup'))
 
 
@@ -9485,30 +9523,54 @@ def api_institutions():
 
 
 # ==========================================
-# CAMPUS MANAGER PORTAL
+# CAMPUS MANAGER & AMBASSADOR PORTAL
 # ==========================================
+def _institutions_match(inst_a: str, inst_b: str) -> bool:
+    """Normalizes common campus names (e.g. MMUST variants) so ambassadors/managers match all students."""
+    a = str(inst_a or '').strip().lower()
+    b = str(inst_b or '').strip().lower()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    alias_groups = [
+        ('mmust', 'masinde muliro'),
+        ('(uon)', 'university of nairobi'),
+        ('(ku)', 'kenyatta university'),
+        ('jkuat', 'jomo kenyatta'),
+        ('(tuk)', 'technical university of kenya'),
+        ('(mku)', 'mount kenya university'),
+        ('(eu)', 'egerton university'),
+        ('(msu)', 'maseno university'),
+    ]
+    for tokens in alias_groups:
+        if any(t in a for t in tokens) and any(t in b for t in tokens):
+            return True
+    return False
+
+
 @app.route('/manager_portal', methods=['GET', 'POST'])
 def manager_portal():
     if request.method == 'POST':
         action = request.form.get('action', 'login')
-        email = request.form.get('email')
-        
+        email = (request.form.get('email') or '').strip().lower()
+
         managers_ref = db.reference('campus_managers').get() or {}
-        
+
         if action in ['login', 'resend_otp']:
             password = request.form.get('password') if action == 'login' else None
             for mid, mgr in managers_ref.items():
-                if mgr.get('email') == email:
-                    if action == 'resend_otp' or check_password_hash(mgr.get('password_hash', ''), password):
-                        # Generate OTP
+                if not isinstance(mgr, dict):
+                    continue
+                if (mgr.get('email') or '').strip().lower() == email:
+                    if action == 'resend_otp' or check_password_hash(mgr.get('password_hash', ''), password or ''):
                         import secrets
                         otp = str(secrets.randbelow(900000) + 100000)
                         db.reference(f'campus_managers/{mid}').update({
                             'otp': otp,
                             'otp_expiry': (datetime.now(EAT) + timedelta(minutes=10)).isoformat()
                         })
-                        
-                        # Send OTP via Email
+
                         try:
                             from app.email_service import send_manager_otp_email
                             success = send_manager_otp_email(email, otp)
@@ -9516,42 +9578,44 @@ def manager_portal():
                                 logger.error("Failed to send OTP email using _send_email")
                         except Exception as e:
                             logger.warning(f"Could not send OTP: {e}")
-                            
+
                         if action == 'resend_otp':
-                            flash('A new OTP has been sent to your email.', 'success')
-                            
-                        # Show OTP screen
+                            flash('A new 6-digit verification code has been sent to your email.', 'success')
+
                         return render_template('manager_login.html', requires_otp=True, email=email)
                     else:
-                        flash('Invalid credentials', 'error')
+                        flash('Invalid email or password. Please check your credentials.', 'error')
                         return render_template('manager_login.html')
             if action == 'login':
-                flash('Account not found', 'error')
+                flash('Account not found for that email address.', 'error')
             else:
-                flash('Email not found', 'error')
-            
+                flash('Email not found.', 'error')
+
         elif action == 'verify_otp':
-            otp_entered = request.form.get('otp')
+            otp_entered = (request.form.get('otp') or '').strip()
             for mid, mgr in managers_ref.items():
-                if mgr.get('email') == email:
+                if not isinstance(mgr, dict):
+                    continue
+                if (mgr.get('email') or '').strip().lower() == email:
                     stored_otp = mgr.get('otp')
                     expiry = mgr.get('otp_expiry')
                     if stored_otp and expiry:
                         if datetime.fromisoformat(expiry) > datetime.now(EAT):
-                            if str(stored_otp) == str(otp_entered):
-                                # Success
+                            if str(stored_otp).strip() == otp_entered:
                                 session['manager_logged_in'] = True
                                 session['manager_id'] = mid
                                 session['manager_name'] = mgr.get('name')
                                 session['manager_institution'] = mgr.get('institution')
                                 session['manager_role'] = mgr.get('role', 'manager')
-                                # Clear OTP
                                 db.reference(f'campus_managers/{mid}/otp').delete()
+                                session.pop('manager_pending_email', None)
                                 return redirect(url_for('manager_dashboard'))
                             else:
-                                flash('Invalid OTP Code', 'error')
+                                flash('Invalid OTP Code. Please double check your email.', 'error')
                         else:
-                            flash('OTP Expired. Please login again.', 'error')
+                            flash('OTP Expired. Please log in again to get a fresh code.', 'error')
+                    else:
+                        flash('No active OTP found. Please log in again.', 'error')
                     return render_template('manager_login.html', requires_otp=True, email=email)
 
     return render_template('manager_login.html')
@@ -9569,43 +9633,44 @@ def manager_logout():
     session.pop('manager_id', None)
     session.pop('manager_name', None)
     session.pop('manager_institution', None)
+    session.pop('manager_role', None)
     return redirect(url_for('manager_portal'))
 
 @app.route('/manager_export')
 def manager_export():
     if not session.get('manager_logged_in'):
         return redirect(url_for('manager_portal'))
-        
+
     inst = session.get('manager_institution')
     mid = session.get('manager_id')
     managers_ref = db.reference(f'campus_managers/{mid}').get() or {}
-    manager_ref_code = managers_ref.get('referral_code', 'N/A')
-    
+    manager_ref_code = (managers_ref.get('referral_code') or 'N/A').strip()
+
     profiles = db.reference('profiles').get() or {}
-    
+
     import csv
     import io
     from flask import Response
-    
+
     si = io.StringIO()
     cw = csv.writer(si)
-    cw.writerow(['Name', 'Email', 'Gender', 'Institution', 'Status', 'Join Date'])
-    
+    cw.writerow(['Name', 'Email', 'Gender', 'Institution', 'Status', 'Referred By Me', 'Join Date'])
+
     for uid, prof in profiles.items():
+        if not isinstance(prof, dict):
+            continue
         prof_inst = prof.get('institution') or prof.get('institution_name', 'Unknown')
-        prof_inst_norm = str(prof_inst).strip().lower()
-        inst_norm = str(inst).strip().lower()
         user_referred_by = str(prof.get('referred_by', '')).strip()
-        
-        is_my_user = (prof_inst_norm == inst_norm) or (manager_ref_code != "N/A" and user_referred_by == manager_ref_code)
+        is_referred = (manager_ref_code != "N/A" and user_referred_by.upper() == manager_ref_code.upper())
+        is_my_user = _institutions_match(prof_inst, inst) or is_referred
         if is_my_user:
             name = prof.get('name', 'N/A')
             email = prof.get('email', 'N/A')
             gender = prof.get('gender', 'N/A')
             status = 'Premium' if prof.get('is_paid') else 'Free'
             join_date = prof.get('created_at', 'Unknown')
-            cw.writerow([name, email, gender, prof_inst, status, join_date])
-            
+            cw.writerow([name, email, gender, prof_inst, status, 'Yes' if is_referred else 'No', join_date])
+
     output = si.getvalue()
     return Response(
         output,
@@ -9617,41 +9682,41 @@ def manager_export():
 def manager_dashboard():
     if not session.get('manager_logged_in'):
         return redirect(url_for('manager_portal'))
-        
+
     inst = session.get('manager_institution')
-    
+    mid = session.get('manager_id')
+
     if request.method == 'POST':
         if request.form.get('action') == 'mark_paid':
             month = request.form.get('month')
-            mid = session.get('manager_id')
             db.reference(f'campus_manager_ledgers/{mid}/{month}').update({
                 'status': 'Paid',
                 'paid_date': datetime.now(EAT).strftime("%Y-%m-%d %H:%M")
             })
             flash(f"Payment marked as received for {month}", "success")
         elif request.form.get('action') == 'update_credentials':
-            mid = session.get('manager_id')
             new_email = request.form.get('new_email')
             new_password = request.form.get('new_password')
-            
+
             updates = {}
             if new_email and new_email.strip():
-                updates['email'] = new_email.strip()
+                updates['email'] = new_email.strip().lower()
             if new_password and new_password.strip():
+                if len(new_password.strip()) < 6:
+                    flash("New password must be at least 6 characters.", "error")
+                    return redirect(url_for('manager_dashboard'))
                 from werkzeug.security import generate_password_hash
                 updates['password_hash'] = generate_password_hash(new_password.strip())
-                
+                updates['requires_password_change'] = False
+
             if updates:
                 db.reference(f'campus_managers/{mid}').update(updates)
                 flash("Credentials updated successfully!", "success")
             else:
                 flash("No changes were provided.", "info")
         elif request.form.get('action') == 'export_data':
-            # We can't return CSV directly from here since it's a POST redirect loop, 
-            # but we can redirect to an export route. Actually, we can return the response here!
             return redirect(url_for('manager_export'))
         elif request.form.get('action') == 'log_expense':
-            mid = session.get('manager_id')
             desc = request.form.get('expense_desc')
             amount = request.form.get('expense_amount')
             if desc and amount:
@@ -9668,7 +9733,6 @@ def manager_dashboard():
             if message:
                 flash("Broadcast queued for delivery.", "success")
         elif request.form.get('action') == 'update_payout_phone':
-            mid = session.get('manager_id')
             phone = request.form.get('payout_phone')
             month = request.form.get('month')
             from app.payout_service import save_manager_payout_phone
@@ -9676,114 +9740,108 @@ def manager_dashboard():
             flash(msg, "success" if success else "error")
 
         return redirect(url_for('manager_dashboard'))
-        
+
     # Fetch institution stats
     profiles = db.reference('profiles').get() or {}
     total_users = 0
     paid_users = 0
-    
+    my_referred_total = 0
+    my_referred_paid = 0
+
     # Leaderboard & Analytics Tracking
     institution_counts = {}
     monthly_subs = {}
-    
-    # Fetch manager info for referral tracking
-    manager_ref_code = "N/A"
-    mid = session.get('manager_id')
-    managers_ref = db.reference(f'campus_managers/{mid}').get() or {}
-    manager_ref_code = managers_ref.get('referral_code', 'N/A')
-    
+
+    # Fetch manager/ambassador record
+    mgr = db.reference(f'campus_managers/{mid}').get() or {}
+    manager_ref_code = (mgr.get('referral_code') or 'N/A').strip()
+    role = (mgr.get('role') or session.get('manager_role') or 'manager').lower()
+    session['manager_role'] = role
+    inst = mgr.get('institution') or inst
+    session['manager_institution'] = inst
+
     for uid, prof in profiles.items():
+        if not isinstance(prof, dict):
+            continue
         prof_inst = prof.get('institution') or prof.get('institution_name', 'Unknown')
-        prof_inst_norm = str(prof_inst).strip().lower()
-        inst_norm = str(inst).strip().lower()
-        
+
         # Leaderboard
         if prof_inst not in institution_counts:
             institution_counts[prof_inst] = {'total': 0, 'paid': 0, 'this_month': 0, 'this_month_paid': 0}
-        
+
         institution_counts[prof_inst]['total'] += 1
         is_paid = prof.get('is_paid')
-        
+
         if is_paid:
             institution_counts[prof_inst]['paid'] += 1
-            
+
         created_at = prof.get('created_at', '')
         current_month_prefix = datetime.now(EAT).strftime('%Y-%m')
-        
+
         if created_at and str(created_at).startswith(current_month_prefix):
             institution_counts[prof_inst]['this_month'] += 1
             if is_paid:
                 institution_counts[prof_inst]['this_month_paid'] += 1
-            
+
         # Analytics (match by institution normalized name OR by referral code)
         user_referred_by = str(prof.get('referred_by', '')).strip()
-        is_my_user = (prof_inst_norm == inst_norm) or (manager_ref_code != "N/A" and user_referred_by == manager_ref_code)
-        
+        is_referred_by_me = (manager_ref_code != "N/A" and user_referred_by.upper() == manager_ref_code.upper())
+        if is_referred_by_me:
+            my_referred_total += 1
+            if is_paid:
+                my_referred_paid += 1
+
+        is_my_user = _institutions_match(prof_inst, inst) or is_referred_by_me
+
         if is_my_user:
             total_users += 1
-            if prof.get('is_paid'):
+            if is_paid:
                 paid_users += 1
-                
-                # Monthly Subscriptions
-                created_at = prof.get('created_at', '')
+
                 if created_at:
                     try:
-                        # Extract first 7 characters for YYYY-MM if it's ISO format, 
-                        # or just fallback to parsing
                         month_key = datetime.fromisoformat(created_at).strftime('%b %Y')
                         monthly_subs[month_key] = monthly_subs.get(month_key, 0) + 1
                     except:
                         pass
 
-    # Sort leaderboard: Manager's institution first, then by paid subscribers (descending), then alphabetically
     leaderboard = [{'name': k, 'total': v['total'], 'paid': v['paid'], 'this_month': v.get('this_month', 0), 'this_month_paid': v.get('this_month_paid', 0)} for k, v in institution_counts.items()]
-    
-    inst_norm = str(inst).strip().lower()
-    
-    # Identify max and min paid for color coding
+
     if leaderboard:
         max_paid = max(lb['paid'] for lb in leaderboard)
         min_paid = min(lb['paid'] for lb in leaderboard)
     else:
         max_paid = 0
         min_paid = 0
-        
+
     leaderboard.sort(key=lambda x: (
-        0 if str(x['name']).strip().lower() == inst_norm else 1,
+        0 if _institutions_match(x['name'], inst) else 1,
         -x['paid'],
         str(x['name']).lower()
     ))
     top_10_leaderboard = leaderboard
-    
-    # Sort and pad monthly subs for the chart
+
     sorted_months = sorted(monthly_subs.keys(), key=lambda x: datetime.strptime(x, '%b %Y'))
-    
-    # If no data, pad with current month
     if not sorted_months:
         sorted_months = [datetime.now(EAT).strftime('%b %Y')]
         monthly_subs[sorted_months[0]] = 0
-        
-    monthly_subs_keys = sorted_months[-6:] # Last 6 months max
+
+    monthly_subs_keys = sorted_months[-6:]
     monthly_subs_values = [monthly_subs.get(k, 0) for k in monthly_subs_keys]
-    
-    # Cumulative total
+
     cumulative_subs = []
     running_total = 0
-    # To get accurate running total, we should start from beginning, but for display we just show the last 6 months cumulative
     for m in sorted_months:
         running_total += monthly_subs.get(m, 0)
         if m in monthly_subs_keys:
             cumulative_subs.append(running_total)
-    mid = session.get('manager_id')
-    mgr = db.reference(f'campus_managers/{mid}').get() or {}
+
     assigned_salary = int(mgr.get('assigned_salary') or 0)
-    role = session.get('manager_role', 'manager')
     payout = assigned_salary
-    
+
     # Fetch ledger
     ledger_data = db.reference(f'campus_manager_ledgers/{mid}').get() or {}
-    
-    # Generate current month if not in ledger
+
     current_month = datetime.now(EAT).strftime('%B %Y')
     if current_month not in ledger_data:
         ledger_data[current_month] = {
@@ -9792,12 +9850,16 @@ def manager_dashboard():
             'amount': payout,
             'status': 'Pending'
         }
-        # Save it to DB so it persists
         db.reference(f'campus_manager_ledgers/{mid}/{current_month}').set(ledger_data[current_month])
-        
-    # Convert to list and sort
+
     ledger_list = []
     for month, data in ledger_data.items():
+        if not isinstance(data, dict) or month == 'expenses':
+            continue
+        try:
+            datetime.strptime(month, '%B %Y')
+        except ValueError:
+            continue
         ledger_list.append({
             'month': month,
             'subscribers': data.get('subscribers', 0),
@@ -9805,8 +9867,7 @@ def manager_dashboard():
             'status': data.get('status', 'Pending'),
             'paid_date': data.get('paid_date', '')
         })
-        
-    # Simple sort assuming 'Month YYYY'
+
     ledger_list.sort(key=lambda x: datetime.strptime(x['month'], '%B %Y'), reverse=True)
 
     # Fetch detailed user data for visualization
@@ -9817,24 +9878,26 @@ def manager_dashboard():
             prof_inst = prof.get('institution') or prof.get('institution_name', 'Unknown/None')
             if prof_inst not in users_by_inst_data:
                 users_by_inst_data[prof_inst] = []
-            
+
             gender = prof.get('gender', 'N/A')
             if gender in ['Male', 'Female']:
                 gender_stats[gender] += 1
             else:
                 gender_stats['Other'] += 1
-                
+
             users_by_inst_data[prof_inst].append({
                 'name': prof.get('name', 'N/A'),
                 'email': prof.get('email', 'N/A'),
                 'gender': gender,
-                'is_paid': prof.get('is_paid', False)
+                'is_paid': prof.get('is_paid', False),
+                'referred_by_me': (manager_ref_code != "N/A" and str(prof.get('referred_by', '')).strip().upper() == manager_ref_code.upper())
             })
-            
-    # Sort the dict keys: logged-in manager's institution first, then alphabetically
-    mgr_inst_clean = str(inst).strip().lower() if inst else ''
-    sorted_inst_keys = sorted(users_by_inst_data.keys(), key=lambda x: (0 if mgr_inst_clean and mgr_inst_clean in str(x).lower() else 1, str(x).lower()))
-    
+
+    sorted_inst_keys = sorted(
+        users_by_inst_data.keys(),
+        key=lambda x: (0 if _institutions_match(x, inst) else 1, str(x).lower())
+    )
+
     sorted_users_by_inst = []
     for k in sorted_inst_keys:
         sorted_users_by_inst.append({
@@ -9850,9 +9913,14 @@ def manager_dashboard():
 
     return render_template('manager_dashboard.html',
                            institution=inst,
-                           name=session.get('manager_name'),
+                           name=mgr.get('name') or session.get('manager_name'),
+                           manager_role=role,
+                           manager_email=mgr.get('email', ''),
+                           requires_password_change=bool(mgr.get('requires_password_change', False)),
                            total_users=total_users,
                            paid_users=paid_users,
+                           my_referred_total=my_referred_total,
+                           my_referred_paid=my_referred_paid,
                            payout=payout,
                            ledger=ledger_list,
                            leaderboard=top_10_leaderboard,

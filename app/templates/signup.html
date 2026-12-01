@@ -342,6 +342,12 @@
         <form id="signupForm" onsubmit="return handleSignup(event)">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             <input type="hidden" name="api_mode" id="api_mode" value="v3">
+            <input type="hidden" name="ref_code" id="ref_code" value="{{ request.args.get('ref') or session.get('referred_by', '') }}">
+            {% if request.args.get('ref') or session.get('referred_by') %}
+            <div style="background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 700; margin-bottom: 18px; text-align: center;">
+                ⭐ Ambassador Referral Applied: <code>{{ request.args.get('ref') or session.get('referred_by') }}</code>
+            </div>
+            {% endif %}
             
             <div class="flex-row">
                 <div class="input-group">

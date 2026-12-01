@@ -538,17 +538,29 @@ def get_campus_managers() -> list:
         logger.error(f"Error fetching campus managers: {e}")
         return []
 
-def add_campus_manager(name: str, email: str, institution: str, password_hash: str, assigned_salary: int = 0) -> bool:
+def add_campus_manager(name: str, email: str, institution: str, password_hash: str, assigned_salary: int = 0, role: str = 'manager', phone: str = None, referral_code: str = None, extra_fields: dict = None) -> bool:
     try:
-        db.reference('campus_managers').push({
+        clean_role = (role or 'manager').strip().lower()
+        if clean_role not in ('manager', 'ambassador'):
+            clean_role = 'manager'
+        clean_prefix = ''.join(ch for ch in (name or 'FYM').upper() if ch.isalnum())[:5] or 'FYM'
+        ref_code = referral_code or f"{clean_prefix}{str(int(datetime.now().timestamp()))[-4:]}"
+        payload = {
             'name': name,
-            'email': email,
+            'email': (email or '').strip().lower(),
             'institution': institution,
             'password_hash': password_hash,
+            'role': clean_role,
             'assigned_salary': int(assigned_salary or 0),
-            'referral_code': name.replace(" ", "").upper()[:5] + str(int(datetime.now().timestamp()))[-4:],
+            'referral_code': ref_code,
             'created_at': datetime.now(EAT).isoformat()
-        })
+        }
+        if phone:
+            payload['phone'] = phone
+            payload['payout_phone'] = phone
+        if isinstance(extra_fields, dict):
+            payload.update(extra_fields)
+        db.reference('campus_managers').push(payload)
         return True
     except Exception as e:
         logger.error(f"Error adding campus manager: {e}")

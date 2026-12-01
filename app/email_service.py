@@ -4622,117 +4622,223 @@ def send_female_campaign_email(recipient_email, recipient_name):
 
 
 
-def send_manager_welcome_email(recipient_email, recipient_name, institution, password):
-
-    """Sends a welcome email to a newly added Campus Manager."""
-
-    subject = "Welcome to the FIND YOUR MATCH Campus Manager Team! 🚀"
-
-    
+def send_manager_welcome_email(recipient_email, recipient_name, institution, password, role='manager'):
+    """Sends a welcome email to a newly added Campus Manager or Ambassador."""
+    role_title = "Campus Ambassador" if str(role).lower() == 'ambassador' else "Campus Manager"
+    base_url = os.getenv('BASE_URL', 'https://findyourmatch.co.ke').rstrip('/')
+    subject = f"Welcome to the FIND YOUR MATCH {role_title} Team!"
 
     text_content = textwrap.dedent(f"""\
-
         Hello {recipient_name},
 
-        
-
-        Welcome to the team! You have been added as a Campus Manager for {institution}.
-
-        
+        Welcome to the team! You have been added as a {role_title} for {institution}.
 
         Here are your login credentials:
-
+        Portal URL: {base_url}/manager_portal
         Email: {recipient_email}
-
         Temporary Password: {password}
 
-        
-
-        Please log in to your Manager Dashboard and change your password immediately.
-
-        
+        How to Log In:
+        1. Visit {base_url}/manager_portal (or go to {base_url}/login and select Staff Login).
+        2. Enter your Email and Temporary Password above.
+        3. Enter the 6-digit verification code (OTP) sent to your email.
+        4. Add or verify your M-Pesa payout number and change your password in the portal.
 
         - The {SENDER_NAME_DEFAULT} Team
-
     """)
-
-    
 
     html_content = textwrap.dedent(f"""\
-
         <!DOCTYPE html>
-
         <html>
-
         <head>
-
             <meta charset="utf-8">
-
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
         </head>
-
         <body style="margin: 0; padding: 20px; background-color: #f4f6f8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-
             <div style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 24px; border-top: 8px solid #E60026; box-shadow: 0 15px 35px rgba(114,0,0,0.06);">
-
-            <!-- LOGO HEADER -->
-
             <div style="text-align: center; padding: 20px 0; background-color: #ffffff; border-bottom: 1px solid #f0f0f0;">
-
-                <img src="{os.getenv('BASE_URL', 'https://findyourmatch.co.ke')}/static/img/icon-512.png" alt="Find Your Match" style="width: 100%; max-width: 250px; height: auto; display: block; margin: 0 auto;">
-
+                <img src="{base_url}/static/img/icon-512.png" alt="Find Your Match" style="width: 100%; max-width: 220px; height: auto; display: block; margin: 0 auto;">
             </div>
-
-                <h2 style="color: #720000; margin-top: 0; font-size: 26px; font-weight: 950; text-align: center; letter-spacing: -1px;">Welcome to the Team, {recipient_name}! 🚀</h2>
-
-                <p style="color: #555; font-size: 16px; line-height: 1.6; text-align: center; font-weight: 500; margin-bottom: 30px;">
-
-                    You have been officially added as a Campus Manager for <strong>{institution}</strong>!
-
+                <h2 style="color: #720000; margin-top: 20px; font-size: 24px; font-weight: 900; text-align: center;">Welcome to the Team, {recipient_name}!</h2>
+                <p style="color: #555; font-size: 15px; line-height: 1.6; text-align: center; margin-bottom: 24px;">
+                    You have been officially added as a <strong>{role_title}</strong> for <strong>{institution}</strong>!
                 </p>
-
-                <div style="background: #FFF5F6; border: 1px solid #FFD6DD; border-radius: 16px; padding: 20px; margin-bottom: 25px; text-align: left;">
-
-                    <p style="margin: 4px 0; font-size: 15px;"><strong>Email:</strong> {recipient_email}</p>
-
-                    <p style="margin: 4px 0; font-size: 15px;"><strong>Temporary Password:</strong> {password}</p>
-
+                <div style="background: #FFF5F6; border: 1px solid #FFD6DD; border-radius: 16px; padding: 20px; margin-bottom: 24px; text-align: left;">
+                    <p style="margin: 6px 0; font-size: 14px;"><strong>Portal Link:</strong> <a href="{base_url}/manager_portal" style="color: #E60026;">{base_url}/manager_portal</a></p>
+                    <p style="margin: 6px 0; font-size: 14px;"><strong>Email:</strong> {recipient_email}</p>
+                    <p style="margin: 6px 0; font-size: 14px;"><strong>Temporary Password:</strong> <code style="background:#fff;padding:2px 8px;border-radius:6px;border:1px solid #fecdd3;font-weight:bold;">{password}</code></p>
                 </div>
-
-                <p style="color: #333; font-size: 15px; line-height: 1.6; text-align: center;">
-
-                    Please log in to your Manager Dashboard and change your password immediately for security.
-
+                <p style="color: #333; font-size: 14px; line-height: 1.6; text-align: center;">
+                    Please log in, verify with the 6-digit OTP sent to your email, set your M-Pesa payout number, and change your password for security.
                 </p>
-
                 <div style="text-align: center; margin-top: 20px;">
-
-                    <a href="{os.getenv('BASE_URL', 'https://match-ai.onrender.com')}/manager_portal" style="background: linear-gradient(135deg, #E60026 0%, #720000 100%); color: white; padding: 12px 25px; text-decoration: none; border-radius: 8px; font-weight: 900; display: inline-block;">
-
-                        Login to Dashboard
-
+                    <a href="{base_url}/manager_portal" style="background: linear-gradient(135deg, #E60026 0%, #720000 100%); color: white; padding: 14px 28px; text-decoration: none; border-radius: 10px; font-weight: 900; display: inline-block;">
+                        Login to {role_title} Portal
                     </a>
-
                 </div>
-
-                <p style="color: #888; font-size: 14px; margin-top: 40px; border-top: 1px solid #eee; padding-top: 20px; text-align: center;">
-
+                <p style="color: #888; font-size: 13px; margin-top: 32px; border-top: 1px solid #eee; padding-top: 18px; text-align: center;">
                     <strong>The {SENDER_NAME_DEFAULT} Team</strong>
-
                 </p>
-
             </div>
-
         </body>
-
         </html>
-
     """)
 
-
-
     return _send_email(recipient_email, subject, text_content, html_content)
+
+
+def send_ambassador_welcome_email(
+    recipient_email,
+    recipient_name,
+    institution,
+    password,
+    referral_code,
+    mpesa_phone=None,
+    categories=None
+):
+    """Sends a comprehensive welcome & credentials email to Campus Ambassadors (converted from Awards Contestants)."""
+    import html as _html
+    base_url = os.getenv('BASE_URL', 'https://findyourmatch.co.ke').rstrip('/')
+    portal_url = f"{base_url}/manager_portal"
+    staff_login_url = f"{base_url}/login"
+    referral_link = f"{base_url}/join?ref={referral_code}"
+    safe_name = _html.escape(str(recipient_name or 'Ambassador'))
+    safe_inst = _html.escape(str(institution or 'Campus'))
+    safe_email = _html.escape(str(recipient_email or ''))
+    safe_pw = _html.escape(str(password or ''))
+    safe_ref = _html.escape(str(referral_code or ''))
+    cat_line = ", ".join(categories) if categories else "Campus Awards Contestant"
+    safe_cat_line = _html.escape(cat_line)
+    phone_status_text = (
+        f"{mpesa_phone} (You can verify or update this inside your portal anytime)"
+        if mpesa_phone
+        else "Not added yet — please add your M-Pesa number inside your portal to receive stipends/payouts"
+    )
+    phone_status_html = (
+        f"<span style='color:#15803d;font-weight:700;'>{_html.escape(str(mpesa_phone))}</span> "
+        f"<span style='color:#64748b;font-size:12px;'>(You can update this anytime in your portal)</span>"
+        if mpesa_phone
+        else "<span style='color:#b45309;font-weight:700;'>Not added yet</span> — <span style='color:#475569;'>Add your M-Pesa number once logged in so we can pay your stipends directly.</span>"
+    )
+
+    subject = f"🎉 You're Now an Official Find Your Match Campus Ambassador! (Login Inside)"
+
+    text_content = textwrap.dedent(f"""\
+        Hello {recipient_name},
+
+        Thank you for participating in the Find Your Match Campus Awards & Voting ({cat_line})!
+        To recognize your campus influence, we have officially upgraded you and created your Find Your Match Campus Ambassador Account for {institution}.
+
+        ========================================
+        YOUR AMBASSADOR LOGIN CREDENTIALS
+        ========================================
+        Portal URL (Direct): {portal_url}
+        Alternative Login:   {staff_login_url} (click the "Staff Login" tab)
+        Login Email:         {recipient_email}
+        Temporary Password:  {password}
+        Your Referral Code:  {referral_code}
+        Your Referral Link:  {referral_link}
+        M-Pesa Number:       {phone_status_text}
+
+        ========================================
+        HOW TO LOG IN (STEP-BY-STEP)
+        ========================================
+        1. Open {portal_url}
+           (Or go to {staff_login_url}, click the "Staff Login" tab, and sign in).
+        2. Enter your Login Email ({recipient_email}) and Temporary Password ({password}).
+        3. Check your email inbox (or Spam/Promotions folder) for a 6-digit One-Time Verification Code (OTP) and enter it to access your portal.
+        4. Inside your Ambassador Portal:
+           - ADD OR UPDATE YOUR M-PESA NUMBER: In the "Your M-Pesa Payout Number" box at the top of your dashboard, enter or confirm your Safaricom M-Pesa number (07XXXXXXXX or 01XXXXXXXX) so you can receive stipends & payouts directly via M-Pesa.
+           - UPDATE YOUR PASSWORD: Scroll to "Account Credentials" and set your own secure password.
+           - SHARE YOUR REFERRAL LINK: Copy {referral_link} and share it on WhatsApp, Instagram, and TikTok to track your signups and rewards.
+
+        Need help? Reply to this email or contact info@findyourmatch.co.ke.
+
+        Welcome aboard!
+        The {SENDER_NAME_DEFAULT} Team
+    """)
+
+    html_content = textwrap.dedent(f"""\
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a;">
+            <div style="max-width: 620px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0;">
+                <div style="text-align: center; padding: 20px 24px; background-color: #ffffff; border-bottom: 1px solid #f1f5f9;">
+                    <img src="{base_url}/static/img/icon-512.png" alt="Find Your Match" style="width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto;">
+                </div>
+                <div style="background: linear-gradient(135deg, #0284c7 0%, #0f172a 100%); padding: 28px 24px; text-align: center; color: #ffffff;">
+                    <div style="display: inline-block; background: rgba(250, 204, 21, 0.18); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.45); padding: 5px 14px; border-radius: 50px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 12px;">
+                        ⭐ OFFICIAL CAMPUS AMBASSADOR
+                    </div>
+                    <h1 style="margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.5px;">Welcome to the Ambassador Team, {recipient_name}!</h1>
+                    <p style="margin: 10px 0 0; font-size: 14px; color: #e2e8f0; line-height: 1.5;">
+                        Following your participation in the <strong>Campus Awards &amp; Voting</strong> ({cat_line}), your Ambassador Portal account for <strong>{institution}</strong> is now live.
+                    </p>
+                </div>
+                <div style="padding: 28px 24px;">
+                    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 20px; margin-bottom: 22px;">
+                        <h3 style="margin: 0 0 12px; font-size: 15px; color: #0f172a;">🔐 Your Ambassador Login Credentials</h3>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                            <tr>
+                                <td style="padding: 6px 0; color: #64748b; width: 145px;"><strong>Portal Link:</strong></td>
+                                <td style="padding: 6px 0;"><a href="{portal_url}" style="color: #0284c7; font-weight: 700;">{portal_url}</a></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #64748b;"><strong>Login Email:</strong></td>
+                                <td style="padding: 6px 0; font-family: monospace; font-weight: 700; color: #0f172a;">{recipient_email}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #64748b;"><strong>Temp Password:</strong></td>
+                                <td style="padding: 6px 0;"><code style="background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 14px;">{password}</code></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #64748b;"><strong>Referral Code:</strong></td>
+                                <td style="padding: 6px 0; font-family: monospace; font-weight: 800; color: #0f172a;">{referral_code}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #64748b;"><strong>M-Pesa Number:</strong></td>
+                                <td style="padding: 6px 0;">{phone_status_html}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 14px; padding: 16px 20px; margin-bottom: 22px;">
+                        <h3 style="margin: 0 0 10px; font-size: 15px; color: #166534;">📋 How to Log In &amp; Get Started</h3>
+                        <ol style="margin: 0; padding-left: 20px; font-size: 14px; color: #1e293b; line-height: 1.7;">
+                            <li>Visit <a href="{portal_url}" style="color: #0284c7; font-weight: 700;">{portal_url}</a> (or go to <a href="{staff_login_url}" style="color: #0284c7;">{staff_login_url}</a> and click <strong>🏢 Staff Login</strong>).</li>
+                            <li>Enter your <strong>Login Email</strong> and <strong>Temporary Password</strong> above.</li>
+                            <li>Check your email inbox (or Spam folder) for your <strong>6-digit Login Verification Code (OTP)</strong> and enter it to open your portal.</li>
+                            <li><strong>Add or Update Your M-Pesa Number:</strong> At the top of your dashboard, enter or verify your Safaricom M-Pesa number (<code>07XXXXXXXX</code> or <code>01XXXXXXXX</code>) so stipends &amp; payouts are sent to the right number.</li>
+                            <li><strong>Change Your Password:</strong> Scroll to <em>Account Credentials</em> to set your own private password.</li>
+                        </ol>
+                    </div>
+
+                    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 16px 20px; margin-bottom: 24px;">
+                        <p style="margin: 0 0 6px; font-size: 13px; font-weight: 800; color: #1d4ed8;">🔗 YOUR AMBASSADOR REFERRAL LINK</p>
+                        <p style="margin: 0; font-family: monospace; font-size: 13px; color: #0f172a; word-break: break-all;">{referral_link}</p>
+                        <p style="margin: 8px 0 0; font-size: 12px; color: #475569;">Share this link with comrades! Every student who signs up using your link is automatically tracked in your Ambassador Dashboard.</p>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <a href="{portal_url}" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: 900; font-size: 15px; display: inline-block; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.25);">
+                            Open My Ambassador Portal →
+                        </a>
+                    </div>
+                </div>
+                <div style="background: #f8fafc; padding: 18px 24px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 12px; color: #64748b;">
+                    Need help logging in? Contact <a href="mailto:info@findyourmatch.co.ke" style="color: #0284c7;">info@findyourmatch.co.ke</a><br>
+                    <strong>The {SENDER_NAME_DEFAULT} Team</strong>
+                </div>
+            </div>
+        </body>
+        </html>
+    """)
+
+    return _send_email(recipient_email, subject, text_content, html_content, sender_name="Find Your Match Ambassadors")
 
 
 
@@ -5005,74 +5111,38 @@ def send_survey_campaign_email(email, name):
 
 
 def send_manager_otp_email(recipient_email, otp_code):
-
-    """
-
-    Sends a formatted HTML verification email for manager login.
-
-    """
-
-    subject = "Campus Manager Portal - Login OTP"
-
-    headline = "Manager Portal Verification 🏢"
-
-    message = "Use the verification code below to access the campus manager portal. This code expires in 10 minutes."
-
-    
+    """Sends a formatted HTML verification email for Campus Manager & Ambassador login."""
+    subject = "Campus Manager & Ambassador Portal - Login OTP"
+    headline = "Portal Security Verification 🔐"
+    message = "Use the verification code below to access your Campus Manager / Ambassador Portal. This code expires in 10 minutes."
 
     text_content = f"{headline}\n\n{message}\n\nYour code is: {otp_code}\n\nPlease do not share this code."
 
     html_content = f"""
-
     <html>
-
     <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px;">
-
         <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-
-            <!-- LOGO HEADER -->
-
             <div style="text-align: center; padding: 20px 0; background-color: #ffffff; border-bottom: 1px solid #f0f0f0;">
-
                 <img src="{os.getenv('BASE_URL', 'https://findyourmatch.co.ke')}/static/img/icon-512.png" alt="Find Your Match" style="width: 100%; max-width: 250px; height: auto; display: block; margin: 0 auto;">
-
             </div>
-
             <div style="text-align: center; padding-bottom: 20px; border-bottom: 2px solid #f0f0f0;">
-
                 <h2 style="color: #333333; margin: 0;">{headline}</h2>
-
             </div>
-
             <div style="padding: 20px 0; color: #555555; line-height: 1.6; font-size: 16px;">
-
                 <p>{message}</p>
-
                 <div style="text-align: center; margin: 30px 0;">
-
-                    <span style="display: inline-block; padding: 15px 30px; font-size: 24px; font-weight: bold; color: #E60026; background-color: #FEF2F4; border-radius: 8px; letter-spacing: 5px;">
-
+                    <span style="display: inline-block; padding: 15px 30px; font-size: 24px; font-weight: bold; color: #0284c7; background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; letter-spacing: 5px;">
                         {otp_code}
-
                     </span>
-
                 </div>
-
                 <p style="font-size: 14px; color: #888888; text-align: center;">If you didn't request this code, please ignore this email.</p>
-
             </div>
-
         </div>
-
     </body>
-
     </html>
-
     """
 
-    
-
-    return _send_email(recipient_email, subject, text_content, html_content, sender_name="FYM Manager System")
+    return _send_email(recipient_email, subject, text_content, html_content, sender_name="Find Your Match Portal")
 
 
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Campus Manager Portal{% endblock %}
+{% block title %}Campus Manager & Ambassador Portal{% endblock %}
 
 {% block content %}
 <style>
@@ -66,14 +66,14 @@
 
 <div class="manager-login-wrapper">
 <div class="manager-login-box">
-    <div style="font-size: 50px; margin-bottom: 15px;">👔</div>
-    <h2 style="margin: 0 0 10px 0; color: #0f172a;">Manager Portal</h2>
-    <p style="color: #64748b; font-size: 14px; margin-bottom: 30px;">Access your institution's ledger.</p>
+    <div style="font-size: 50px; margin-bottom: 15px;">🛡️</div>
+    <h2 style="margin: 0 0 8px 0; color: #0f172a; font-weight: 900;">Ambassador &amp; Manager Portal</h2>
+    <p style="color: #64748b; font-size: 14px; margin-bottom: 26px;">Sign in to manage referrals, M-Pesa payouts &amp; campus analytics.</p>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         {% for category, message in messages %}
-          <div class="flash-msg">{{ message }}</div>
+          <div class="flash-msg" style="{% if category == 'success' %}background: rgba(16, 185, 129, 0.1); color: #047857; border-color: rgba(16, 185, 129, 0.25);{% endif %}">{{ message }}</div>
         {% endfor %}
       {% endif %}
     {% endwith %}
@@ -85,11 +85,11 @@
                 <input type="hidden" name="email" value="{{ email }}">
                 
                 <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">
-                    For your security, we've sent a 6-digit code to <strong>{{ email }}</strong>. Please enter it below.
+                    For your security, we've sent a 6-digit code to <strong>{{ email }}</strong>. Please enter it below (check Spam if not in Inbox).
                 </p>
                 
-                <input type="text" name="otp" class="manager-input" placeholder="Enter 6-digit Code" required autocomplete="off" style="text-align: center; font-size: 20px; letter-spacing: 5px;">
-                <button type="submit" class="btn-manager-login">Verify & Login</button>
+                <input type="text" name="otp" class="manager-input" placeholder="Enter 6-digit Code" required autocomplete="off" inputmode="numeric" maxlength="6" style="text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 6px;">
+                <button type="submit" class="btn-manager-login">Verify &amp; Open Portal</button>
             </form>
             <form method="POST" action="{{ url_for('manager_portal') }}" style="margin-top: 15px;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
@@ -97,14 +97,20 @@
                 <input type="hidden" name="email" value="{{ email }}">
                 <button type="submit" style="background: none; border: none; color: #0ea5e9; font-weight: 700; cursor: pointer; text-decoration: underline; font-size: 14px; padding: 0;">Didn't receive the code? Resend OTP</button>
             </form>
+            <div style="margin-top: 12px;">
+                <a href="{{ url_for('manager_portal') }}" style="font-size: 12px; color: #64748b; text-decoration: none;">← Use a different email</a>
+            </div>
         {% else %}
             <form method="POST" action="{{ url_for('manager_portal') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                 <input type="hidden" name="action" value="login">
-                <input type="email" name="email" class="manager-input" placeholder="Manager Email" required>
-                <input type="password" name="password" class="manager-input" placeholder="Password" required>
+                <input type="email" name="email" class="manager-input" placeholder="Ambassador or Manager Email" required autocomplete="email">
+                <input type="password" name="password" class="manager-input" placeholder="Password" required autocomplete="current-password">
                 <button type="submit" class="btn-manager-login">Access Portal</button>
             </form>
+            <p style="margin-top: 18px; font-size: 12px; color: #64748b; line-height: 1.5;">
+                Note: After entering your password, a 6-digit OTP verification code will be sent to your email.
+            </p>
         {% endif %}
 </div>
 </div>

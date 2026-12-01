@@ -468,8 +468,8 @@
             </h1>
             <p>Welcome back, <strong>{{ name }}</strong> &bull; Campus Lead for <strong>{{ institution }}</strong></p>
             <div class="mgr-role-pill {% if session.manager_role|lower == 'ambassador' %}role-amb{% else %}role-mgr{% endif %}">
-                <span>{{ '⭐ Ambassador' if session.manager_role|lower == 'ambassador' else '👔 Campus Manager' }}</span>
-                <span>&bull; Direct Admin Stipend</span>
+                <span>{{ '⭐ Official Ambassador' if session.manager_role|lower == 'ambassador' else '👔 Campus Manager' }}</span>
+                <span>&bull; Code: <code>{{ ref_code }}</code></span>
             </div>
         </div>
 
@@ -483,18 +483,44 @@
         </div>
     </div>
 
+    {% if not current_payout_phone %}
+    <!-- MISSING M-PESA NUMBER ONBOARDING BANNER -->
+    <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef2f2 100%); border: 2px solid #f59e0b; border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.12);">
+        <div style="flex: 1; min-width: 240px;">
+            <div style="font-size: 15px; font-weight: 900; color: #b45309; display: flex; align-items: center; gap: 8px;">
+                <span>📱</span> Action Required: Add Your M-Pesa Payout Number
+            </div>
+            <p style="margin: 5px 0 0; font-size: 13px; color: #78350f; line-height: 1.5;">
+                You haven't added a Safaricom M-Pesa phone number yet. Add it below so the Super Admin can disburse your stipends &amp; payouts directly to your phone.
+            </p>
+        </div>
+        <a href="#mpesaPayoutSection" onclick="setTimeout(() => document.getElementById('payoutPhoneInput').focus(), 200);" style="background: #d97706; color: #ffffff !important; text-decoration: none; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 800; white-space: nowrap;">
+            ➕ Add M-Pesa Number Now
+        </a>
+    </div>
+    {% endif %}
+
+    {% if requires_password_change %}
+    <!-- TEMPORARY PASSWORD SECURITY NOTICE -->
+    <div style="background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #0284c7; border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div style="font-size: 13px; color: #1e3a8a; line-height: 1.5;">
+            <strong>🔐 Security Reminder:</strong> You are currently using a temporary password. Please <a href="#credentialsSection" style="color: #0284c7; font-weight: 800; text-decoration: underline;">set your own private password</a> under Account Credentials.
+        </div>
+    </div>
+    {% endif %}
+
     <!-- MONTHLY COMPENSATION & STIPEND HUB (ASSIGNED BY SUPER ADMIN) -->
-    <div class="mgr-salary-hub">
+    <div class="mgr-salary-hub" id="mpesaPayoutSection">
         <div class="salary-hub-top">
             <div>
                 <span class="salary-live-badge">
                     ⚡ DIRECT SUPER ADMIN STIPEND ENGINE
                 </span>
                 <h2 style="margin-top: 8px;">
-                    💳 Monthly Compensation & Disbursals &bull; {{ current_month_name or 'Current Month' }}
+                    💳 Monthly Compensation &amp; M-Pesa Payouts &bull; {{ current_month_name or 'Current Month' }}
                 </h2>
                 <p>
-                    Your monthly compensation is <strong>assigned directly by the Super Admin</strong> (no percentage cuts). The Super Admin can disburse your salary <strong>at any time</strong> (even before month-end) directly to your verified Safaricom M-Pesa phone number.
+                    Your monthly compensation is <strong>assigned directly by the Super Admin</strong>. Payouts are sent <strong>directly via Safaricom M-Pesa B2C</strong> to your verified M-Pesa phone number below.
                 </p>
             </div>
             <div>
@@ -513,9 +539,9 @@
             </div>
 
             <div class="salary-kpi-card sky">
-                <div class="kpi-title" style="color: #0284c7;">⚡ Disbursal Window</div>
-                <div class="kpi-num" style="color: #0284c7; font-size: 20px;">Anytime</div>
-                <div class="kpi-sub">Direct Safaricom M-Pesa B2C to your phone</div>
+                <div class="kpi-title" style="color: #0284c7;">🔗 My Direct Referrals</div>
+                <div class="kpi-num" style="color: #0284c7;">{{ my_referred_total|default(0) }}</div>
+                <div class="kpi-sub">{{ my_referred_paid|default(0) }} Premium via code <code>{{ ref_code }}</code></div>
             </div>
 
             <div class="salary-kpi-card">
@@ -524,35 +550,43 @@
                 <div class="kpi-sub">{{ paid_users }} Premium Subscribers in {{ institution }}</div>
             </div>
 
-            <div class="salary-kpi-card" style="border-color: {% if current_payout_phone %}#86efac{% else %}#fca5a5{% endif %};">
-                <div class="kpi-title" style="color: {% if current_payout_phone %}#15803d{% else %}#b91c1c{% endif %};">📱 Payout Phone</div>
-                <div class="kpi-num" style="font-size: 16px; color: {% if current_payout_phone %}#15803d{% else %}#b91c1c{% endif %}; word-break: break-all;">
+            <div class="salary-kpi-card" style="border-color: {% if current_payout_phone %}#86efac{% else %}#f59e0b{% endif %};">
+                <div class="kpi-title" style="color: {% if current_payout_phone %}#15803d{% else %}#b45309{% endif %};">📱 M-Pesa Payout Phone</div>
+                <div class="kpi-num" id="kpiPayoutPhoneText" style="font-size: 16px; color: {% if current_payout_phone %}#15803d{% else %}#b45309{% endif %}; word-break: break-all;">
                     {% if current_payout_phone %}
                         ✅ {{ current_payout_phone }}
                     {% else %}
-                        ⚠️ Phone Missing
+                        ⚠️ Not Set Yet
                     {% endif %}
                 </div>
-                <div class="kpi-sub">Verified for M-Pesa B2C disbursals</div>
+                <div class="kpi-sub">{{ 'Ready for M-Pesa B2C disbursals' if current_payout_phone else 'Add your number below to receive payouts' }}</div>
             </div>
         </div>
 
         <!-- M-PESA PAYOUT PHONE FORM -->
-        <div class="mgr-phone-box">
-            <h3>📱 Your M-Pesa Payout Number for {{ current_month_name }}</h3>
+        <div class="mgr-phone-box" style="border: 1.5px solid {% if current_payout_phone %}#86efac{% else %}#f59e0b{% endif %};">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+                <h3 style="margin: 0;">📱 {{ 'Update Your M-Pesa Payout Number' if current_payout_phone else 'Add Your M-Pesa Payout Number' }} ({{ current_month_name }})</h3>
+                {% if current_payout_phone %}
+                <span class="badge-pill badge-premium">Active: {{ current_payout_phone }}</span>
+                {% else %}
+                <span class="badge-pill badge-pending">Missing Number</span>
+                {% endif %}
+            </div>
             <p>
-                Enter the Safaricom M-Pesa registered phone number where your salary will be sent. You can update this number at any time.
+                Enter the Safaricom M-Pesa registered phone number where your stipends &amp; payouts will be sent. Accepted formats: <code>07XXXXXXXX</code>, <code>01XXXXXXXX</code>, or <code>2547XXXXXXXX</code>. You can add or change this number anytime.
             </p>
-            <form id="payoutPhoneForm" onsubmit="handlePayoutPhoneSubmit(event)" class="mgr-phone-form">
+            <form id="payoutPhoneForm" method="POST" action="{{ url_for('manager_dashboard') }}" onsubmit="handlePayoutPhoneSubmit(event)" class="mgr-phone-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="hidden" name="month" value="{{ current_month_key or '2026-11' }}">
+                <input type="hidden" name="action" value="update_payout_phone">
+                <input type="hidden" name="month" value="{{ current_month_key or '2026-12' }}">
 
                 <div class="mgr-phone-input-wrap">
-                    <input type="tel" id="payoutPhoneInput" value="{{ current_payout_phone or '' }}" placeholder="Enter M-Pesa Number (e.g. 07XXXXXXXX or 2547XXXXXXXX)" class="mgr-input" required>
+                    <input type="tel" id="payoutPhoneInput" name="payout_phone" value="{{ current_payout_phone or '' }}" placeholder="e.g. 0712345678 or 254712345678" class="mgr-input" inputmode="tel" required>
                 </div>
 
                 <button type="submit" id="btnSavePayoutPhone" class="btn-save-phone">
-                    <span>💾</span> Save M-Pesa Payout Number
+                    <span>💾</span> {{ 'Update M-Pesa Number' if current_payout_phone else 'Save M-Pesa Number' }}
                 </button>
             </form>
             <div id="payoutPhoneFeedback" style="margin-top: 10px; font-size: 13px; font-weight: 700; display: none;"></div>
@@ -804,23 +838,23 @@
         </div>
 
         <!-- Account Security & Credentials -->
-        <div class="mgr-card" style="margin-bottom: 0;">
+        <div class="mgr-card" id="credentialsSection" style="margin-bottom: 0;">
             <div class="mgr-card-header">
                 <h2>⚙️ Account Credentials</h2>
-                <p>Update your manager portal login email or password.</p>
+                <p>Update your {{ 'ambassador' if session.manager_role|lower == 'ambassador' else 'manager' }} portal login email or password. Current: <strong>{{ manager_email or '' }}</strong></p>
             </div>
             <form method="POST" action="{{ url_for('manager_dashboard') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="action" value="update_credentials">
 
                 <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">New Login Email</label>
-                    <input type="email" name="new_email" placeholder="Enter new email address" class="mgr-input" style="padding: 10px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">New Login Email (optional)</label>
+                    <input type="email" name="new_email" placeholder="{{ manager_email or 'Enter new email address' }}" class="mgr-input" style="padding: 10px;">
                 </div>
 
                 <div style="margin-bottom: 14px;">
-                    <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">New Password</label>
-                    <input type="password" name="new_password" placeholder="Enter new secure password" class="mgr-input" style="padding: 10px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">New Password (min 6 characters)</label>
+                    <input type="password" name="new_password" placeholder="Enter new secure password" minlength="6" class="mgr-input" style="padding: 10px;">
                 </div>
 
                 <button type="submit" class="btn-mgr-export" style="width: 100%; justify-content: center; padding: 12px; background: #0f172a;">
@@ -836,8 +870,15 @@
     // Copy Referral Link
     function copyRefLink() {
         const input = document.getElementById('refLinkInput');
-        input.select();
-        document.execCommand('copy');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(input.value).catch(() => {
+                input.select();
+                document.execCommand('copy');
+            });
+        } else {
+            input.select();
+            document.execCommand('copy');
+        }
         const btn = document.getElementById('btnCopyRef');
         const orig = btn.innerHTML;
         btn.innerHTML = '✅ Copied!';
@@ -876,12 +917,15 @@
     function handlePayoutPhoneSubmit(e) {
         e.preventDefault();
         const btn = document.getElementById('btnSavePayoutPhone');
+        const origHtml = btn.innerHTML;
         const input = document.getElementById('payoutPhoneInput');
         const feedback = document.getElementById('payoutPhoneFeedback');
         const phone = input.value.trim();
 
         if (!phone) {
-            alert("Please enter a valid phone number.");
+            feedback.style.display = 'block';
+            feedback.style.color = '#dc2626';
+            feedback.innerText = '❌ Please enter a valid M-Pesa phone number (07XXXXXXXX or 01XXXXXXXX).';
             return;
         }
 
@@ -899,18 +943,23 @@
             },
             body: JSON.stringify({
                 phone: phone,
-                month: '{{ current_month_key or "2026-11" }}'
+                month: '{{ current_month_key or "2026-12" }}'
             })
         })
         .then(r => r.json())
         .then(data => {
             btn.disabled = false;
-            btn.innerHTML = '<span>💾</span> Save M-Pesa Payout Number';
+            btn.innerHTML = origHtml;
             feedback.style.display = 'block';
             if (data.success) {
                 feedback.style.color = '#15803d';
                 feedback.innerText = '✅ ' + (data.message || 'M-Pesa number saved successfully!');
-                setTimeout(() => { window.location.reload(); }, 1200);
+                const kpiEl = document.getElementById('kpiPayoutPhoneText');
+                if (kpiEl) {
+                    kpiEl.style.color = '#15803d';
+                    kpiEl.innerText = '✅ ' + (data.phone || phone);
+                }
+                setTimeout(() => { window.location.reload(); }, 1000);
             } else {
                 feedback.style.color = '#dc2626';
                 feedback.innerText = '❌ ' + (data.message || data.error || 'Failed to update phone.');
@@ -918,7 +967,7 @@
         })
         .catch(err => {
             btn.disabled = false;
-            btn.innerHTML = '<span>💾</span> Save M-Pesa Payout Number';
+            btn.innerHTML = origHtml;
             feedback.style.display = 'block';
             feedback.style.color = '#dc2626';
             feedback.innerText = '❌ Network error saving phone.';
