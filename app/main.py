@@ -3210,14 +3210,140 @@ def super_admin():
         reports.sort(key=lambda x: x.get('timestamp', ''), reverse=True)
 
         # ------------------------------------------
-        # 1. ACCURATE REVENUE CALCULATION
+        # 1. ACCURATE REVENUE, USER GROWTH & PACKAGE ANALYTICS
         # ------------------------------------------
+        from app.subscription_service import SUBSCRIPTION_PLANS
+
         now = datetime.now(EAT)
         current_year = now.year
-        
+        current_month_idx = now.month - 1  # 0-based index
+        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        current_month_abbr = months[current_month_idx]
+
         monthly_b2b = [0] * 12
         monthly_student_rev = [0] * 12
+        growth_chart_data = [0] * 12
         accounted_uids = set()
+
+        FREE_PASS_PACKAGES = {
+            'welcome_free_pass_1day', 'profile_completion_pass', 'sponsored_partner_pass',
+            'referral_vip_reward', 'promo', 'free_trial', 'free_pass', 'welcome',
+            'lucky_spin_reward'
+        }
+
+        PACKAGE_COLORS = {
+            'daily': '#38bdf8',
+            'weekly': '#a855f7',
+            'monthly': '#10b981',
+            'semester': '#f59e0b',
+            'duo': '#ec4899',
+            'weekend': '#6366f1',
+            'micro_1bob': '#14b8a6',
+            'night_owl': '#8b5cf6',
+            'rush_3hr': '#f97316',
+            'pay_per_match': '#eab308',
+            'premium': '#0ea5e9',
+            'gold': '#facc15',
+            'diamond': '#60a5fa',
+        }
+
+        def _parse_iso_dt(ts_val):
+            if not ts_val:
+                return None
+            try:
+                dt = datetime.fromisoformat(str(ts_val).replace('Z', '+00:00'))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=EAT)
+                else:
+                    dt = dt.astimezone(EAT)
+                return dt
+            except Exception:
+                return None
+
+        def _normalize_pkg(raw_pkg, amount=None):
+            pkg = str(raw_pkg or '').strip().lower()
+            if pkg == 'duo_shared':
+                pkg = 'duo'
+            if pkg in SUBSCRIPTION_PLANS:
+                return pkg
+            if pkg in ('premium', 'gold', 'diamond'):
+                return pkg
+            # Infer from amount when legacy records lack package key
+            try:
+                amt_val = int(float(amount or 0))
+            except Exception:
+                amt_val = 0
+            amount_map = {
+                1: 'micro_1bob',
+                2: 'rush_3hr',
+                3: 'night_owl',
+                5: 'daily',
+                10: 'weekend',
+                20: 'weekly',
+                50: 'monthly',
+                70: 'duo',
+                120: 'semester',
+                180: 'semester',
+            }
+            if amt_val in amount_map and not pkg:
+                return amount_map[amt_val]
+            return pkg or 'premium'
+
+        def _get_pkg_meta(pkg_key):
+            if pkg_key in SUBSCRIPTION_PLANS:
+                p_info = SUBSCRIPTION_PLANS[pkg_key]
+                return {
+                    'id': pkg_key,
+                    'name': p_info.get('name', pkg_key.title()),
+                    'price': int(p_info.get('amount', 0) or 0),
+                    'badge': p_info.get('badge', ''),
+                    'color': PACKAGE_COLORS.get(pkg_key, '#38bdf8'),
+                    'is_legacy': False
+                }
+            legacy_meta = {
+                'premium': ('Legacy Premium', 50, 'Classic 50 KSH Plan'),
+                'gold': ('Gold Tier', 50, 'Classic Plan'),
+                'diamond': ('Diamond VIP', 50, 'VIP Tier'),
+            }
+            label, price, badge = legacy_meta.get(pkg_key, (pkg_key.replace('_', ' ').title(), 50, 'Plan'))
+            return {
+                'id': pkg_key,
+                'name': label,
+                'price': price,
+                'badge': badge,
+                'color': PACKAGE_COLORS.get(pkg_key, '#94a3b8'),
+                'is_legacy': True
+            }
+
+        # Seed tracker for all 10 active subscription plans so Super Admin always sees the full catalog
+        pkg_tracker = {}
+        for plan_id in SUBSCRIPTION_PLANS.keys():
+            meta = _get_pkg_meta(plan_id)
+            pkg_tracker[plan_id] = {
+                **meta,
+                'tx_count_all': 0,
+                'tx_rev_all': 0,
+                'tx_count_month': 0,
+                'tx_rev_month': 0,
+                'active_users': 0,
+                'monthly_rev': [0] * 12,
+                'monthly_count': [0] * 12,
+            }
+
+        def _ensure_pkg_bucket(pkg_key):
+            if pkg_key not in pkg_tracker:
+                meta = _get_pkg_meta(pkg_key)
+                pkg_tracker[pkg_key] = {
+                    **meta,
+                    'tx_count_all': 0,
+                    'tx_rev_all': 0,
+                    'tx_count_month': 0,
+                    'tx_rev_month': 0,
+                    'active_users': 0,
+                    'monthly_rev': [0] * 12,
+                    'monthly_count': [0] * 12,
+                }
+            return pkg_tracker[pkg_key]
 
         # A. From Pending Payments (Success Logs)
         if isinstance(pending_payments, dict):
@@ -3225,74 +3351,102 @@ def super_admin():
                 if isinstance(tx, dict) and tx.get('status') == 'success':
                     u_id = tx.get('user_id')
                     ts = tx.get('created_at') or tx.get('timestamp')
-                    if ts:
-                        try:
-                            dt = datetime.fromisoformat(ts)
-                            if dt.year == current_year:
-                                m_idx = dt.month - 1
-                                amt = int(tx.get('amount', 0))
-                                if tx.get('role') == 'business':
-                                    monthly_b2b[m_idx] += amt or 2000
-                                else:
-                                    # Students usually 50, but we use 'amt' if it's there
-                                    monthly_student_rev[m_idx] += amt or 50
-                                    if u_id: accounted_uids.add(u_id)
-                        except: pass
+                    dt = _parse_iso_dt(ts)
+                    try:
+                        amt = int(float(tx.get('amount') if tx.get('amount') is not None else 0))
+                    except Exception:
+                        amt = 0
 
-        # B. From Profiles (Fallback for active 'is_paid' users without logs)
-        FREE_PASS_PACKAGES = {
-            'welcome_free_pass_1day', 'profile_completion_pass', 'sponsored_partner_pass',
-            'referral_vip_reward', 'gold', 'promo', 'free_trial', 'free_pass', 'welcome'
-        }
+                    if tx.get('role') == 'business':
+                        if dt and dt.year == current_year:
+                            monthly_b2b[dt.month - 1] += amt or 2000
+                    else:
+                        pkg_key = _normalize_pkg(tx.get('package') or tx.get('plan'), amt)
+                        if amt <= 0:
+                            amt = _get_pkg_meta(pkg_key)['price'] or 50
+                        bucket = _ensure_pkg_bucket(pkg_key)
+                        bucket['tx_count_all'] += 1
+                        bucket['tx_rev_all'] += amt
+
+                        if dt and dt.year == current_year:
+                            m_idx = dt.month - 1
+                            monthly_student_rev[m_idx] += amt
+                            bucket['monthly_rev'][m_idx] += amt
+                            bucket['monthly_count'][m_idx] += 1
+                            if m_idx == current_month_idx:
+                                bucket['tx_count_month'] += 1
+                                bucket['tx_rev_month'] += amt
+                        if u_id:
+                            accounted_uids.add(u_id)
+
+        # B. From Profiles (User Growth Trend + Active Package Counts + Revenue Fallback)
         if isinstance(all_profiles, dict):
             for u_id, p in all_profiles.items():
-                if not isinstance(p, dict) or not p.get('is_paid') or u_id in accounted_uids:
+                if not isinstance(p, dict):
                     continue
-                receipt = str(p.get('last_payment_receipt') or '').strip().upper()
-                package = str(p.get('subscription_package') or '').strip().lower()
 
-                # Strictly exclude free passes and accounts with no real payment receipt
+                # Real monthly user growth (new signups in current year)
+                c_dt = _parse_iso_dt(p.get('created_at'))
+                if c_dt and c_dt.year == current_year:
+                    growth_chart_data[c_dt.month - 1] += 1
+
+                if not p.get('is_paid'):
+                    continue
+
+                receipt = str(p.get('last_payment_receipt') or '').strip().upper()
+                raw_pkg = str(p.get('subscription_package') or p.get('last_payment_plan') or '').strip().lower()
+
                 is_free_promo = (
-                    not receipt or
-                    package in FREE_PASS_PACKAGES or
-                    any(k in package for k in ['free', 'promo', 'welcome']) or
+                    raw_pkg in FREE_PASS_PACKAGES or
+                    any(k in raw_pkg for k in ['free', 'promo', 'welcome', 'spin', 'gift']) or
                     any(k in receipt for k in ['PROMO', 'INVITE', 'FREE', 'GIFT', 'TRIAL'])
                 )
 
-                if not is_free_promo:
-                    ts = p.get('last_payment_at') or p.get('created_at')
-                    if ts:
-                        try:
-                            dt = datetime.fromisoformat(ts)
-                            if dt.year == current_year:
-                                m_idx = dt.month - 1
-                                monthly_student_rev[m_idx] += 50
-                        except: pass
+                if not is_free_promo and receipt:
+                    # Check if not expired so active_users reflects current paid subscribers
+                    exp_dt = _parse_iso_dt(p.get('subscription_expiry'))
+                    is_currently_active = (exp_dt is None) or (exp_dt > now)
+                    norm_pkg = _normalize_pkg(raw_pkg)
+                    if is_currently_active:
+                        _ensure_pkg_bucket(norm_pkg)['active_users'] += 1
 
-        # C. From Ledger & Sponsor Room Payments (B2B primary ledger)
+                    # Revenue fallback if user has paid receipt but no entry in pending_payments
+                    if u_id not in accounted_uids:
+                        ts = p.get('last_payment_at') or p.get('created_at')
+                        dt = _parse_iso_dt(ts)
+                        fallback_amt = _get_pkg_meta(norm_pkg)['price'] or 50
+                        bucket = _ensure_pkg_bucket(norm_pkg)
+                        bucket['tx_count_all'] += 1
+                        bucket['tx_rev_all'] += fallback_amt
+                        if dt and dt.year == current_year:
+                            m_idx = dt.month - 1
+                            monthly_student_rev[m_idx] += fallback_amt
+                            bucket['monthly_rev'][m_idx] += fallback_amt
+                            bucket['monthly_count'][m_idx] += 1
+                            if m_idx == current_month_idx:
+                                bucket['tx_count_month'] += 1
+                                bucket['tx_rev_month'] += fallback_amt
+
+        # C. From Ledger (B2B primary ledger — exclude student_subscription already in pending_payments)
         temp_ledger_b2b = [0] * 12
         if isinstance(ledger_data, dict):
             for tx in ledger_data.values():
-                if isinstance(tx, dict) and tx.get('status') == 'Completed':
+                if isinstance(tx, dict) and tx.get('status') == 'Completed' and tx.get('type') != 'student_subscription':
                     try:
-                        amount = int(tx.get('amount', 0))
-                        ts = tx.get('timestamp')
-                        if ts:
-                            dt = datetime.fromisoformat(ts)
-                            if dt.year == current_year:
-                                temp_ledger_b2b[dt.month - 1] += amount
-                    except: pass
-        
-        # B2B is configured as free for sponsors/businesses per platform model
-        # (Sponsor room access is promotional/free, so B2B revenue = 0)
+                        amount = int(float(tx.get('amount') or 0))
+                        dt = _parse_iso_dt(tx.get('timestamp'))
+                        if dt and dt.year == current_year:
+                            temp_ledger_b2b[dt.month - 1] += amount
+                    except Exception:
+                        pass
+
         for i in range(12):
-            monthly_b2b[i] = temp_ledger_b2b[i]  # only ledger entries if any, otherwise 0
+            monthly_b2b[i] = temp_ledger_b2b[i]
 
         # -------------------------------------------------------
         # HEADLINE CARD: current month totals only
         # The monthly breakdown list still shows full history.
         # -------------------------------------------------------
-        current_month_idx = now.month - 1  # 0-based index
         student_revenue = monthly_student_rev[current_month_idx]
         b2b_revenue     = monthly_b2b[current_month_idx]
         total_revenue   = student_revenue + b2b_revenue
@@ -3301,16 +3455,12 @@ def super_admin():
         # 1.2 MANUAL OVERRIDES (current month only)
         # ------------------------------------------
         diff = 0
-
-        # Check for Manual Overrides in Firebase
         manual_overrides = db.reference('system_settings/manual_revenue_overrides').get() or {}
 
         if isinstance(manual_overrides, dict) and manual_overrides.get('active'):
-            # Offsets are applied to the current-month totals
             total_revenue   += int(manual_overrides.get('revenue_offset', 0))
             student_revenue += int(manual_overrides.get('student_revenue_offset', 0))
 
-            # Map monthly overrides into the arrays for the chart & breakdown
             monthly_overrides = manual_overrides.get('monthly', {})
             if isinstance(monthly_overrides, dict):
                 for m_idx_str, data in monthly_overrides.items():
@@ -3319,15 +3469,14 @@ def super_admin():
                         if 0 <= idx < 12:
                             monthly_student_rev[idx] = int(data.get('student', 0))
                             monthly_b2b[idx] = int(data.get('b2b', 0))
-                    except: pass
+                    except Exception:
+                        pass
 
         # Prepare Monthly Data for UI & Chart
-        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         revenue_chart_data = [monthly_student_rev[i] + monthly_b2b[i] for i in range(12)]
-        growth_chart_data = [0] * 12
-        
+
         monthly_revenue_details = []
-        for i in range(3, 12): # April to Dec
+        for i in range(3, 12):  # April to Dec
             s_rev = monthly_student_rev[i]
             b_rev = monthly_b2b[i]
             if s_rev > 0 or b_rev > 0:
@@ -3338,12 +3487,46 @@ def super_admin():
                     'total': s_rev + b_rev
                 })
 
+        # Build sorted package breakdown list & chart payload
+        total_pkg_rev_all = sum(v['tx_rev_all'] for v in pkg_tracker.values()) or 0
+        total_pkg_subs_all = sum(v['tx_count_all'] for v in pkg_tracker.values()) or 0
+        total_active_pkg_users = sum(v['active_users'] for v in pkg_tracker.values()) or 0
+
+        package_stats = []
+        for p_item in pkg_tracker.values():
+            p_copy = dict(p_item)
+            p_copy['rev_share_pct'] = round((p_copy['tx_rev_all'] / total_pkg_rev_all) * 100, 1) if total_pkg_rev_all > 0 else 0.0
+            package_stats.append(p_copy)
+
+        # Sort: revenue desc, then count desc, then price asc (so core plans stay cleanly ordered when 0)
+        package_stats.sort(key=lambda x: (-x['tx_rev_all'], -x['tx_count_all'], x['price']))
+        top_package = next((p for p in package_stats if p['tx_count_all'] > 0), package_stats[0] if package_stats else None)
+
+        package_chart_data = {
+            'months': months,
+            'packages': [
+                {
+                    'id': p['id'],
+                    'name': p['name'],
+                    'price': p['price'],
+                    'color': p['color'],
+                    'total_rev': p['tx_rev_all'],
+                    'total_count': p['tx_count_all'],
+                    'month_rev': p['tx_rev_month'],
+                    'month_count': p['tx_count_month'],
+                    'active_users': p['active_users'],
+                    'monthly_rev': p['monthly_rev'],
+                    'monthly_count': p['monthly_count'],
+                }
+                for p in package_stats
+            ]
+        }
+
         # ------------------------------------------
-        # 1.5 TRANSACTION HISTORY (SHOW THE DATES)
+        # 1.5 TRANSACTION HISTORY (SHOW THE DATES + PACKAGE)
         # ------------------------------------------
         all_transactions = []
-        
-        # Add Balance Sync Adjustment if needed to the history list
+
         if diff > 0:
             all_transactions.append({
                 'id': 'BAL_SYNC',
@@ -3351,51 +3534,66 @@ def super_admin():
                 'user': 'Account Balance Sync',
                 'amount': diff,
                 'type': 'Adjustment',
+                'package': 'system',
+                'package_label': 'Balance Sync',
                 'method': 'System'
             })
-        
-        # Collect Student Transactions from Success Logs
+
         if isinstance(pending_payments, dict):
             for pid, tx in pending_payments.items():
                 if isinstance(tx, dict) and tx.get('status') == 'success':
-                    ts = tx.get('created_at') or tx.get('timestamp')
+                    ts = tx.get('created_at') or tx.get('timestamp') or ''
                     u_id = tx.get('user_id')
                     u_name = "Unknown Student"
                     if u_id and isinstance(all_profiles, dict):
-                        u_name = all_profiles.get(u_id, {}).get('name', 'Unknown Student')
-                    
-                    amt = int(tx.get('amount', 50))
+                        prof_entry = all_profiles.get(u_id)
+                        if isinstance(prof_entry, dict):
+                            u_name = prof_entry.get('name', 'Unknown Student')
+
+                    try:
+                        amt = int(float(tx.get('amount') if tx.get('amount') is not None else 50))
+                    except Exception:
+                        amt = 50
+                    is_b2b = tx.get('role') == 'business'
+                    pkg_key = 'b2b' if is_b2b else _normalize_pkg(tx.get('package') or tx.get('plan'), amt)
+                    pkg_label = 'B2B Venue' if is_b2b else _get_pkg_meta(pkg_key)['name']
                     all_transactions.append({
                         'id': pid,
-                        'date': ts,
+                        'date': str(ts),
                         'user': u_name,
                         'amount': amt,
-                        'type': 'Student' if tx.get('role') != 'business' else 'B2B',
+                        'type': 'B2B' if is_b2b else 'Student',
+                        'package': pkg_key,
+                        'package_label': pkg_label,
+                        'receipt': tx.get('receipt', ''),
                         'method': 'M-Pesa'
                     })
 
-        # Collect B2B Ledger Transactions
         if isinstance(ledger_data, dict):
             for lid, tx in ledger_data.items():
-                if isinstance(tx, dict) and tx.get('status') == 'Completed':
-                    ts = tx.get('timestamp')
+                if isinstance(tx, dict) and tx.get('status') == 'Completed' and tx.get('type') != 'student_subscription':
+                    ts = tx.get('timestamp') or ''
                     biz_id = tx.get('restaurant_id')
                     biz_name = "Unknown Venue"
                     if biz_id and isinstance(all_restaurants, dict):
-                        biz_name = all_restaurants.get(biz_id, {}).get('business_name', 'Unknown Venue')
-                    
+                        biz_entry = all_restaurants.get(biz_id)
+                        if isinstance(biz_entry, dict):
+                            biz_name = biz_entry.get('business_name', 'Unknown Venue')
+
                     all_transactions.append({
                         'id': lid,
-                        'date': ts,
+                        'date': str(ts),
                         'user': biz_name,
-                        'amount': int(tx.get('amount', 2000)),
+                        'amount': int(float(tx.get('amount') or 2000)),
                         'type': 'B2B',
+                        'package': 'b2b',
+                        'package_label': 'B2B Ledger',
+                        'receipt': '',
                         'method': 'M-Pesa Ledger'
                     })
 
-        # Sort by date (newest first)
-        all_transactions.sort(key=lambda x: x.get('date', ''), reverse=True)
-        recent_transactions = all_transactions[:50] # Show last 50
+        all_transactions.sort(key=lambda x: str(x.get('date') or ''), reverse=True)
+        recent_transactions = all_transactions[:80]  # Show last 80 for filtering by package
 
         # ------------------------------------------
         # 2. TRAFFIC & ENGAGEMENT METRICS (TODAY)
@@ -3842,6 +4040,14 @@ def super_admin():
                                platform_commission_enabled=platform_commission_enabled,
                                platform_commission_pct=platform_commission_pct,
                                current_month_display=curr_month_display,
+                               current_month_abbr=current_month_abbr,
+                               free_access_mode_active=FREE_ACCESS_MODE,
+                               package_stats=package_stats,
+                               package_chart_data=package_chart_data,
+                               total_pkg_rev_all=total_pkg_rev_all,
+                               total_pkg_subs_all=total_pkg_subs_all,
+                               total_active_pkg_users=total_active_pkg_users,
+                               top_package=top_package,
                                chart_labels=months,
                                revenue_chart_data=revenue_chart_data,
                                growth_chart_data=growth_chart_data,
@@ -6827,17 +7033,22 @@ def check_access():
                             'last_payment_receipt': mpesa_receipt
                         })
                     else:
-                        expiry_date = (datetime.now(EAT) + timedelta(days=30)).isoformat()
-                        package_name = 'gold'
+                        package_name = 'daily'
                         if payment_status and isinstance(payment_status, dict):
-                            package_name = payment_status.get('package', 'gold')
+                            package_name = payment_status.get('package') or payment_status.get('plan') or 'daily'
 
-                        user_ref.update({
-                            'is_paid': True,
-                            'subscription_package': package_name,
-                            'subscription_expiry': expiry_date,
-                            'last_payment_receipt': mpesa_receipt
-                        })
+                        try:
+                            from app.subscription_service import activate_user_subscription
+                            activate_user_subscription(user_id, package_name, mpesa_receipt, payment_status)
+                        except Exception as _act_err:
+                            logger.warning(f"check_access fallback activation for {user_id}: {_act_err}")
+                            expiry_date = (datetime.now(EAT) + timedelta(days=30)).isoformat()
+                            user_ref.update({
+                                'is_paid': True,
+                                'subscription_package': package_name,
+                                'subscription_expiry': expiry_date,
+                                'last_payment_receipt': mpesa_receipt
+                            })
 
                     pending_ref.update({'status': 'success', 'receipt': mpesa_receipt})
                     logger.info(f"✅ ACTIVE ACTIVATION: {user_id} ({role}) confirmed paid.")

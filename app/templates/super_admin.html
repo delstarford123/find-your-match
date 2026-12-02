@@ -5043,13 +5043,6 @@
 
 
             });
-
-
-
-
-
-
-
         }
 
 
@@ -5155,13 +5148,6 @@
 
 
             });
-
-
-
-
-
-
-
         }
 
 
@@ -5855,52 +5841,30 @@
 
 
 
-                            <div
-                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-
-
-
-
-
-
-
-                                <div class="m-title" style="margin-bottom:0;">💰 This Month's Revenue</div>
-
-
-
-
-
-
-
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap;">
+                                <div class="m-title" style="margin-bottom:0;">💰 This Month's Revenue ({{ current_month_abbr | default('Dec') }})</div>
                                 <button onclick="openRevenueModal()"
                                     style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56,189,248,0.4); color: #38bdf8; padding: 4px 9px; border-radius: 6px; font-size: 10px; cursor: pointer; font-weight: 800; font-family: inherit; white-space:nowrap;">CORRECT</button>
-
-
-
-
-
-
-
                             </div>
 
+                            <div style="margin-bottom: 6px;">
+                                {% if free_access_mode_active %}
+                                <span style="display: inline-flex; align-items: center; gap: 5px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">
+                                    ● FREE_ACCESS_MODE=true (AdSense Review)
+                                </span>
+                                {% else %}
+                                <span style="display: inline-flex; align-items: center; gap: 5px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">
+                                    💳 PAID PACKAGES ACTIVE
+                                </span>
+                                {% endif %}
+                            </div>
 
+                            <div class="m-value"><span>KSH</span> <span class="format-num">{{ total_revenue | default(0) }}</span></div>
 
-
-
-
-
-                            <div class="m-value"><span>KSH</span> <span class="format-num">{{ total_revenue | default(0)
-                                    }}</span></div>
-
-
-
-
-
-
-
-                            <div class="m-sub">B2B: <span class="format-num" style="color:#38bdf8;">{{ b2b_revenue
-                                    }}</span> &nbsp;|&nbsp; Student: <span class="format-num" style="color:#38bdf8;">{{
-                                    student_revenue }}</span></div>
+                            <div class="m-sub">B2B: <span class="format-num" style="color:#38bdf8;">{{ b2b_revenue }}</span> &nbsp;|&nbsp; Student: <span class="format-num" style="color:#38bdf8;">{{ student_revenue }}</span></div>
+                            {% if free_access_mode_active and total_revenue == 0 %}
+                            <div style="font-size: 10.5px; color: #64748b; margin-top: 4px;">Students access VIP free while <code style="color:#94a3b8;">FREE_ACCESS_MODE=true</code>. Package revenue resumes once set to <code style="color:#94a3b8;">false</code>.</div>
+                            {% endif %}
 
 
 
@@ -7037,317 +7001,173 @@
 
 
                         <canvas id="revenueGrowthChart" style="height: calc(100% - 44px); width:100%;"></canvas>
-
-
-
-
-
-
-
                     </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    <!-- RECENT TRANSACTIONS AUDIT LOG — Dashboard only -->
-
-
-
-
-
-
-
-                    <h3 class="section-title animate-up delay-2">
-
-
-
-
-
-
-
-                        <span>💸 Recent Transactions <span
-                                style="color:#475569; font-size:13px; font-weight:500;">(Audit Log)</span></span>
-
-
-
-
-
-
-
-                        <span class="badge badge-green" style="font-size:10px; animation: pulse-neon 2s infinite;">●
-                            Live</span>
-
-
-
-
-
-
-
-                    </h3>
-
-
-
-
-
-
-
-                    <div class="animate-up delay-2" style="margin-bottom: 40px;">
-
-
-
-
-
-
-
-                        <div class="tx-table-wrap">
-
-
-
-
-
-
-
-                            <table class="tx-table">
-
-
-
-
-
-
-
-                                <thead>
-
-
-
-
-
-
-
-                                    <tr>
-
-
-
-
-
-
-
-                                        <th>Date &amp; Time</th>
-
-
-
-
-
-
-
-                                        <th>User / Merchant</th>
-
-
-
-
-
-
-
-                                        <th>Amount</th>
-
-
-
-
-
-
-
-                                        <th>Type</th>
-
-
-
-
-
-
-
-                                        <th>Status</th>
-
-
-
-
-
-
-
-                                    </tr>
-
-
-
-
-
-
-
-                                </thead>
-
-
-
-
-
-
-
-                                <tbody>
-
-
-
-
-
-
-
-                                    {% for tx in recent_transactions %}
-
-
-
-
-
-
-
-                                    <tr>
-
-
-
-
-
-
-
-                                        <td style="color:#64748b; white-space:nowrap; font-size:12px;">{{ tx.date |
-                                            truncate(19, True, '') }}</td>
-
-
-
-
-
-
-
-                                        <td style="font-weight: 700; color: white;">{{ tx.user }}</td>
-
-
-
-
-
-
-
-                                        <td style="color: #38bdf8; font-weight: 900;">KSH {{ tx.amount }}</td>
-
-
-
-
-
-
-
-                                        <td><span
-                                                class="badge {% if tx.type == 'B2B' %}badge-purple{% else %}badge-blue{% endif %}"
-                                                style="font-size: 10px;">{{ tx.type }}</span></td>
-
-
-
-
-
-
-
-                                        <td><span class="badge badge-green" style="font-size: 10px;">✅ SUCCESS</span>
-                                        </td>
-
-
-
-
-
-
-
-                                    </tr>
-
-
-
-
-
-
-
-                                    {% endfor %}
-
-
-
-
-
-
-
-                                    {% if not recent_transactions %}
-
-
-
-
-
-
-
-                                    <tr>
-
-
-
-
-
-
-
-                                        <td colspan="5"
-                                            style="padding: 40px; text-align: center; color: #334155; font-style: italic; font-size:13px;">
-                                            No recent successful transactions found.</td>
-
-
-
-
-
-
-
-                                    </tr>
-
-
-
-
-
-
-
+                    <!-- SUBSCRIPTION PACKAGES ANALYTICS & CHARTS -->
+                    <div class="animate-up delay-2" style="background: linear-gradient(135deg, #0F172A 0%, #0a1628 100%); border: 1px solid rgba(56, 189, 248, 0.14); border-radius: 20px; padding: 24px; margin-bottom: 32px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;">
+                                    <span style="font-size: 16px; font-weight: 900; color: #f8fafc;">📦 Subscriptions &amp; Revenue Per Package</span>
+                                    {% if free_access_mode_active %}
+                                    <span class="badge" style="background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); font-size: 10px;">● FREE_ACCESS_MODE=true</span>
+                                    {% else %}
+                                    <span class="badge" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); font-size: 10px;">💳 PAID MODE LIVE</span>
                                     {% endif %}
-
-
-
-
-
-
-
-                                </tbody>
-
-
-
-
-
-
-
-                            </table>
-
-
-
-
-
-
-
+                                </div>
+                                <p style="color: #64748b; font-size: 12px; margin: 0;">
+                                    Live breakdown across all 10 student subscription plans &amp; historical tiers. Automatically updates on every M-Pesa package checkout.
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <button type="button" id="pkgBtnRev" onclick="switchPackageChartMode('revenue')" style="background: #38bdf8; color: #0f172a; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;">💰 Revenue by Package</button>
+                                <button type="button" id="pkgBtnCount" onclick="switchPackageChartMode('count')" style="background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">👥 Subs Count</button>
+                                <button type="button" id="pkgBtnMonthly" onclick="switchPackageChartMode('monthly')" style="background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">📈 Monthly Trend</button>
+                            </div>
                         </div>
 
+                        <!-- Package Summary Mini KPIs -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.16); border-radius: 12px; padding: 12px 14px;">
+                                <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase;">All-Time Package Rev</div>
+                                <div style="font-size: 20px; font-weight: 900; color: #38bdf8; margin-top: 4px;">KSH <span class="format-num">{{ total_pkg_rev_all | default(0) }}</span></div>
+                            </div>
+                            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(168, 85, 247, 0.16); border-radius: 12px; padding: 12px 14px;">
+                                <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase;">Total Paid Checkouts</div>
+                                <div style="font-size: 20px; font-weight: 900; color: #c084fc; margin-top: 4px;"><span class="format-num">{{ total_pkg_subs_all | default(0) }}</span></div>
+                            </div>
+                            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(16, 185, 129, 0.16); border-radius: 12px; padding: 12px 14px;">
+                                <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase;">Active Paid Subscribers</div>
+                                <div style="font-size: 20px; font-weight: 900; color: #34d399; margin-top: 4px;"><span class="format-num">{{ total_active_pkg_users | default(0) }}</span></div>
+                            </div>
+                            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; padding: 12px 14px;">
+                                <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase;">Top Package</div>
+                                <div style="font-size: 15px; font-weight: 900; color: #fbbf24; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ top_package.name if top_package else 'None Yet' }}
+                                </div>
+                            </div>
+                        </div>
 
+                        <!-- Dual Chart Grid: Main Package Chart + Revenue Share Doughnut -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 22px;">
+                            <div style="background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 16px; height: 290px;">
+                                <canvas id="packageAnalyticsChart" style="width: 100%; height: 100%;"></canvas>
+                            </div>
+                            <div style="background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 16px; height: 290px; display: flex; flex-direction: column;">
+                                <div style="font-size: 12px; font-weight: 800; color: #cbd5e1; margin-bottom: 8px;">🍩 Revenue Share by Package</div>
+                                <div style="flex: 1; position: relative; min-height: 0;">
+                                    <canvas id="packageShareChart" style="width: 100%; height: 100%;"></canvas>
+                                </div>
+                            </div>
+                        </div>
 
+                        <!-- Per-Package Breakdown Table -->
+                        <div class="tx-table-wrap" style="max-height: 380px; overflow-y: auto;">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Subscription Package</th>
+                                        <th>Rate</th>
+                                        <th>This Month ({{ current_month_abbr | default('Dec') }})</th>
+                                        <th>All-Time Subs</th>
+                                        <th>All-Time Revenue</th>
+                                        <th>Active Users</th>
+                                        <th>Share</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pkg in package_stats %}
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ pkg.color }}; flex-shrink: 0;"></span>
+                                                <div>
+                                                    <div style="font-weight: 800; color: #f8fafc; font-size: 13px;">{{ pkg.name }}</div>
+                                                    {% if pkg.badge %}
+                                                    <div style="font-size: 10px; color: #64748b;">{{ pkg.badge }}</div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td style="font-weight: 700; color: #94a3b8;">KSH {{ pkg.price }}</td>
+                                        <td>
+                                            <span style="font-weight: 800; color: {% if pkg.tx_rev_month > 0 %}#34d399{% else %}#64748b{% endif %};">{{ pkg.tx_count_month }}</span>
+                                            <span style="font-size: 11px; color: #64748b;">(KSH {{ pkg.tx_rev_month }})</span>
+                                        </td>
+                                        <td style="font-weight: 800; color: #e2e8f0;">{{ pkg.tx_count_all }}</td>
+                                        <td style="font-weight: 900; color: #38bdf8;">KSH {{ pkg.tx_rev_all }}</td>
+                                        <td>
+                                            <span class="badge {% if pkg.active_users > 0 %}badge-green{% else %}badge-blue{% endif %}" style="font-size: 10px;">
+                                                {{ pkg.active_users }} active
+                                            </span>
+                                        </td>
+                                        <td style="min-width: 90px;">
+                                            <div style="display: flex; align-items: center; gap: 6px;">
+                                                <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden;">
+                                                    <div style="width: {{ pkg.rev_share_pct }}%; height: 100%; background: {{ pkg.color }};"></div>
+                                                </div>
+                                                <span style="font-size: 10px; color: #94a3b8; font-weight: 700;">{{ pkg.rev_share_pct }}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
 
+                    <!-- RECENT TRANSACTIONS AUDIT LOG — Dashboard only -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                        <h3 class="section-title animate-up delay-2" style="margin: 0;">
+                            <span>💸 Recent Transactions <span style="color:#475569; font-size:13px; font-weight:500;">(Audit Log)</span></span>
+                            <span class="badge badge-green" style="font-size:10px; animation: pulse-neon 2s infinite;">● Live</span>
+                        </h3>
+                        <select id="txPackageFilter" onchange="filterTransactionsByPackage()" style="background: #0F172A; color: #e2e8f0; border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; outline: none; cursor: pointer;">
+                            <option value="all">All Packages ({{ recent_transactions | length }})</option>
+                            {% for pkg in package_stats %}
+                            <option value="{{ pkg.id }}">{{ pkg.name }} (KSH {{ pkg.price }})</option>
+                            {% endfor %}
+                            <option value="b2b">B2B Venue</option>
+                        </select>
+                    </div>
 
-
-
+                    <div class="animate-up delay-2" style="margin-bottom: 40px;">
+                        <div class="tx-table-wrap">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date &amp; Time</th>
+                                        <th>User / Merchant</th>
+                                        <th>Package</th>
+                                        <th>Amount</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for tx in recent_transactions %}
+                                    <tr class="tx-audit-row" data-pkg="{{ tx.package | default('premium') }}">
+                                        <td style="color:#64748b; white-space:nowrap; font-size:12px;">{{ (tx.date or '') | truncate(19, True, '') }}</td>
+                                        <td style="font-weight: 700; color: white;">{{ tx.user }}</td>
+                                        <td>
+                                            <span class="badge" style="background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.25); font-size: 10px;">
+                                                {{ tx.package_label | default('Subscription') }}
+                                            </span>
+                                        </td>
+                                        <td style="color: #38bdf8; font-weight: 900;">KSH {{ tx.amount }}</td>
+                                        <td><span class="badge {% if tx.type == 'B2B' %}badge-purple{% else %}badge-blue{% endif %}" style="font-size: 10px;">{{ tx.type }}</span></td>
+                                        <td><span class="badge badge-green" style="font-size: 10px;">✅ SUCCESS</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if not recent_transactions %}
+                                    <tr>
+                                        <td colspan="6" style="padding: 40px; text-align: center; color: #334155; font-style: italic; font-size:13px;">
+                                            No recent successful transactions found.</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
 
@@ -21276,14 +21096,164 @@
 
 
             });
-
-
-
-
-
-
-
         }
+
+    // --- 1B. PACKAGE ANALYTICS CHARTS & TRANSACTION FILTER ---
+    const PACKAGE_CHART_DATA = {{ package_chart_data | default({'months': [], 'packages': []}) | tojson | safe }};
+    let packageAnalyticsChart = null;
+    let packageShareChart = null;
+    let currentPkgChartMode = 'revenue';
+
+    function switchPackageChartMode(mode) {
+        currentPkgChartMode = mode;
+        const btns = {
+            revenue: document.getElementById('pkgBtnRev'),
+            count: document.getElementById('pkgBtnCount'),
+            monthly: document.getElementById('pkgBtnMonthly')
+        };
+        Object.entries(btns).forEach(([k, btn]) => {
+            if (!btn) return;
+            if (k === mode) {
+                btn.style.background = '#38bdf8';
+                btn.style.color = '#0f172a';
+                btn.style.border = 'none';
+            } else {
+                btn.style.background = 'rgba(255,255,255,0.06)';
+                btn.style.color = '#cbd5e1';
+                btn.style.border = '1px solid rgba(255,255,255,0.12)';
+            }
+        });
+        renderMainPackageChart(mode);
+    }
+
+    function renderMainPackageChart(mode) {
+        const canvas = document.getElementById('packageAnalyticsChart');
+        if (!canvas || !PACKAGE_CHART_DATA || !Array.isArray(PACKAGE_CHART_DATA.packages)) return;
+        if (packageAnalyticsChart) packageAnalyticsChart.destroy();
+
+        const ctx = canvas.getContext('2d');
+        const pkgs = PACKAGE_CHART_DATA.packages;
+
+        if (mode === 'monthly') {
+            const activePkgs = pkgs.filter(p => (p.total_count || 0) > 0 || !['premium', 'gold', 'diamond'].includes(p.id));
+            const datasets = activePkgs.slice(0, 8).map(p => ({
+                label: p.name,
+                data: p.monthly_rev || [],
+                backgroundColor: p.color,
+                borderRadius: 4,
+                stack: 'revStack'
+            }));
+            packageAnalyticsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: PACKAGE_CHART_DATA.months || [],
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10, weight: '700' } } },
+                        tooltip: {
+                            backgroundColor: 'rgba(11,17,32,0.95)',
+                            callbacks: {
+                                label: c => ` ${c.dataset.label}: KSH ${Number(c.parsed.y || 0).toLocaleString()}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { color: '#64748b', font: { size: 10, weight: '700' } } },
+                        y: { stacked: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { size: 10 }, callback: v => 'KSH ' + v } }
+                    }
+                }
+            });
+            return;
+        }
+
+        const isCount = (mode === 'count');
+        packageAnalyticsChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: pkgs.map(p => p.name),
+                datasets: [{
+                    label: isCount ? 'Paid Subscriptions' : 'Revenue (KSH)',
+                    data: pkgs.map(p => isCount ? (p.total_count || 0) : (p.total_rev || 0)),
+                    backgroundColor: pkgs.map(p => p.color),
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(11,17,32,0.95)',
+                        callbacks: {
+                            label: c => isCount
+                                ? ` ${c.parsed.y} paid checkouts`
+                                : ` KSH ${Number(c.parsed.y || 0).toLocaleString()}`
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10, weight: '700' }, maxRotation: 35, minRotation: 20 } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', font: { size: 10 }, precision: 0 } }
+                }
+            }
+        });
+    }
+
+    function initPackageCharts() {
+        renderMainPackageChart(currentPkgChartMode);
+
+        const shareCanvas = document.getElementById('packageShareChart');
+        if (!shareCanvas || !PACKAGE_CHART_DATA || !Array.isArray(PACKAGE_CHART_DATA.packages)) return;
+        if (packageShareChart) packageShareChart.destroy();
+
+        const nonZero = PACKAGE_CHART_DATA.packages.filter(p => (p.total_rev || 0) > 0);
+        const listToPlot = nonZero.length > 0 ? nonZero : PACKAGE_CHART_DATA.packages.slice(0, 4);
+        const values = nonZero.length > 0 ? listToPlot.map(p => p.total_rev) : listToPlot.map(() => 1);
+
+        packageShareChart = new Chart(shareCanvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: listToPlot.map(p => p.name),
+                datasets: [{
+                    data: values,
+                    backgroundColor: listToPlot.map(p => p.color),
+                    borderColor: '#0F172A',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10, weight: '700' } } },
+                    tooltip: {
+                        backgroundColor: 'rgba(11,17,32,0.95)',
+                        callbacks: {
+                            label: c => nonZero.length > 0
+                                ? ` ${c.label}: KSH ${Number(c.parsed || 0).toLocaleString()}`
+                                : ` ${c.label}: Ready for paid checkout`
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function filterTransactionsByPackage() {
+        const sel = document.getElementById('txPackageFilter');
+        if (!sel) return;
+        const val = sel.value;
+        document.querySelectorAll('.tx-audit-row').forEach(row => {
+            const rowPkg = row.getAttribute('data-pkg') || '';
+            row.style.display = (val === 'all' || rowPkg === val) ? '' : 'none';
+        });
+    }
 
 
 
@@ -21925,21 +21895,8 @@
 
 
     document.addEventListener('DOMContentLoaded', () => {
-
-
-
-
-
-
-
         initChart();
-
-
-
-
-
-
-
+        initPackageCharts();
     });
 
 
@@ -30212,13 +30169,6 @@ Tickets Settled: ${data.disbursed_count}`);
 
 
                 });
-
-
-
-
-
-
-
         }, 2500);
 
 

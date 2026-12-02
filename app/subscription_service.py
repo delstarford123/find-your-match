@@ -47,10 +47,10 @@ SUBSCRIPTION_PLANS = {
         'id': 'semester',
         'name': 'Semester Pass',
         'badge': 'Term Saver 🎓',
-        'amount': 120,
+        'amount': 180,
         'duration_type': 'days',
-        'duration': 90,
-        'desc': 'Full 3-month semester access. Never worry about expiry!'
+        'duration': 120,
+        'desc': 'Full 4-month (120 days) semester access. Never worry about expiry!'
     },
 
     # Section A: Micro-Transactions & On-Demand Passes
