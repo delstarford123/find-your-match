@@ -982,6 +982,7 @@
                 <div class="dropdown">
                     <button class="dropbtn" onclick="toggleDropdown(this)">Campus Life ▾</button>
                     <div class="dropdown-content">
+                        <a href="/harambee" style="color: #059669; font-weight: 800;">🤝 Digital Harambee</a>
                         <a href="/campus-life">📍 Live Hotspots & Events</a>
                         <a href="{{ url_for('campus_gossip') }}">🤫 Anonymous Gossip</a>
                     </div>
@@ -1001,6 +1002,7 @@
 
                 <a href="{{ url_for('auth.logout') }}" class="mobile-auth-btn">Log Out</a>
                 {% else %}
+                <a href="/harambee" style="color: #059669; font-weight: 700;">🤝 Harambee</a>
                 <a href="{{ url_for('auth.login') }}" class="mobile-only-link">Log In</a>
                 <a href="{{ url_for('auth.signup') }}" class="mobile-auth-btn">Sign Up</a>
                 {% endif %}

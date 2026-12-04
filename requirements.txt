@@ -22,6 +22,7 @@ twilio
 pywebpush
 qrcode
 Pillow
+APScheduler
 Flask-Limiter
 
 # ==========================================

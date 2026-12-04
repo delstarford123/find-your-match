@@ -458,6 +458,8 @@ from app.routes.v3.matching import v3_matching_bp
 from app.routes.gamification import gamification_v4_bp
 from app.routes.events import events_bp
 from app.routes.awards import awards_bp
+from app.routes.harambee import harambee_bp
+from app.services.harambee_payouts import init_harambee_scheduler
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(auth_v2_bp)
@@ -471,6 +473,9 @@ app.register_blueprint(events_bp)
 csrf.exempt(events_bp)
 app.register_blueprint(awards_bp, url_prefix='/awards')
 csrf.exempt(awards_bp)
+app.register_blueprint(harambee_bp)
+csrf.exempt(harambee_bp)
+init_harambee_scheduler(app)
 
 @app.route('/awards', methods=['GET'])
 @app.route('/awards/', methods=['GET'])

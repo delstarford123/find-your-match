@@ -1,0 +1,911 @@
+{% extends "base.html" %}
+
+{% block meta %}
+<title>{{ campaign.title }} — Harambee Kenya</title>
+<meta name="description" content="KES {{ '{:,.0f}'.format(campaign.current_amount) }} raised of KES {{ '{:,.0f}'.format(campaign.target_amount) }} ({{ campaign.progress_pct }}%). Support transparently with M-Pesa STK Push, Diaspora Card, or Pledge.">
+<meta property="og:title" content="🙏 Harambee: {{ campaign.title }}">
+<meta property="og:description" content="Raised KES {{ '{:,.0f}'.format(campaign.current_amount) }} / {{ '{:,.0f}'.format(campaign.target_amount) }} ({{ campaign.progress_pct }}%). Verified digital ledger & 1-tap M-Pesa.">
+<meta property="og:image" content="{{ poster_url }}">
+<meta property="og:url" content="{{ public_url }}">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ campaign.title }}">
+<meta name="twitter:image" content="{{ poster_url }}">
+{% endblock %}
+
+{% block content %}
+<style>
+  .hd-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 22px 16px 76px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .hd-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .hd-layout { grid-template-columns: 1fr; }
+  }
+  .hd-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+  }
+  .hd-hero-top {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .hd-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+    object-fit: cover;
+    border: 3px solid #10B981;
+  }
+  .hd-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .hd-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .hd-badge-verif { background: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; }
+  .hd-badge-pend { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+  .hd-badge-emerg { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
+  .hd-badge-cat { background: #0F172A; color: #fff; }
+  .hd-title { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 900; color: #0F172A; margin: 0 0 6px; }
+  .hd-paybill-banner {
+    background: linear-gradient(135deg, #ECFDF5, #F0FDF4);
+    border: 1px solid #86EFAC;
+    border-radius: 14px;
+    padding: 12px 15px;
+    font-size: 13.5px;
+    color: #065F46;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hd-progress-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .hd-bar {
+    height: 13px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .hd-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10B981, #047857);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .hd-stats-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: #475569;
+  }
+  .hd-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #F1F5F9;
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .hd-tab-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 12.5px;
+    color: #475569;
+    cursor: pointer;
+  }
+  .hd-tab-btn.active {
+    background: #fff;
+    color: #047857;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+  .hd-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .hd-field label { font-size: 12.5px; font-weight: 700; color: #334155; }
+  .hd-field input, .hd-field select, .hd-field textarea {
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid #CBD5E1;
+    font-size: 14px;
+    font-family: inherit;
+    background: #F8FAFC;
+  }
+  .hd-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .hd-chip {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #0F172A;
+  }
+  .hd-chip:hover { border-color: #047857; color: #047857; }
+  .hd-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .hd-pay-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 13px;
+    border: none;
+    background: linear-gradient(135deg, #047857, #065F46);
+    color: #fff;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .hd-pay-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .hd-msg-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+  }
+  .hd-msg-box.ok { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; }
+  .hd-msg-box.err { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
+  .hd-ussd-box {
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: 14px;
+    padding: 12px 15px;
+    font-size: 13px;
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .hd-share-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .hd-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #0F172A;
+  }
+  .hd-ledger-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .hd-ledger-item:last-child { border-bottom: none; }
+  .hd-receipt-pill {
+    font-family: monospace;
+    font-size: 11.5px;
+    background: #F1F5F9;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #334155;
+  }
+  .hd-guarantor-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .hd-locked-banner {
+    background: #FEF3C7;
+    border: 1px solid #F59E0B;
+    color: #92400E;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+</style>
+
+<div class="hd-wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+    <a href="/harambee" style="color:#047857;font-weight:700;text-decoration:none;">← All Harambees</a>
+    <a href="/harambee/create" style="color:#0F172A;font-weight:700;text-decoration:none;font-size:13.5px;">+ Start Your Own Harambee</a>
+  </div>
+
+  <div class="hd-layout">
+    <!-- LEFT COLUMN: Story, Progress, Milestones, Subgroups, Updates, Ledger, Accountability -->
+    <div>
+      <div class="hd-card">
+        <div class="hd-hero-top">
+          <img class="hd-avatar" src="{{ campaign.beneficiary_photo_url or '/static/img/icon-512.png' }}" alt="{{ campaign.title }}">
+          <div style="flex:1;min-width:210px;">
+            <div class="hd-badges">
+              <span class="hd-badge hd-badge-cat">{{ campaign.category }}</span>
+              {% if campaign.verification and campaign.verification.status == 'VERIFIED' %}
+              <span class="hd-badge hd-badge-verif">✓ Verified Cause</span>
+              {% elif campaign.verification and campaign.verification.status == 'PENDING' %}
+              <span class="hd-badge hd-badge-pend">📄 Docs Submitted (Review)</span>
+              {% endif %}
+              {% if campaign.is_emergency %}
+              <span class="hd-badge hd-badge-emerg">🚨 Urgent 24–48h</span>
+              {% endif %}
+            </div>
+            <h1 class="hd-title">{{ campaign.title }}</h1>
+            <div style="font-size:13px;color:#64748B;">Organized by <strong>{{ campaign.creator_name }}</strong> • Deadline: <strong>{{ campaign.deadline_eat }}</strong></div>
+          </div>
+        </div>
+
+        {% if campaign.payout_method and campaign.payout_method.type == 'paybill' %}
+        <div class="hd-paybill-banner">
+          <div>
+            🏦 <strong>Direct-to-Institution Payout:</strong>
+            {% if campaign.payout_method.institution_name %}{{ campaign.payout_method.institution_name }} • {% endif %}
+            Paybill <strong>{{ campaign.payout_method.phone_or_paybill }}</strong>
+          </div>
+          <div>Account/Adm Ref: <strong>{{ campaign.payout_method.account_reference }}</strong></div>
+        </div>
+        {% elif campaign.payout_method and campaign.payout_method.type == 'till' %}
+        <div class="hd-paybill-banner">
+          <div>🏪 <strong>Verified Till Payout:</strong> {{ campaign.payout_method.institution_name or 'Merchant Till' }} • Till <strong>{{ campaign.payout_method.phone_or_paybill }}</strong></div>
+        </div>
+        {% endif %}
+
+        <div class="hd-progress-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+            <div>
+              <span style="font-size:1.65rem;font-weight:900;color:#047857;">KES {{ "{:,.0f}".format(campaign.current_amount) }}</span>
+              <span style="font-size:13.5px;color:#64748B;">raised of KES {{ "{:,.0f}".format(campaign.target_amount) }}</span>
+            </div>
+            <strong style="font-size:1.05rem;color:#0F172A;">{{ campaign.progress_pct }}%</strong>
+          </div>
+          <div class="hd-bar">
+            <div class="hd-bar-fill" style="width: {{ campaign.progress_pct }}%;"></div>
+          </div>
+          <div class="hd-stats-row">
+            <span>⚖️ Balance Needed: <strong>KES {{ "{:,.0f}".format(campaign.balance_amount) }}</strong></span>
+            <span>🤝 Pledged: <strong>KES {{ "{:,.0f}".format(pledges_total) }}</strong></span>
+            <span>
+              {% if campaign.status == 'ACTIVE' %}
+              ⏳ <strong id="hd-countdown" data-deadline="{{ campaign.deadline_iso }}">Counting...</strong>
+              {% else %}
+              🔒 Status: <strong>{{ campaign.status }}</strong>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <p style="font-size:15px;line-height:1.7;color:#1E293B;white-space:pre-line;margin:0 0 14px;">{{ campaign.story }}</p>
+
+        {% if campaign.verification and campaign.verification.doc_notes %}
+        <div style="font-size:12.5px;color:#475569;background:#F8FAFC;padding:10px 12px;border-radius:10px;border:1px solid #E2E8F0;">
+          📑 <strong>Verification Note:</strong> {{ campaign.verification.doc_notes }}
+          {% if campaign.verification.doc_url %} — <a href="{{ campaign.verification.doc_url }}" target="_blank" rel="noopener">Inspect Document ↗</a>{% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Viral WhatsApp Share Toolkit -->
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid #E2E8F0;">
+          <strong style="font-size:13.5px;color:#0F172A;">📣 Mobilize Your WhatsApp Committee:</strong>
+          <div class="hd-share-grid">
+            <button type="button" class="hd-share-btn" onclick="copyWhatsAppList()">📋 Copy WhatsApp List</button>
+            <a href="/harambee/poster/{{ campaign.slug }}.png" target="_blank" class="hd-share-btn">🖼️ WhatsApp Poster PNG</a>
+            <a href="https://wa.me/?text={{ ('Support ' + campaign.title + ' - ' + public_url)|urlencode }}" target="_blank" rel="noopener" class="hd-share-btn" style="background:#ECFDF5;border-color:#6EE7B7;color:#047857;">💬 Share on WhatsApp</a>
+          </div>
+          <textarea id="wa-list-raw" style="position:absolute;left:-9999px;">{{ whatsapp_list }}</textarea>
+          <div id="wa-copied-toast" style="display:none;color:#047857;font-size:12.5px;font-weight:700;margin-top:8px;">✓ Classic WhatsApp Harambee list copied to clipboard!</div>
+        </div>
+      </div>
+
+      <!-- Visual Milestones -->
+      {% if campaign.milestones %}
+      <div class="hd-card">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">🎯 Funding Milestones</h3>
+        {% for m in campaign.milestones %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:11px;margin-bottom:8px;background:{% if m.reached %}#ECFDF5{% else %}#F8FAFC{% endif %};border:1px solid {% if m.reached %}#6EE7B7{% else %}#E2E8F0{% endif %};">
+          <span style="font-weight:700;font-size:13.5px;">{% if m.reached %}✅{% else %}⏳{% endif %} {{ m.title }}</span>
+          <strong style="font-size:13px;color:{% if m.reached %}#047857{% else %}#475569{% endif %};">KES {{ "{:,.0f}".format(m.amount) }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Committee Sub-Groups Leaderboard -->
+      {% if campaign.subgroups %}
+      <div class="hd-card">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">🏆 Team / Committee Sub-Groups Leaderboard</h3>
+        {% for sg in campaign.subgroups %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;margin-bottom:8px;">
+          <div>
+            <strong style="font-size:13.5px;">{{ sg.name }}</strong>
+            <div style="font-size:11.5px;color:#64748B;">Share link: <code>{{ public_url }}?group={{ sg.name|urlencode }}</code></div>
+          </div>
+          <strong style="color:#047857;">KES {{ "{:,.0f}".format(sg.raised_amount or 0) }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Story Updates & Video Appeals -->
+      <div class="hd-card">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">🎥 Story Updates & Appeal Videos</h3>
+        {% if campaign.updates %}
+          {% for u in campaign.updates %}
+          <div style="padding:12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;margin-bottom:10px;">
+            <strong style="font-size:14px;color:#0F172A;">{{ u.title }}</strong>
+            <p style="font-size:13.5px;color:#475569;margin:6px 0;">{{ u.body }}</p>
+            {% if u.video_url %}
+              <a href="{{ u.video_url }}" target="_blank" rel="noopener" style="font-size:12.5px;font-weight:700;color:#DC2626;">▶ Watch Video Appeal ↗</a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="font-size:13px;color:#64748B;margin:0;">No creator updates posted yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Post-Harambee Accountability Wall -->
+      <div class="hd-card" id="accountability">
+        <h3 style="margin:0 0 10px;font-size:1.05rem;">🧾 Post-Harambee Accountability Wall</h3>
+        {% if campaign.proof_receipt_url %}
+          <div style="background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:14px;">
+            <strong style="color:#065F46;">✓ Proof of Funds Usage Posted</strong>
+            <p style="font-size:13.5px;color:#047857;margin:6px 0;">{{ campaign.proof_notes or campaign.accountability_notes }}</p>
+            <a href="{{ campaign.proof_receipt_url }}" target="_blank" rel="noopener" style="font-weight:800;color:#047857;">View Uploaded Fee Slip / Hospital Receipt ↗</a>
+          </div>
+        {% else %}
+          <p style="font-size:13px;color:#64748B;margin:0;">After disbursement, the paid school fee slip or hospital receipt is published here for donor transparency.</p>
+        {% endif %}
+      </div>
+
+      <!-- Live Public Ledger & Masked Receipts -->
+      <div class="hd-card">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">📜 Live Public Ledger (Masked M-Pesa Receipts)</h3>
+        {% if contributions %}
+          {% for c in contributions %}
+          <div class="hd-ledger-item">
+            <div>
+              <div style="font-weight:800;font-size:14px;color:#0F172A;">
+                {{ c.display_name }}
+                {% if c.subgroup %}<span style="font-size:11px;background:#EFF6FF;color:#1D4ED8;padding:2px 7px;border-radius:999px;margin-left:4px;">{{ c.subgroup }}</span>{% endif %}
+                {% if c.is_recurring %}<span style="font-size:11px;background:#F3E8FF;color:#6D28D9;padding:2px 7px;border-radius:999px;margin-left:4px;">🔁 {{ c.recurring_interval or 'recurring' }}</span>{% endif %}
+              </div>
+              <div style="font-size:12px;color:#64748B;margin-top:3px;">
+                <span class="hd-receipt-pill">{{ c.mpesa_receipt_masked }}</span>
+                {% if c.status == 'PLEDGED' %} • 🤝 Pledged (Due {{ c.pledge_due_date }}){% endif %}
+                {% if c.message %} • “{{ c.message }}”{% endif %}
+              </div>
+            </div>
+            <strong style="color:{% if c.status == 'COMPLETED' %}#047857{% else %}#B45309{% endif %};white-space:nowrap;">{{ c.display_amount }}</strong>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="font-size:13px;color:#64748B;margin:0;">Be the first to appear on the live Harambee ledger!</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Payment Box, Committee Guarantors, Creator & Admin Drawer -->
+    <div>
+      <div class="hd-card" style="position:sticky;top:16px;">
+        {% if campaign.status != 'ACTIVE' %}
+        <div class="hd-locked-banner">
+          🔒 This Harambee is currently <strong>{{ campaign.status }}</strong>. Further contributions are locked unless the creator updates the target or deadline.
+        </div>
+        {% endif %}
+
+        <div class="hd-tabs">
+          <button type="button" class="hd-tab-btn active" onclick="switchPayTab('mpesa', this)">📱 M-Pesa</button>
+          <button type="button" class="hd-tab-btn" onclick="switchPayTab('pledge', this)">🤝 Pledge Later</button>
+          <button type="button" class="hd-tab-btn" onclick="switchPayTab('diaspora', this)">🌍 Diaspora Card</button>
+        </div>
+
+        <!-- TAB 1: M-PESA STK PUSH -->
+        <form id="form-mpesa" class="pay-pane">
+          <div class="hd-chips">
+            <button type="button" class="hd-chip" onclick="setAmount('mp-amount', 200)">KES 200</button>
+            <button type="button" class="hd-chip" onclick="setAmount('mp-amount', 500)">KES 500</button>
+            <button type="button" class="hd-chip" onclick="setAmount('mp-amount', 1000)">KES 1,000</button>
+            <button type="button" class="hd-chip" onclick="setAmount('mp-amount', 5000)">KES 5,000</button>
+          </div>
+          <div class="hd-field">
+            <label>Amount (KES) *</label>
+            <input type="number" id="mp-amount" min="10" required placeholder="500">
+          </div>
+          <div class="hd-field">
+            <label>M-Pesa Phone Number *</label>
+            <input type="tel" id="mp-phone" required placeholder="0712 345 678">
+          </div>
+          <div class="hd-field">
+            <label>Your Name (for Harambee list)</label>
+            <input type="text" id="mp-name" placeholder="e.g. John Kamau">
+          </div>
+          <div class="hd-field">
+            <label>Email for Official Receipt (Optional)</label>
+            <input type="email" id="mp-email" placeholder="you@example.com">
+          </div>
+          {% if campaign.subgroups %}
+          <div class="hd-field">
+            <label>Support Under Team / Sub-Group</label>
+            <select id="mp-subgroup">
+              <option value="">General Supporters</option>
+              {% for sg in campaign.subgroups %}
+              <option value="{{ sg.name }}">{{ sg.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+          <div class="hd-field">
+            <label>Encouraging Message (Optional)</label>
+            <input type="text" id="mp-message" placeholder="Pole sana, wishing quick recovery!">
+          </div>
+
+          <label class="hd-check"><input type="checkbox" id="mp-anon"> Hide my name (Show as "Anonymous Well-wisher")</label>
+          <label class="hd-check"><input type="checkbox" id="mp-hide-amt"> Hide my exact amount on public list</label>
+          <label class="hd-check"><input type="checkbox" id="mp-recurring" onchange="toggleRecur()"> Repeat this support regularly (Monthly / Per-Term)</label>
+          <div id="mp-recur-wrap" style="display:none;margin-bottom:10px;">
+            <select id="mp-recur-int" style="width:100%;padding:8px;border-radius:9px;border:1px solid #CBD5E1;">
+              <option value="monthly">Every Month</option>
+              <option value="per_term">Every School Term</option>
+            </select>
+          </div>
+
+          <button type="submit" id="mp-btn" class="hd-pay-btn" {% if campaign.status != 'ACTIVE' %}disabled{% endif %}>
+            📲 Send One-Tap M-Pesa Prompt
+          </button>
+        </form>
+
+        <!-- TAB 2: PLEDGE NOW PAY LATER -->
+        <form id="form-pledge" class="pay-pane" style="display:none;">
+          <div class="hd-field">
+            <label>Your Name *</label>
+            <input type="text" id="pl-name" required placeholder="e.g. Hon. Peter">
+          </div>
+          <div class="hd-field">
+            <label>Pledge Amount (KES) *</label>
+            <input type="number" id="pl-amount" min="50" required placeholder="2000">
+          </div>
+          <div class="hd-field">
+            <label>Promise / Payday Date *</label>
+            <input type="date" id="pl-date" required>
+          </div>
+          <div class="hd-field">
+            <label>Phone (for SMS Reminder) *</label>
+            <input type="tel" id="pl-phone" required placeholder="0712 345 678">
+          </div>
+          <div class="hd-field">
+            <label>Email (Optional Reminder)</label>
+            <input type="email" id="pl-email" placeholder="you@example.com">
+          </div>
+          <button type="submit" class="hd-pay-btn" style="background:linear-gradient(135deg,#D97706,#B45309);" {% if campaign.status != 'ACTIVE' %}disabled{% endif %}>
+            🤝 Record Pledge on Harambee List
+          </button>
+        </form>
+
+        <!-- TAB 3: DIASPORA CARD / PAYPAL -->
+        <form id="form-diaspora" class="pay-pane" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;">
+            <div class="hd-field">
+              <label>Currency</label>
+              <select id="ds-currency" onchange="updateFxPreview()">
+                <option value="USD">USD ($)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+            <div class="hd-field">
+              <label>Amount</label>
+              <input type="number" id="ds-amount" min="1" step="0.5" value="25" oninput="updateFxPreview()">
+            </div>
+          </div>
+          <div id="fx-preview" style="font-size:12.5px;font-weight:700;color:#047857;margin-bottom:10px;">≈ KES 3,250</div>
+          <div class="hd-field">
+            <label>Gateway</label>
+            <select id="ds-provider">
+              <option value="flutterwave">Flutterwave (Visa / Mastercard / Apple Pay)</option>
+              <option value="stripe">Stripe / PayPal International</option>
+            </select>
+          </div>
+          <div class="hd-field">
+            <label>Your Name</label>
+            <input type="text" id="ds-name" placeholder="e.g. Sarah in London">
+          </div>
+          <div class="hd-field">
+            <label>Receipt Email *</label>
+            <input type="email" id="ds-email" required placeholder="sarah@example.com">
+          </div>
+          <button type="submit" class="hd-pay-btn" style="background:linear-gradient(135deg,#1D4ED8,#1E3A8A);" {% if campaign.status != 'ACTIVE' %}disabled{% endif %}>
+            🌍 Contribute from Abroad
+          </button>
+        </form>
+
+        <div id="pay-feedback" class="hd-msg-box"></div>
+
+        <div class="hd-ussd-box">
+          <span>📵 Feature phone / low data? Dial USSD:</span>
+          <strong style="color:#34D399;font-family:monospace;">{{ campaign.ussd_code or '*384*1234#' }}</strong>
+        </div>
+      </div>
+
+      <!-- Committee Guarantors -->
+      {% if campaign.guarantors_public %}
+      <div class="hd-card" id="guarantor-approve">
+        <h3 style="margin:0 0 10px;font-size:1.05rem;">🛡️ Committee Guarantors ({{ campaign.guarantors_approved_count }}/{{ campaign.guarantors_public|length }})</h3>
+        {% for g in campaign.guarantors_public %}
+        <div class="hd-guarantor-row">
+          <div>
+            <strong>{{ g.name }}</strong>
+            <div style="font-size:11.5px;color:#64748B;">{{ g.role }}</div>
+          </div>
+          {% if g.approved %}
+          <span style="color:#047857;font-weight:800;">✓ Co-Signed</span>
+          {% else %}
+          <span style="color:#B45309;font-weight:700;">⏳ Pending OTP</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+
+        <form id="form-guarantor" style="margin-top:12px;padding-top:10px;border-top:1px solid #E2E8F0;">
+          <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:6px;">Co-Sign With Your 6-Digit Email OTP:</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="g-select" style="flex:1;padding:8px;border-radius:9px;border:1px solid #CBD5E1;font-size:12.5px;">
+              {% for g in campaign.guarantors_public %}
+                {% if not g.approved %}<option value="{{ g.id }}">{{ g.name }} ({{ g.role }})</option>{% endif %}
+              {% endfor %}
+            </select>
+            <input type="text" id="g-otp" placeholder="6-digit OTP" style="width:110px;padding:8px;border-radius:9px;border:1px solid #CBD5E1;font-size:12.5px;">
+            <button type="submit" style="padding:8px 12px;border-radius:9px;border:none;background:#1D4ED8;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;">Approve</button>
+          </div>
+          <div id="g-feedback" style="font-size:12px;margin-top:6px;"></div>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- Creator Management Drawer & Admin Controls -->
+      {% if is_creator or is_admin %}
+      <div class="hd-card" style="border-color:#F59E0B;background:#FFFBEB;">
+        <h3 style="margin:0 0 10px;font-size:1.05rem;color:#92400E;">⚙️ Creator Edit & Re-Open Controls</h3>
+        <form id="form-edit-campaign" style="margin-bottom:14px;">
+          <div class="hd-field">
+            <label>New Target Amount (Must exceed KES {{ "{:,.0f}".format(campaign.current_amount) }})</label>
+            <input type="number" id="ed-target" value="{{ campaign.target_amount }}">
+          </div>
+          <div class="hd-field">
+            <label>New Future Deadline</label>
+            <input type="datetime-local" id="ed-deadline">
+          </div>
+          <button type="submit" class="hd-pay-btn" style="background:#92400E;">💾 Save & Re-Open Harambee</button>
+        </form>
+
+        <form id="form-post-update" style="padding-top:12px;border-top:1px solid #FDE68A;margin-bottom:14px;">
+          <strong style="font-size:13px;color:#92400E;">Post Progress / Video Update</strong>
+          <div class="hd-field" style="margin-top:6px;"><input type="text" id="up-title" placeholder="Update Title"></div>
+          <div class="hd-field"><textarea id="up-body" rows="2" placeholder="Share progress with supporters..."></textarea></div>
+          <div class="hd-field"><input type="url" id="up-video" placeholder="YouTube / TikTok URL (optional)"></div>
+          <button type="submit" class="hd-share-btn" style="width:100%;">Post Update</button>
+        </form>
+
+        <form id="form-accountability" style="padding-top:12px;border-top:1px solid #FDE68A;">
+          <strong style="font-size:13px;color:#92400E;">Upload Accountability Proof Receipt</strong>
+          <div class="hd-field" style="margin-top:6px;"><input type="url" id="ac-url" placeholder="Fee slip / hospital receipt URL"></div>
+          <div class="hd-field"><input type="text" id="ac-notes" placeholder="Receipt number & explanation"></div>
+          <button type="submit" class="hd-share-btn" style="width:100%;">Publish Proof Receipt</button>
+        </form>
+
+        {% if is_admin %}
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #FDE68A;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="hd-share-btn" onclick="adminVerify('VERIFIED')" style="background:#10B981;color:#fff;border:none;">✓ Mark Verified Cause</button>
+          <button type="button" class="hd-share-btn" onclick="adminDisburse()" style="background:#0F172A;color:#fff;border:none;">💸 Disburse Payout</button>
+        </div>
+        {% endif %}
+        <div id="ed-feedback" class="hd-msg-box"></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+var SLUG = {{ campaign.slug|tojson }};
+var CREATOR_TOKEN = {{ creator_token|tojson }};
+var FX_RATES = {{ currency_rates|tojson }};
+
+(function initDetail() {
+  var params = new URLSearchParams(window.location.search);
+  var grp = params.get('group');
+  var sel = document.getElementById('mp-subgroup');
+  if (grp && sel) sel.value = grp;
+  var gid = params.get('guarantor_id');
+  var gsel = document.getElementById('g-select');
+  if (gid && gsel) gsel.value = gid;
+
+  // Countdown
+  var cd = document.getElementById('hd-countdown');
+  if (cd) {
+    function tick() {
+      var dl = Date.parse(cd.getAttribute('data-deadline'));
+      var diff = Math.max(0, Math.floor((dl - Date.now()) / 1000));
+      if (diff <= 0) { cd.textContent = 'Deadline Reached'; return; }
+      var d = Math.floor(diff / 86400);
+      var h = Math.floor((diff % 86400) / 3600);
+      var m = Math.floor((diff % 3600) / 60);
+      var s = diff % 60;
+      cd.textContent = d + 'd : ' + h + 'h : ' + m + 'm : ' + s + 's';
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+  updateFxPreview();
+})();
+
+function switchPayTab(tab, btn) {
+  document.querySelectorAll('.hd-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('form-mpesa').style.display = tab === 'mpesa' ? 'block' : 'none';
+  document.getElementById('form-pledge').style.display = tab === 'pledge' ? 'block' : 'none';
+  document.getElementById('form-diaspora').style.display = tab === 'diaspora' ? 'block' : 'none';
+}
+function setAmount(id, val) { document.getElementById(id).value = val; }
+function toggleRecur() {
+  document.getElementById('mp-recur-wrap').style.display = document.getElementById('mp-recurring').checked ? 'block' : 'none';
+}
+function updateFxPreview() {
+  var cur = document.getElementById('ds-currency');
+  var amt = document.getElementById('ds-amount');
+  var prev = document.getElementById('fx-preview');
+  if (!cur || !amt || !prev) return;
+  var rate = FX_RATES[cur.value] || 1;
+  var kes = Math.round(parseFloat(amt.value || '0') * rate);
+  prev.textContent = '≈ KES ' + kes.toLocaleString();
+}
+function showPayFeedback(ok, msg) {
+  var box = document.getElementById('pay-feedback');
+  box.className = 'hd-msg-box ' + (ok ? 'ok' : 'err');
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+function copyWhatsAppList() {
+  var txt = document.getElementById('wa-list-raw').value;
+  navigator.clipboard && navigator.clipboard.writeText(txt);
+  var toast = document.getElementById('wa-copied-toast');
+  toast.style.display = 'block';
+  setTimeout(function() { toast.style.display = 'none'; }, 3500);
+}
+
+// 1. M-Pesa STK Push
+document.getElementById('form-mpesa').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var btn = document.getElementById('mp-btn');
+  btn.disabled = true;
+  btn.textContent = 'Sending STK Push...';
+  try {
+    var payload = {
+      amount: parseFloat(document.getElementById('mp-amount').value),
+      donor_phone: document.getElementById('mp-phone').value,
+      donor_name: document.getElementById('mp-name').value,
+      donor_email: document.getElementById('mp-email').value,
+      message: document.getElementById('mp-message').value,
+      subgroup: document.getElementById('mp-subgroup') ? document.getElementById('mp-subgroup').value : '',
+      is_anonymous: document.getElementById('mp-anon').checked,
+      hide_amount: document.getElementById('mp-hide-amt').checked,
+      is_recurring: document.getElementById('mp-recurring').checked,
+      recurring_interval: document.getElementById('mp-recur-int').value
+    };
+    var res = await fetch('/api/harambee/' + SLUG + '/contribute', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    var data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Payment failed');
+    showPayFeedback(true, data.customer_message + ' Waiting for confirmation...');
+    var tries = 0;
+    var timer = setInterval(async function() {
+      tries++;
+      var st = await fetch('/api/harambee/' + SLUG + '/payment-status/' + data.contrib_id).then(function(r){ return r.json(); });
+      if (st.status === 'COMPLETED') {
+        clearInterval(timer);
+        showPayFeedback(true, '✅ Asante! Payment confirmed (' + st.mpesa_receipt_masked + '). Refreshing ledger...');
+        setTimeout(function() { window.location.reload(); }, 1500);
+      } else if (st.status === 'FAILED' || tries >= 15) {
+        clearInterval(timer);
+        btn.disabled = false;
+        btn.textContent = '📲 Send One-Tap M-Pesa Prompt';
+      }
+    }, 3000);
+  } catch (err) {
+    showPayFeedback(false, err.message);
+    btn.disabled = false;
+    btn.textContent = '📲 Send One-Tap M-Pesa Prompt';
+  }
+});
+
+// 2. Pledge Now, Pay Later
+document.getElementById('form-pledge').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  try {
+    var res = await fetch('/api/harambee/' + SLUG + '/pledge', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        donor_name: document.getElementById('pl-name').value,
+        amount: parseFloat(document.getElementById('pl-amount').value),
+        pledge_due_date: document.getElementById('pl-date').value,
+        donor_phone: document.getElementById('pl-phone').value,
+        donor_email: document.getElementById('pl-email').value
+      })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Could not record pledge');
+    showPayFeedback(true, '🤝 Pledge recorded! Refreshing ledger...');
+    setTimeout(function() { window.location.reload(); }, 1200);
+  } catch (err) { showPayFeedback(false, err.message); }
+});
+
+// 3. Diaspora Pay
+document.getElementById('form-diaspora').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  try {
+    var res = await fetch('/api/harambee/' + SLUG + '/diaspora-pay', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        currency: document.getElementById('ds-currency').value,
+        amount: parseFloat(document.getElementById('ds-amount').value),
+        provider: document.getElementById('ds-provider').value,
+        donor_name: document.getElementById('ds-name').value,
+        donor_email: document.getElementById('ds-email').value
+      })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Diaspora contribution failed');
+    showPayFeedback(true, '🌍 Thank you! Diaspora contribution settled. Refreshing...');
+    setTimeout(function() { window.location.reload(); }, 1200);
+  } catch (err) { showPayFeedback(false, err.message); }
+});
+
+// 4. Guarantor OTP
+var gForm = document.getElementById('form-guarantor');
+if (gForm) {
+  gForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var fb = document.getElementById('g-feedback');
+    try {
+      var res = await fetch('/api/harambee/' + SLUG + '/guarantor-approve', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          guarantor_id: document.getElementById('g-select').value,
+          otp_code: document.getElementById('g-otp').value.trim()
+        })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid OTP');
+      fb.style.color = '#047857';
+      fb.textContent = '✓ Guarantor co-signed! Refreshing...';
+      setTimeout(function() { window.location.reload(); }, 1000);
+    } catch (err) { fb.style.color = '#B91C1C'; fb.textContent = err.message; }
+  });
+}
+
+// 5. Creator Edit/Reopen, Updates, Accountability
+function showEditFb(ok, msg) {
+  var box = document.getElementById('ed-feedback');
+  if (!box) return;
+  box.className = 'hd-msg-box ' + (ok ? 'ok' : 'err');
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+var edForm = document.getElementById('form-edit-campaign');
+if (edForm) {
+  edForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var dl = document.getElementById('ed-deadline').value;
+    var body = { creator_token: CREATOR_TOKEN, target_amount: parseFloat(document.getElementById('ed-target').value) };
+    if (dl) body.deadline = new Date(dl).toISOString();
+    var res = await fetch('/api/edit/' + SLUG, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    });
+    var data = await res.json();
+    if (!res.ok || !data.ok) return showEditFb(false, data.error || 'Update rejected');
+    showEditFb(true, '✓ Campaign updated & active! Refreshing...');
+    setTimeout(function() { window.location.reload(); }, 1100);
+  });
+}
+var upForm = document.getElementById('form-post-update');
+if (upForm) {
+  upForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var res = await fetch('/api/harambee/' + SLUG + '/update', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        creator_token: CREATOR_TOKEN,
+        title: document.getElementById('up-title').value,
+        body: document.getElementById('up-body').value,
+        video_url: document.getElementById('up-video').value
+      })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.ok) return showEditFb(false, data.error || 'Failed');
+    window.location.reload();
+  });
+}
+var acForm = document.getElementById('form-accountability');
+if (acForm) {
+  acForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var res = await fetch('/api/harambee/' + SLUG + '/accountability', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        creator_token: CREATOR_TOKEN,
+        proof_receipt_url: document.getElementById('ac-url').value,
+        proof_notes: document.getElementById('ac-notes').value
+      })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.ok) return showEditFb(false, data.error || 'Failed');
+    window.location.reload();
+  });
+}
+async function adminVerify(st) {
+  var res = await fetch('/api/harambee/' + SLUG + '/verify', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status: st})
+  });
+  var data = await res.json();
+  if (!res.ok || !data.ok) return showEditFb(false, data.error || 'Failed');
+  window.location.reload();
+}
+async function adminDisburse() {
+  var res = await fetch('/api/harambee/' + SLUG + '/disburse', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({force: true})
+  });
+  var data = await res.json();
+  if (!res.ok || !data.ok) return showEditFb(false, data.error || 'Failed');
+  showEditFb(true, '✓ Disbursed! Ref: ' + data.disbursement.mpesa_b2c_ref);
+  setTimeout(function() { window.location.reload(); }, 1300);
+}
+</script>
+{% endblock %}

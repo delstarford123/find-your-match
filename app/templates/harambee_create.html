@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+
+{% block meta %}
+<title>Start a Harambee — Harambee Kenya</title>
+<meta name="description" content="Launch a verified digital Harambee in 60 seconds with Direct Paybill payouts, Committee Guarantors, WhatsApp Posters, and One-Tap M-Pesa STK Push.">
+{% endblock %}
+
+{% block content %}
+<style>
+  .hc-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 16px 72px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .hc-header {
+    background: linear-gradient(135deg, #022C22, #047857);
+    color: #fff;
+    padding: 28px 26px;
+    border-radius: 22px;
+    margin-bottom: 24px;
+    border-bottom: 4px solid #F59E0B;
+  }
+  .hc-header h1 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 900; }
+  .hc-header p { margin: 0; color: #D1FAE5; font-size: 0.96rem; }
+  .hc-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+  .hc-card h2 {
+    margin: 0 0 16px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0F172A;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .hc-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .hc-field label { font-size: 13px; font-weight: 700; color: #334155; }
+  .hc-field input, .hc-field select, .hc-field textarea {
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid #CBD5E1;
+    font-size: 14px;
+    font-family: inherit;
+    background: #F8FAFC;
+  }
+  .hc-field input:focus, .hc-field select:focus, .hc-field textarea:focus {
+    outline: none;
+    border-color: #047857;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+  }
+  .hc-payout-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .hc-payout-opt {
+    border: 2px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13px;
+    color: #334155;
+    background: #F8FAFC;
+  }
+  .hc-payout-opt.active {
+    border-color: #047857;
+    background: #ECFDF5;
+    color: #047857;
+  }
+  .hc-row-item {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .hc-row-item input {
+    padding: 9px 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .hc-btn-sm {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    color: #0F172A;
+  }
+  .hc-submit-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #047857, #065F46);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 14px 28px rgba(4, 120, 87, 0.25);
+  }
+  .hc-alert {
+    padding: 14px 16px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    display: none;
+  }
+  .hc-alert.error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
+  .hc-success-box {
+    background: #ECFDF5;
+    border: 2px solid #10B981;
+    border-radius: 20px;
+    padding: 28px;
+    display: none;
+  }
+  .hc-copy-row {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 18px;
+  }
+  .hc-copy-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #A7F3D0;
+    background: #fff;
+    font-weight: 600;
+    font-size: 13px;
+  }
+</style>
+
+<div class="hc-wrap">
+  <div style="margin-bottom:14px;">
+    <a href="/harambee" style="color:#047857;font-weight:700;text-decoration:none;">← Back to Harambee Hub</a>
+  </div>
+
+  <div class="hc-header">
+    <h1>Start a Verified Digital Harambee</h1>
+    <p>Build trust fast with Direct-to-Institution Paybill routing, Committee Guarantors (OTP co-signers), and automatic WhatsApp status flyers.</p>
+  </div>
+
+  <div id="hc-error" class="hc-alert error"></div>
+
+  <div id="hc-success" class="hc-success-box">
+    <h2 style="margin-top:0;color:#065F46;">🎉 Your Harambee is Live!</h2>
+    <p style="color:#047857;margin-bottom:14px;">Share the Public Link in WhatsApp groups. Keep the Private Manage Link safe—it lets you raise the target, extend the deadline, post updates, and upload receipts.</p>
+    <label style="font-size:12px;font-weight:800;color:#065F46;">PUBLIC DONATION LINK</label>
+    <div class="hc-copy-row">
+      <input type="text" id="res-public-url" readonly>
+      <button type="button" class="hc-btn-sm" onclick="copyField('res-public-url')">Copy</button>
+    </div>
+    <label style="font-size:12px;font-weight:800;color:#B45309;">PRIVATE CREATOR MANAGE LINK (SAVE THIS!)</label>
+    <div class="hc-copy-row">
+      <input type="text" id="res-manage-url" readonly>
+      <button type="button" class="hc-btn-sm" onclick="copyField('res-manage-url')">Copy</button>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;">
+      <a id="res-go-btn" href="#" class="hc-submit-btn" style="text-align:center;text-decoration:none;flex:1;">Open Harambee Page →</a>
+      <a id="res-poster-btn" href="#" target="_blank" class="hc-btn-sm" style="display:flex;align-items:center;">🖼️ Download WhatsApp Poster</a>
+    </div>
+  </div>
+
+  <form id="hc-form">
+    <!-- 1. Cause & Story -->
+    <div class="hc-card">
+      <h2>1. Cause & Fundraising Goal</h2>
+      <div class="hc-grid">
+        <div class="hc-field">
+          <label>Harambee Title *</label>
+          <input type="text" id="title" required placeholder="e.g. Help John Complete Semester Tuition">
+        </div>
+        <div class="hc-field">
+          <label>Category *</label>
+          <select id="category" required>
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="hc-grid">
+        <div class="hc-field">
+          <label>Target Amount (KES) *</label>
+          <input type="number" id="target_amount" min="100" step="50" required placeholder="50000">
+        </div>
+        <div class="hc-field">
+          <label>Closing Deadline *</label>
+          <input type="datetime-local" id="deadline" required>
+          <div style="margin-top:6px;display:flex;gap:6px;align-items:center;">
+            <button type="button" class="hc-btn-sm" onclick="setEmergencyDeadline()">🚨 48h Emergency Fast-Track</button>
+            <button type="button" class="hc-btn-sm" onclick="setDaysDeadline(14)">14 Days</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hc-field">
+        <label>Tell the Story *</label>
+        <textarea id="story" rows="4" required placeholder="Explain the situation clearly so friends, alumni, and well-wishers trust the cause..."></textarea>
+      </div>
+
+      <div class="hc-grid">
+        <div class="hc-field">
+          <label>Beneficiary Photo URL (Optional)</label>
+          <input type="url" id="beneficiary_photo_url" placeholder="https://...">
+        </div>
+        <div class="hc-field">
+          <label>Story Appeal Video URL (YouTube / TikTok Optional)</label>
+          <input type="url" id="video_url" placeholder="https://youtube.com/... or https://tiktok.com/...">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Direct Payout Destination -->
+    <div class="hc-card">
+      <h2>2. Verified Payout Destination</h2>
+      <p style="font-size:13px;color:#475569;margin:-8px 0 14px;">For School Fees or Hospital Bills, Direct Institution Paybill boosts donor confidence.</p>
+      <div class="hc-payout-tabs">
+        <div class="hc-payout-opt active" data-type="paybill" onclick="selectPayout('paybill', this)">🏦 Direct Paybill (Recommended)</div>
+        <div class="hc-payout-opt" data-type="till" onclick="selectPayout('till', this)">🏪 Buy Goods Till</div>
+        <div class="hc-payout-opt" data-type="mpesa_phone" onclick="selectPayout('mpesa_phone', this)">📱 M-Pesa Phone</div>
+      </div>
+      <input type="hidden" id="payout_type" value="paybill">
+      <div class="hc-grid">
+        <div class="hc-field">
+          <label id="lbl-payout-dest">Institution Paybill Number *</label>
+          <input type="text" id="phone_or_paybill" required placeholder="e.g. 522522 or 222111">
+        </div>
+        <div class="hc-field" id="wrap-account-ref">
+          <label>Admission / Inpatient / Account Number *</label>
+          <input type="text" id="account_reference" placeholder="e.g. ADM-SIT-2026-041">
+        </div>
+        <div class="hc-field" id="wrap-inst-name">
+          <label>School / Hospital Name</label>
+          <input type="text" id="institution_name" placeholder="e.g. Kenyatta National Hospital / MMUST">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Organizer & Trust Docs -->
+    <div class="hc-card">
+      <h2>3. Organizer Info & Document Verification</h2>
+      <div class="hc-grid">
+        <div class="hc-field">
+          <label>Your Full Name *</label>
+          <input type="text" id="creator_name" required placeholder="e.g. Mary Wanjiku">
+        </div>
+        <div class="hc-field">
+          <label>Your Email (Receives Receipts & Alerts) *</label>
+          <input type="email" id="creator_email" required placeholder="organiser@example.com">
+        </div>
+      </div>
+      <div class="hc-grid">
+        <div class="hc-field">
+          <label>Supporting Document Link (Fee Structure / Hospital Invoice / Chief's Letter)</label>
+          <input type="url" id="doc_url" placeholder="https://drive.google.com/...">
+        </div>
+        <div class="hc-field">
+          <label>Document Reference Notes</label>
+          <input type="text" id="doc_notes" placeholder="e.g. KNH Invoice #88412 attached">
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Committee Guarantors -->
+    <div class="hc-card">
+      <h2>4. Committee Guarantors (Chairman / Treasurer / Secretary)</h2>
+      <p style="font-size:13px;color:#475569;margin:-8px 0 14px;">Guarantors receive a 6-digit OTP email to co-sign before disbursement.</p>
+      <div id="guarantors-list">
+        <div class="hc-row-item g-row">
+          <input type="text" class="g-name" placeholder="Full Name" value="">
+          <input type="email" class="g-email" placeholder="Email for OTP">
+          <input type="text" class="g-phone" placeholder="Phone (07...)">
+          <input type="text" class="g-role" value="Chairman" placeholder="Role">
+        </div>
+        <div class="hc-row-item g-row">
+          <input type="text" class="g-name" placeholder="Full Name">
+          <input type="email" class="g-email" placeholder="Email for OTP">
+          <input type="text" class="g-phone" placeholder="Phone (07...)">
+          <input type="text" class="g-role" value="Treasurer" placeholder="Role">
+        </div>
+      </div>
+      <button type="button" class="hc-btn-sm" onclick="addGuarantorRow()">+ Add 3rd Guarantor (Secretary)</button>
+    </div>
+
+    <!-- 5. Milestones & Sub-groups -->
+    <div class="hc-card">
+      <h2>5. Milestones & Sub-Groups / Committees (Optional)</h2>
+      <div id="milestones-list" style="margin-bottom:10px;">
+        <div class="hc-row-item m-row">
+          <input type="text" class="m-title" placeholder="Milestone Title (e.g. Admission Deposit)">
+          <input type="number" class="m-amt" placeholder="Target Amount (KES)">
+        </div>
+      </div>
+      <button type="button" class="hc-btn-sm" onclick="addMilestoneRow()" style="margin-bottom:16px;">+ Add Milestone</button>
+
+      <div class="hc-field">
+        <label>Committee Sub-Groups (comma-separated leaderboard groups)</label>
+        <input type="text" id="subgroups_input" placeholder="e.g. Family Committee, University Friends, Workmates">
+      </div>
+    </div>
+
+    <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:12.5px;color:#475569;">
+      ⚖️ <strong>Compliance Notice:</strong> Campaigns operate transparently in alignment with Kenya's Data Protection Act (2019) and Public Collections Act Cap 106 guidance, utilizing licensed M-Pesa PSP rails.
+    </div>
+
+    <button type="submit" id="hc-submit-btn" class="hc-submit-btn">🚀 Launch Harambee Now</button>
+  </form>
+</div>
+
+<script>
+function setDaysDeadline(days) {
+  var d = new Date(Date.now() + days * 86400 * 1000);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  document.getElementById('deadline').value = d.toISOString().slice(0, 16);
+}
+function setEmergencyDeadline() {
+  setDaysDeadline(2);
+  document.getElementById('category').value = 'Emergency';
+}
+setDaysDeadline(14);
+
+function selectPayout(type, el) {
+  document.getElementById('payout_type').value = type;
+  document.querySelectorAll('.hc-payout-opt').forEach(function(o) { o.classList.remove('active'); });
+  el.classList.add('active');
+  var lbl = document.getElementById('lbl-payout-dest');
+  var refWrap = document.getElementById('wrap-account-ref');
+  var instWrap = document.getElementById('wrap-inst-name');
+  if (type === 'paybill') {
+    lbl.textContent = 'Institution Paybill Number *';
+    refWrap.style.display = 'flex';
+    instWrap.style.display = 'flex';
+  } else if (type === 'till') {
+    lbl.textContent = 'Buy Goods Till Number *';
+    refWrap.style.display = 'none';
+    instWrap.style.display = 'flex';
+  } else {
+    lbl.textContent = 'Verified M-Pesa Phone Number (07...) *';
+    refWrap.style.display = 'none';
+    instWrap.style.display = 'none';
+  }
+}
+
+function addGuarantorRow() {
+  var div = document.createElement('div');
+  div.className = 'hc-row-item g-row';
+  div.innerHTML = '<input type="text" class="g-name" placeholder="Full Name"><input type="email" class="g-email" placeholder="Email for OTP"><input type="text" class="g-phone" placeholder="Phone (07...)"><input type="text" class="g-role" value="Secretary" placeholder="Role">';
+  document.getElementById('guarantors-list').appendChild(div);
+}
+
+function addMilestoneRow() {
+  var div = document.createElement('div');
+  div.className = 'hc-row-item m-row';
+  div.innerHTML = '<input type="text" class="m-title" placeholder="Milestone Title"><input type="number" class="m-amt" placeholder="Target Amount (KES)">';
+  document.getElementById('milestones-list').appendChild(div);
+}
+
+function copyField(id) {
+  var inp = document.getElementById(id);
+  inp.select();
+  navigator.clipboard && navigator.clipboard.writeText(inp.value);
+}
+
+document.getElementById('hc-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var errBox = document.getElementById('hc-error');
+  var btn = document.getElementById('hc-submit-btn');
+  errBox.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Publishing to Firebase Realtime DB...';
+
+  var guarantors = [];
+  document.querySelectorAll('.g-row').forEach(function(r) {
+    var name = r.querySelector('.g-name').value.trim();
+    var email = r.querySelector('.g-email').value.trim();
+    if (name && email) {
+      guarantors.push({
+        name: name,
+        email: email,
+        phone: r.querySelector('.g-phone').value.trim(),
+        role: r.querySelector('.g-role').value.trim() || 'Committee Member'
+      });
+    }
+  });
+
+  var milestones = [];
+  document.querySelectorAll('.m-row').forEach(function(r) {
+    var title = r.querySelector('.m-title').value.trim();
+    var amt = parseFloat(r.querySelector('.m-amt').value || '0');
+    if (title && amt > 0) milestones.push({ title: title, amount: amt });
+  });
+
+  var subgroupsRaw = document.getElementById('subgroups_input').value;
+  var subgroups = subgroupsRaw.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+
+  var dlLocal = document.getElementById('deadline').value;
+  var dlIso = new Date(dlLocal).toISOString();
+
+  var payload = {
+    title: document.getElementById('title').value.trim(),
+    category: document.getElementById('category').value,
+    target_amount: parseFloat(document.getElementById('target_amount').value),
+    deadline: dlIso,
+    story: document.getElementById('story').value.trim(),
+    beneficiary_photo_url: document.getElementById('beneficiary_photo_url').value.trim(),
+    video_url: document.getElementById('video_url').value.trim(),
+    creator_name: document.getElementById('creator_name').value.trim(),
+    creator_email: document.getElementById('creator_email').value.trim(),
+    doc_url: document.getElementById('doc_url').value.trim(),
+    doc_notes: document.getElementById('doc_notes').value.trim(),
+    payout_method: {
+      type: document.getElementById('payout_type').value,
+      phone_or_paybill: document.getElementById('phone_or_paybill').value.trim(),
+      account_reference: document.getElementById('account_reference').value.trim(),
+      institution_name: document.getElementById('institution_name').value.trim()
+    },
+    guarantors: guarantors,
+    milestones: milestones,
+    subgroups: subgroups
+  };
+
+  try {
+    var res = await fetch('/api/harambee/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Could not create campaign');
+    }
+    document.getElementById('hc-form').style.display = 'none';
+    document.getElementById('res-public-url').value = data.public_url;
+    document.getElementById('res-manage-url').value = data.manage_url;
+    document.getElementById('res-go-btn').href = data.manage_url;
+    document.getElementById('res-poster-btn').href = '/harambee/poster/' + data.slug + '.png';
+    document.getElementById('hc-success').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = '🚀 Launch Harambee Now';
+  }
+});
+</script>
+{% endblock %}

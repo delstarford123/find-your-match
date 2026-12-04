@@ -1,0 +1,470 @@
+{% extends "base.html" %}
+
+{% block meta %}
+<title>Harambee Kenya — Verified Digital Community Fundraising</title>
+<meta name="description" content="Launch and support transparent, M-Pesa verified Kenyan Harambees for school fees, medical bills, funerals, weddings, and community emergencies.">
+<meta property="og:title" content="Harambee Kenya — Digital Community Fundraising">
+<meta property="og:description" content="Direct-to-Paybill payouts, live masked M-Pesa ledgers, committee guarantors, and 1-tap STK Push.">
+<meta property="og:type" content="website">
+{% endblock %}
+
+{% block content %}
+<style>
+  .hrm-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 16px 72px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .hrm-hero {
+    background: linear-gradient(135deg, #022C22 0%, #065F46 58%, #047857 100%);
+    border-radius: 24px;
+    padding: 40px 32px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(4, 120, 87, 0.22);
+    border-bottom: 5px solid #DC2626;
+  }
+  .hrm-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #A7F3D0;
+    margin-bottom: 14px;
+  }
+  .hrm-hero h1 {
+    font-size: clamp(1.85rem, 4vw, 2.75rem);
+    font-weight: 900;
+    margin: 0 0 12px;
+    line-height: 1.12;
+  }
+  .hrm-hero p {
+    font-size: 1.05rem;
+    color: #D1FAE5;
+    max-width: 660px;
+    margin: 0 0 24px;
+    line-height: 1.6;
+  }
+  .hrm-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .hrm-btn-primary {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: #0F172A;
+    font-weight: 900;
+    padding: 14px 26px;
+    border-radius: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 24px rgba(245, 158, 11, 0.35);
+    transition: transform 0.15s ease;
+  }
+  .hrm-btn-primary:hover { transform: translateY(-2px); }
+  .hrm-btn-ghost {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-weight: 700;
+    padding: 13px 20px;
+    border-radius: 14px;
+    text-decoration: none;
+  }
+  .hrm-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin: 22px 0 28px;
+  }
+  .hrm-stat-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .hrm-stat-label { font-size: 12px; color: #64748B; font-weight: 700; text-transform: uppercase; }
+  .hrm-stat-value { font-size: 1.45rem; font-weight: 900; color: #0F172A; margin-top: 4px; }
+  .hrm-toolbar {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hrm-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hrm-tab {
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    background: #F8FAFC;
+  }
+  .hrm-tab.active {
+    background: #047857;
+    color: #fff;
+    border-color: #047857;
+  }
+  .hrm-tab.emergency.active {
+    background: #DC2626;
+    border-color: #DC2626;
+  }
+  .hrm-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hrm-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hrm-cat-pill {
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    background: #F1F5F9;
+    color: #475569;
+  }
+  .hrm-cat-pill.active {
+    background: #0F172A;
+    color: #fff;
+  }
+  .hrm-search-form {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 240px;
+    max-width: 340px;
+  }
+  .hrm-search-form input {
+    flex: 1;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    font-size: 14px;
+  }
+  .hrm-search-form button {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: none;
+    background: #0F172A;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hrm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 22px;
+  }
+  .hrm-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .hrm-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.1);
+  }
+  .hrm-card-media {
+    height: 175px;
+    background: #064E3B;
+    position: relative;
+    overflow: hidden;
+  }
+  .hrm-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hrm-badges-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hrm-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    backdrop-filter: blur(6px);
+  }
+  .hrm-pill-cat { background: rgba(15,23,42,0.82); color: #fff; }
+  .hrm-pill-verified { background: #10B981; color: #fff; }
+  .hrm-pill-emergency { background: #DC2626; color: #fff; }
+  .hrm-pill-paybill {
+    display: inline-block;
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .hrm-card-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .hrm-card-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 8px;
+    line-height: 1.3;
+  }
+  .hrm-card-story {
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.5;
+    margin: 0 0 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hrm-progress-wrap {
+    margin-top: auto;
+  }
+  .hrm-amounts {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .hrm-bar {
+    height: 10px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .hrm-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10B981, #059669);
+    border-radius: 999px;
+  }
+  .hrm-countdown {
+    font-size: 12px;
+    font-weight: 700;
+    color: #B45309;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    padding: 6px 10px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hrm-support-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: #047857;
+    color: #fff;
+    font-weight: 800;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .hrm-support-btn.locked {
+    background: #334155;
+  }
+  .hrm-empty {
+    background: #fff;
+    border: 2px dashed #CBD5E1;
+    border-radius: 20px;
+    padding: 48px 20px;
+    text-align: center;
+    color: #475569;
+  }
+</style>
+
+<div class="hrm-shell">
+  <section class="hrm-hero">
+    <div class="hrm-hero-badge">🇰🇪 Transparent Kenyan Fundraising • No Login Needed to Donate</div>
+    <h1>Harambee Kenya: Trusted Community Support</h1>
+    <p>
+      End WhatsApp group confusion. Collect contributions via One-Tap M-Pesa STK Push, Diaspora Cards,
+      Pledge Now Pay Later reminders, and Direct-to-School/Hospital Paybill disbursement with committee co-signers.
+    </p>
+    <div class="hrm-cta-row">
+      <a href="/harambee/create" class="hrm-btn-primary">✨ Start a Harambee</a>
+      <a href="/harambee?tab=emergency" class="hrm-btn-ghost">🚨 Emergency Fast-Track (24–48h)</a>
+    </div>
+  </section>
+
+  <section class="hrm-stats-strip">
+    <div class="hrm-stat-card">
+      <div class="hrm-stat-label">Active Harambees</div>
+      <div class="hrm-stat-value">{{ stats.active_count }}</div>
+    </div>
+    <div class="hrm-stat-card">
+      <div class="hrm-stat-label">Total Raised</div>
+      <div class="hrm-stat-value" style="color:#047857;">KES {{ "{:,.0f}".format(stats.total_raised_kes) }}</div>
+    </div>
+    <div class="hrm-stat-card">
+      <div class="hrm-stat-label">Verified Causes</div>
+      <div class="hrm-stat-value">{{ stats.verified_count }}</div>
+    </div>
+    <div class="hrm-stat-card">
+      <div class="hrm-stat-label">Urgent Fast-Track</div>
+      <div class="hrm-stat-value" style="color:#DC2626;">{{ stats.emergency_count }}</div>
+    </div>
+  </section>
+
+  <section class="hrm-toolbar">
+    <div class="hrm-tabs">
+      <a href="/harambee?tab=all{% if active_category %}&category={{ active_category|urlencode }}{% endif %}" class="hrm-tab {% if active_tab == 'all' %}active{% endif %}">All Causes</a>
+      <a href="/harambee?tab=emergency{% if active_category %}&category={{ active_category|urlencode }}{% endif %}" class="hrm-tab emergency {% if active_tab == 'emergency' %}active{% endif %}">🚨 Emergency Fast-Track (24–48h)</a>
+      <a href="/harambee?tab=verified{% if active_category %}&category={{ active_category|urlencode }}{% endif %}" class="hrm-tab {% if active_tab == 'verified' %}active{% endif %}">✓ Verified Causes</a>
+      <a href="/harambee?tab=completed{% if active_category %}&category={{ active_category|urlencode }}{% endif %}" class="hrm-tab {% if active_tab == 'completed' %}active{% endif %}">🎉 Target Reached / Disbursed</a>
+    </div>
+
+    <div class="hrm-filter-row">
+      <div class="hrm-cats">
+        <a href="/harambee?tab={{ active_tab|urlencode }}" class="hrm-cat-pill {% if not active_category %}active{% endif %}">All Categories</a>
+        {% for cat in categories %}
+        <a href="/harambee?tab={{ active_tab|urlencode }}&category={{ cat|urlencode }}" class="hrm-cat-pill {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+      <form class="hrm-search-form" method="GET" action="/harambee">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search fees, hospital, name...">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </section>
+
+  {% if campaigns %}
+  <section class="hrm-grid">
+    {% for c in campaigns %}
+    <article class="hrm-card">
+      <div class="hrm-card-media">
+        <img src="{{ c.beneficiary_photo_url or '/static/img/icon-512.png' }}" alt="{{ c.title }}" loading="lazy">
+        <div class="hrm-badges-top">
+          <span class="hrm-pill hrm-pill-cat">{{ c.category }}</span>
+          <div style="display:flex;gap:4px;">
+            {% if c.is_emergency and c.status == 'ACTIVE' %}
+            <span class="hrm-pill hrm-pill-emergency">🚨 24–48h URGENT</span>
+            {% endif %}
+            {% if c.verification and c.verification.status == 'VERIFIED' %}
+            <span class="hrm-pill hrm-pill-verified">✓ VERIFIED CAUSE</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="hrm-card-body">
+        {% if c.payout_method and c.payout_method.type == 'paybill' %}
+        <span class="hrm-pill-paybill">🏦 Direct Institution Paybill: {{ c.payout_method.phone_or_paybill }}</span>
+        {% endif %}
+
+        <h2 class="hrm-card-title">{{ c.title }}</h2>
+        <p class="hrm-card-story">{{ c.story }}</p>
+
+        <div class="hrm-progress-wrap">
+          <div class="hrm-amounts">
+            <strong style="color:#047857;">KES {{ "{:,.0f}".format(c.current_amount) }}</strong>
+            <span style="color:#64748B;">of KES {{ "{:,.0f}".format(c.target_amount) }} ({{ c.progress_pct }}%)</span>
+          </div>
+          <div class="hrm-bar">
+            <div class="hrm-bar-fill" style="width: {{ c.progress_pct }}%;"></div>
+          </div>
+
+          <div class="hrm-countdown">
+            <span>
+              {% if c.status == 'ACTIVE' %}
+              ⏳ <span class="js-countdown" data-deadline="{{ c.deadline_iso }}">Calculating...</span>
+              {% else %}
+              🔒 Status: {{ c.status }}
+              {% endif %}
+            </span>
+            {% if c.guarantors_public %}
+            <span>🤝 {{ c.guarantors_approved_count }}/{{ c.guarantors_public|length }} Co-signed</span>
+            {% endif %}
+          </div>
+
+          <a href="/h/{{ c.slug }}" class="hrm-support-btn {% if c.status != 'ACTIVE' %}locked{% endif %}">
+            {% if c.status == 'ACTIVE' %}💚 Support This Harambee{% else %}View Ledger & Accountability{% endif %}
+          </a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% else %}
+  <div class="hrm-empty">
+    <h3>No Harambees match this filter yet</h3>
+    <p>Start a verified community campaign in 60 seconds and share your M-Pesa & WhatsApp poster link.</p>
+    <a href="/harambee/create" class="hrm-btn-primary" style="margin-top:10px;">✨ Start First Harambee</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(function() {
+  function tickCountdowns() {
+    var now = Date.now();
+    document.querySelectorAll('.js-countdown').forEach(function(el) {
+      var dl = Date.parse(el.getAttribute('data-deadline'));
+      if (isNaN(dl)) { el.textContent = 'Upcoming'; return; }
+      var diff = Math.max(0, Math.floor((dl - now) / 1000));
+      if (diff <= 0) {
+        el.textContent = 'Deadline Reached';
+        return;
+      }
+      var d = Math.floor(diff / 86400);
+      var h = Math.floor((diff % 86400) / 3600);
+      var m = Math.floor((diff % 3600) / 60);
+      el.textContent = d + 'd : ' + h + 'h : ' + m + 'm left';
+    });
+  }
+  tickCountdowns();
+  setInterval(tickCountdowns, 30000);
+})();
+</script>
+{% endblock %}
